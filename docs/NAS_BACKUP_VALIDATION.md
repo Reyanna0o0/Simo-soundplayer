@@ -18,7 +18,7 @@
 | 三套皮肤实际界面 | 米白、浅黑、紫色 3/3 XCUITest 通过：设置 → 来源列表/添加表单 → 备份页 → 系统保存器；不是仅根据静态截图判断交互 |
 | 系统保存与取消 | 米白实际保存到“我的 iPhone / 厮磨”，3,206,552 字节备份的 14 项内容长度与 SHA-256 均匹配；浅黑与紫色取消后临时导出目录均已清理 |
 
-备份核心的坏包、引用检查和事务测试详情见 [备份回归说明](../tests/LibraryBackupCore/README.md)。iPhoneOS Release 与模拟器 Debug 均完成过整体构建；最终包版本、源码提交和 SHA-256 以随包 JSON/校验文件为准。
+备份核心的坏包、引用检查和事务测试详情见 [备份回归说明](https://github.com/Reyanna0o0/Simo-soundplayer/blob/v0.1.5-beta.2/tests/LibraryBackupCore/README.md)。iPhoneOS Release 与模拟器 Debug 均完成过整体构建；最终包版本、源码提交和 SHA-256 以随包 JSON/校验文件为准。
 
 UI 测试使用含最新备份页面和播放解锁修正的独立模拟器包，早于最后新增的启动暂存清理 helper；该 helper 由 21 项核心测试及最终 iPhoneOS Release 构建覆盖。UI 本轮未点击恢复覆盖确认，也未通过界面完成真实 NAS 来源保存/导入；来源与恢复的其他自动化证据按上表各自范围理解。
 
