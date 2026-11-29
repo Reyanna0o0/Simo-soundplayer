@@ -160,6 +160,7 @@
 "仅原文" = "Original Only";
 "仅导入已选的 %lld 轨" = "Import Selected Tracks: %lld";
 "仅支持普通 Store/Deflate ZIP" = "Only standard Store/Deflate ZIP files are supported";
+"仅显示已导入的作品封面和附件。" = "Shows only covers and attachments already imported with the work.";
 "仅清理本机生成的效果数据，原图与取景设置保留。再次开启时会重新生成；内置识别模型由所有背景共用。" = "Only locally generated effect data is cleared. Original images and framing settings are kept. Effects will be regenerated when enabled again; all backgrounds share the built-in model.";
 "仅译文" = "Translation Only";
 "今天" = "Today";
@@ -171,6 +172,7 @@
 "从 Soundgasm 链接导入" = "Import from Soundgasm Link";
 "从「文件」选择台本" = "Choose Script from Files";
 "从作品中移除这条音轨？" = "Remove This Track from the Work?";
+"从作品内选择" = "Choose from Work";
 "从作品移除" = "Remove from Work";
 "从作品移除「%@」？" = "Remove “%@” from this work?";
 "从作品附件选择台本" = "Choose Script from Work Attachments";
@@ -205,6 +207,8 @@
 "作品信息、字幕与附件" = "Work Details, Subtitles, and Attachments";
 "作品内容" = "Work Content";
 "作品内没有 PDF，可从手机「文件」中选择台本。" = "This work has no PDFs. Choose a script from Files on your phone.";
+"作品内没有可选图片" = "No Images in This Work";
+"作品内没有可选图片或视频" = "No Images or Videos in This Work";
 "作品划分" = "Grouping";
 "作品划分方式" = "Work Grouping";
 "作品名称" = "Work Title";
@@ -1008,6 +1012,7 @@
 "正在写入数据库 {#0}/{#1}…" = "Saving to database {#0}/{#1}…";
 "正在准备 %@…" = "Preparing %@…";
 "正在准备 AVI 视频…" = "Preparing AVI video…";
+"正在准备所选文件…" = "Preparing selected file…";
 "正在准备背景画面…" = "Preparing background…";
 "正在准备视频…" = "Preparing Video…";
 "正在准备视频画面…" = "Preparing video…";
@@ -1072,6 +1077,7 @@
 "没有保存本次修改：{#0}" = "Changes were not saved: {#0}";
 "没有保存本次选择：{#0}" = "This selection was not saved: {#0}";
 "没有保存这次调整" = "Changes Were Not Saved";
+"没有可选作品" = "No Works Available";
 "没有字幕" = "No Subtitles";
 "没有找到任何 <SYNC> 标记，可能不是 SAMI 文件" = "No <SYNC> tags found; this may not be a SAMI file";
 "没有找到可导入的音频或视频，请调整作品划分方式。" = "No importable audio or video was found. Adjust how files are divided into works.";

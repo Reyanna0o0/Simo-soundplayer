@@ -178,6 +178,9 @@ struct SubtitlePageView: View {
     }
 
     private var hasUntimedCues: Bool { subtitles.cues.contains { !$0.hasTiming } }
+    // Untimed scripts share the controls and row layout, but never follow an
+    // audio timestamp. Keep the user's timed-subtitle preference separately.
+    private var followsTimedPlayback: Bool { followPlayback && subtitles.hasTimedCues }
 
     private var isCurrentTrack: Bool {
         player.currentItem?.trackID == trackID && player.currentItem?.isSavedClip == false
@@ -321,10 +324,6 @@ struct SubtitlePageView: View {
             emptyState.frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             VStack(spacing: 0) {
-                if !isEditing && subtitles.isUntimed {
-                    // 保留手动阅读的首行留白；状态说明统一放到播放控制上方。
-                    Color.clear.frame(height: 28)
-                }
                 if subtitles.cues.contains(where: { $0.status == .provisional }) {
                     Text(isSavedClip ? L10n.text("部分台词沿用保存时的自动结束时间") : L10n.text("部分台词使用自动结束时间，可在编辑时调整"))
                         .font(.caption).foregroundStyle(.secondary).padding(.horizontal)
@@ -389,30 +388,12 @@ struct SubtitlePageView: View {
         }
     }
 
-    /// 保持与有轴阅读相同的时间栏和剪刀栏留白。
+    /// Pure scripts reuse the subtitle row, without a timestamp or clip action.
     private func untimedRow(_ cue: SubtitleCue) -> some View {
-        HStack(alignment: .center, spacing: 8) {
-            Color.clear.frame(width: 40, height: 1)
-            Button { seekTo(cue) } label: {
-                VStack(alignment: .leading, spacing: 4) {
-                    if subtitles.style.showOriginal || (cue.translatedText ?? "").isEmpty {
-                        Text(cue.text).font(.system(size: subtitles.style.fontSize + 3, weight: .semibold))
-                    }
-                    if subtitles.style.showTranslation, let translation = cue.translatedText, !translation.isEmpty {
-                        Text(translation).font(.system(size: subtitles.style.fontSize))
-                    }
-                }
-                .foregroundStyle(.white.opacity(0.85))
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("subtitleCue-\(cue.index)")
-            .accessibilityLabel("未打轴，\(cue.displayText)")
-            Color.clear.frame(width: 44, height: 1)
+        SubtitleReadingCueRow(cue: cue, index: cue.index, style: subtitles.style,
+                              isCurrent: false, opacity: 0.85, onTap: { seekTo(cue) }) {
+            EmptyView()
         }
-        .padding(.vertical, 11)
     }
 
     /// 波形只用于播放定位；字幕时间由逐句编辑面板确认保存。
@@ -543,12 +524,12 @@ struct SubtitlePageView: View {
             }
             .task(id: resizingReader ? nil : editResizeSession?.id) {
                 guard !resizingReader, let session = editResizeSession else { return }
-                if !followPlayback, let position = session.position { await editRowAnchor.restore(position, using: proxy) }
+                if !followsTimedPlayback, let position = session.position { await editRowAnchor.restore(position, using: proxy) }
                 guard !Task.isCancelled, !resizingReader, editResizeSession?.id == session.id else { return }
                 editResizeSession = nil
                 centerEditRow(using: proxy, focus: focus)
             }
-            .onChange(of: followPlayback) {
+            .onChange(of: followsTimedPlayback) {
                 if !resizingReader { editResizeSession = nil }
                 centerEditRow(using: proxy, focus: focus)
             }
@@ -556,14 +537,14 @@ struct SubtitlePageView: View {
             .onPreferenceChange(EditRowSizeKey.self) { size in
                 guard !resizingReader, let size, size.id == current, size != measuredEditRow else { return }
                 measuredEditRow = size
-                if quickEditing == nil && followPlayback && editResizeSession == nil {
+                if quickEditing == nil && followsTimedPlayback && editResizeSession == nil {
                     proxy.scrollTo(size.id, anchor: focus.anchor(rowHeight: size.height))
                 }
             }
     }
 
     private func centerEditRow(using proxy: ScrollViewProxy, focus: SubtitleScrollFocus) {
-        guard quickEditing == nil, followPlayback, !resizingReader, editResizeSession == nil, let id = currentEditingCueID else { return }
+        guard quickEditing == nil, followsTimedPlayback, !resizingReader, editResizeSession == nil, let id = currentEditingCueID else { return }
         let height = measuredEditRow?.id == id ? measuredEditRow?.height : nil
         proxy.scrollTo(id, anchor: focus.anchor(rowHeight: height ?? 60))
     }
@@ -823,8 +804,11 @@ struct SubtitlePageView: View {
 
     private var subtitlesMenu: some View {
         Menu {
-            Toggle("跟随播放位置", isOn: $followPlayback).disabled(!subtitles.hasTimedCues)
-            if subtitles.isUntimed {
+            if !isSavedClip { editButton }
+            if subtitles.hasTimedCues {
+                Toggle("跟随播放位置", isOn: $followPlayback)
+            }
+            if subtitles.isUntimed && !isEditing {
                 Button("从头阅读", systemImage: "arrow.up.to.line") { readFromBeginning() }
                     .accessibilityIdentifier("readScriptFromBeginning")
             }
@@ -833,7 +817,7 @@ struct SubtitlePageView: View {
             Button("字幕浮窗", systemImage: "pip") { pictureInPicture.isSubtitleSheetPresented = true }
                 .accessibilityIdentifier("subtitlePiPEntry")
             if !isSavedClip {
-                Menu { editButton; versionsButton; importButton; clearButton } label: { Label("字幕", systemImage: "text.bubble") }
+                Menu { versionsButton; importButton; clearButton } label: { Label("字幕", systemImage: "text.bubble") }
             }
             Divider()
             exportMenu
@@ -891,7 +875,8 @@ struct SubtitlePageView: View {
 
     private var editButton: some View {
         Button { setEditing(!isEditing) } label: {
-            Label(isEditing ? L10n.text("退出编辑") : L10n.text("编辑字幕与时间轴"), systemImage: "pencil")
+            Label(isEditing ? L10n.text("退出编辑")
+                  : subtitles.isUntimed ? L10n.text("编辑字幕") : L10n.text("编辑字幕与时间轴"), systemImage: "pencil")
         }
         .accessibilityIdentifier("editSubtitles")
     }

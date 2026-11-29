@@ -239,55 +239,29 @@ struct SubtitleClipReader: View {
         let chosen = selected?.contains(index) == true
         let isCurrent = cue.id == (startIndex == nil ? currentID : selectionCurrentID)
         let opacity: Double = !cue.hasTiming ? 0.85 : chosen || isCurrent ? 1 : (abs(cue.index - (startIndex == nil ? nearbyIndex : selectionNearbyIndex)) < 2 ? 0.77 : 0.56)
-        return HStack(alignment: .center, spacing: 8) {
-            Text(cue.hasTiming ? SubtitleTime.clock(cue.startMS) : "")
-                .font(.system(size: 10, weight: .medium).monospacedDigit())
-                .foregroundStyle(.white.opacity(0.55))
-                .frame(width: 40, alignment: .leading)
-                .accessibilityHidden(true)
-            Button {
-                if let startIndex { if index >= startIndex && canSelect(cue) { endIndex = index } }
-                else {
-                    resizeSession = nil
-                    if cue.hasTiming { requestCenter(cue.id, animated: true) }
-                    onSeek(cue)
-                }
-            } label: {
-                VStack(alignment: .leading, spacing: 4) {
-                    if style.showOriginal || (!cue.hasTiming && (cue.translatedText ?? "").isEmpty) {
-                        Text(cue.text).font(.system(size: style.fontSize + 3, weight: isCurrent ? .bold : .semibold))
-                    }
-                    if style.showTranslation, let translation = cue.translatedText, !translation.isEmpty {
-                        Text(translation).font(.system(size: style.fontSize, weight: isCurrent ? .semibold : .regular))
-                    }
-                }
-                .foregroundStyle(.white.opacity(opacity))
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+        return SubtitleReadingCueRow(cue: cue, index: index, style: style,
+                                     isCurrent: isCurrent, opacity: opacity, onTap: {
+            if let startIndex { if index >= startIndex && canSelect(cue) { endIndex = index } }
+            else {
+                resizeSession = nil
+                if cue.hasTiming { requestCenter(cue.id, animated: true) }
+                onSeek(cue)
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("subtitleCue-\(index)")
-            .accessibilityLabel("\(cue.hasTiming ? SubtitleTime.clock(cue.startMS) : L10n.text("未打轴"))，\(cue.displayText)")
-            Color.clear.frame(width: 44, height: 1)
-                .overlay {
-                    if isCurrent && startIndex == nil && canSelect(cue) {
-                        Button { beginSelection(at: index, scroller: scroller) } label: {
-                            Image(systemName: "scissors")
-                                .font(.system(size: 14))
-                                .foregroundStyle(.white.opacity(0.6))
-                                .frame(width: 44, height: 44)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("subtitleScissors-\(index)")
-                        .accessibilityLabel("从第 \(index + 1) 句开始摘取")
-                        .disabled(!canSelect(cue))
-                    }
+        }) {
+            if isCurrent && startIndex == nil && canSelect(cue) {
+                Button { beginSelection(at: index, scroller: scroller) } label: {
+                    Image(systemName: "scissors")
+                        .font(.system(size: 14))
+                        .foregroundStyle(.white.opacity(0.6))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
-
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("subtitleScissors-\(index)")
+                .accessibilityLabel("从第 \(index + 1) 句开始摘取")
+                .disabled(!canSelect(cue))
+            }
         }
-        .padding(.vertical, 11)
         .background(chosen ? accent.opacity(0.13) : (isCurrent ? .white.opacity(0.05) : .clear),
                     in: RoundedRectangle(cornerRadius: 12))
     }
@@ -460,4 +434,45 @@ private struct ReaderWaitState: Equatable {
     let phase: ReaderBrowsePhase
     let resizing: Bool
     let settling: Bool
+}
+
+/// Shared reading layout for timed subtitles and plain scripts. Timing and
+/// selection behavior stay with each reader; text styling and controls align.
+struct SubtitleReadingCueRow<Trailing: View>: View {
+    let cue: SubtitleCue
+    let index: Int
+    let style: SubtitleStyle
+    let isCurrent: Bool
+    let opacity: Double
+    let onTap: () -> Void
+    @ViewBuilder var trailing: () -> Trailing
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 8) {
+            Text(cue.hasTiming ? SubtitleTime.clock(cue.startMS) : "")
+                .font(.system(size: 10, weight: .medium).monospacedDigit())
+                .foregroundStyle(.white.opacity(0.55))
+                .frame(width: 40, alignment: .leading)
+                .accessibilityHidden(true)
+            Button(action: onTap) {
+                VStack(alignment: .leading, spacing: 4) {
+                    if style.showOriginal || (!cue.hasTiming && (cue.translatedText ?? "").isEmpty) {
+                        Text(cue.text).font(.system(size: style.fontSize + 3, weight: isCurrent ? .bold : .semibold))
+                    }
+                    if style.showTranslation, let translation = cue.translatedText, !translation.isEmpty {
+                        Text(translation).font(.system(size: style.fontSize, weight: isCurrent ? .semibold : .regular))
+                    }
+                }
+                .foregroundStyle(.white.opacity(opacity))
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("subtitleCue-\(index)")
+            .accessibilityLabel("\(cue.hasTiming ? SubtitleTime.clock(cue.startMS) : L10n.text("未打轴"))，\(cue.displayText)")
+            Color.clear.frame(width: 44, height: 1).overlay { trailing() }
+        }
+        .padding(.vertical, 11)
+    }
 }
