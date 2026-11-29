@@ -12,7 +12,8 @@ struct WorkRelinkSheet: View {
     @State private var directory: WorkRelinkDirectory?
     @State private var selections: [WorkMediaID: String] = [:]
     @State private var showPicker = false
-    @State private var loading = false
+    @State private var loadSession = WorkRelinkLoadSession()
+    private var loading: Bool { loadSession.isLoading }
     @State private var message: String?
 
     private var ready: Bool {
@@ -83,31 +84,40 @@ struct WorkRelinkSheet: View {
                     if (error as? CocoaError)?.code != .userCancelled { message = error.localizedDescription }
                 }
             }
-            .task {
-                do { entries = try store.relinkEntries(for: work) }
-                catch { message = error.localizedDescription }
-            }
-            .task(id: selectionRevision) {
-                guard let url = selectedFolder else { return }
-                loading = true
-                directory = nil
-                selections = [:]
-                do {
-                    let loaded = try await Task.detached(priority: .userInitiated) {
-                        try WorkRelinkDirectory(url: url)
-                    }.value
-                    try Task.checkCancellation()
-                    entries = try store.relinkEntries(for: work)
-                    directory = loaded
-                    preselect(from: loaded.files)
-                } catch is CancellationError {
-                    return
-                } catch { message = error.localizedDescription }
-                loading = false
-            }
             .alert("重新关联", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
                 Button("好") { message = nil }
             } message: { Text(message ?? "") }
+        }
+        // Keep loading on the sheet host: the root list disappears while a
+        // file-choice page is pushed, then reappears when that choice returns.
+        .task {
+            do { entries = try store.relinkEntries(for: work) }
+            catch { message = error.localizedDescription }
+        }
+        .task(id: selectionRevision) {
+            let revision = selectionRevision
+            guard !Task.isCancelled, let url = selectedFolder, loadSession.begin(revision) else { return }
+            var succeeded = false
+            defer { loadSession.finish(revision, succeeded: succeeded) }
+            directory = nil
+            selections = [:]
+            do {
+                let loaded = try await Task.detached(priority: .userInitiated) {
+                    try WorkRelinkDirectory(url: url)
+                }.value
+                try Task.checkCancellation()
+                guard revision == selectionRevision, loadSession.accepts(revision) else { return }
+                entries = try store.relinkEntries(for: work)
+                directory = loaded
+                preselect(from: loaded.files)
+                succeeded = true
+            } catch is CancellationError {
+                return
+            } catch {
+                if revision == selectionRevision, loadSession.accepts(revision) {
+                    message = error.localizedDescription
+                }
+            }
         }
     }
 

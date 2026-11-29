@@ -944,42 +944,44 @@ func runDatabaseSuites(_ h: Harness) {
             h.expectEqual(works[0].folderRelativePath, "", "作品根就是源根")
         }
 
-        h.test("4 种变体归并成 1 首") {
+        h.test("SE 内容版本分别保留，每版内的编码镜像可归并") {
             let works = LibraryScanner.plan(files: realFiles(), sourceRoot: "/root")
-            let tr1 = works[0].tracks.first { $0.title.contains("本編1") }
-            h.expectNotNil(tr1, "找到本編1")
-            h.expectEqual(tr1?.variants.count, 4, "SE有無 × mp3/wav = 4 个变体")
+            let tr1 = works[0].tracks.filter { $0.title.contains("本編1") }
+            h.expectEqual(tr1.count, 2, "SE有無两份内容都保留")
+            h.expect(tr1.allSatisfy { $0.variants.count == 2 }, "每版只含自己的 mp3/wav")
+            h.expectEqual(Set(tr1.compactMap(\.hasSoundEffects)), [true, false], "不丢任一内容版本")
         }
 
-        h.test("分开收录不同音频格式，每个格式仍使用所选的音效版本") {
+        h.test("分开收录不同音频格式，不丢失各格式中的音效版本") {
             let tracks = LibraryScanner.plan(files: realFiles(), sourceRoot: "/root",
                 options: ScanOptions(separateAudioFormats: true, grouping: .singleWork))[0].tracks
             let first = tracks.filter { $0.title.contains("本編1") }
-            h.expectEqual(tracks.count, 5, "两首正片各两种格式，另有一首特典")
-            h.expectEqual(Set(first.map(\.fileType)), ["mp3", "wav"], "每个格式一行")
-            h.expect(first.allSatisfy { $0.hasSoundEffects == true }, "各格式均选 SE あり")
+            h.expectEqual(tracks.count, 10, "两首正片各四份，加两份特典")
+            h.expectEqual(first.count, 4, "每种内容和格式各一行")
+            h.expectEqual(Set(first.map(\.fileType)), ["mp3", "wav"], "两种编码都保留")
+            h.expectEqual(Set(first.compactMap(\.hasSoundEffects)), [true, false], "两种音效版都保留")
         }
 
-        h.test("默认选「带音效 + 无损」") {
+        h.test("每个内容版本默认优先无损") {
             let works = LibraryScanner.plan(files: realFiles(), sourceRoot: "/root")
-            let tr1 = works[0].tracks.first { $0.title.contains("本編1") }
-            h.expectEqual(tr1?.fileType, "wav", "选无损")
-            h.expectEqual(tr1?.hasSoundEffects, true, "选带音效")
+            let tr1 = works[0].tracks.filter { $0.title.contains("本編1") }
+            h.expectEqual(tr1.count, 2, "两个内容版本")
+            h.expect(tr1.allSatisfy { $0.fileType == "wav" }, "各自选择无损镜像")
         }
 
-        h.test("可以改成优先无音效") {
+        h.test("音效偏好不能隐藏其他内容版本") {
             let options = ScanOptions(preferSoundEffects: false)
             let works = LibraryScanner.plan(files: realFiles(), sourceRoot: "/root", options: options)
-            let tr1 = works[0].tracks.first { $0.title.contains("本編1") }
-            h.expectEqual(tr1?.hasSoundEffects, false, "选无音效版本")
-            h.expectEqual(tr1?.fileType, "wav", "仍然优先无损")
+            let tr1 = works[0].tracks.filter { $0.title.contains("本編1") }
+            h.expectEqual(Set(tr1.compactMap(\.hasSoundEffects)), [true, false], "仍保留两版")
+            h.expect(tr1.allSatisfy { $0.fileType == "wav" }, "仍然优先无损")
         }
 
-        h.test("不含变体标记的文件只有 1 个变体") {
+        h.test("特典目录中的内容版本也独立保留") {
             let works = LibraryScanner.plan(files: realFiles(), sourceRoot: "/root")
-            let bonus = works[0].tracks.first { $0.title.contains("特典") }
-            h.expectNotNil(bonus, "找到特典")
-            h.expectEqual(bonus?.variants.count, 2, "特典只有 SE有/无 两个变体")
+            let bonus = works[0].tracks.filter { $0.title.contains("特典") }
+            h.expectEqual(bonus.count, 2, "特典两版独立")
+            h.expect(bonus.allSatisfy { $0.variants.count == 1 && $0.category == .bonus }, "特典分类与原文件都正确")
         }
 
         h.test("Tr1 这种轨号能解析") {

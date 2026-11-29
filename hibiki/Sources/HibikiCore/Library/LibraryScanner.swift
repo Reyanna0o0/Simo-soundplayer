@@ -37,8 +37,8 @@ public struct ScannedFile: Equatable, Sendable {
 /// 本編SEあり/mp3/Tr1.mp3      本編SEあり/wav/Tr1.wav
 /// 本編SEなし/mp3/Tr1.mp3      本編SEなし/wav/Tr1.wav
 /// ```
-/// 这 4 个文件是**同一段内容**。全部列出来只会让用户困惑，
-/// 必须归并成一个"逻辑曲目"，再让用户选择用哪个版本。
+/// SE 有无等内容版本分别保留。只有同一内容目录中的编码镜像
+/// 可以按选项归并，例如 SEあり 下的 mp3/wav；不会跨内容目录吞掉音轨。
 public struct TrackVariant: Equatable, Sendable, Identifiable {
     public var id: String { filePath }
     public var filePath: String
@@ -122,7 +122,7 @@ public struct ScanOptions: Sendable {
     public var preferSoundEffects: Bool
     /// 优先选无损版本
     public var preferLossless: Bool
-    /// 独立管理不同编码；同一编码的音效版本沿用原来的偏好。
+    /// 独立管理不同编码；内容目录或文件名不同的版本始终分别保留。
     public var separateAudioFormats: Bool
     /// 台本语言偏好
     public enum ScriptPreference: String, Sendable {
@@ -181,8 +181,8 @@ public struct ScanOptions: Sendable {
 /// 有 Readme、有台本 PDF、有 `本編` 子目录、有封面图 —— 满足任一条，
 /// 就把这个目录整体当成一个作品，不再往下切。
 ///
-/// **② 变体归并**：同一个内容常同时提供 `SEあり/SEなし` × `mp3/wav` 四种组合，
-/// 归并成一个逻辑曲目，默认选「带音效 + 无损」，其余作为备选保留。
+/// **② 变体归并**：保留 SE 有无、通常版、特典及不同章节的内容身份；
+/// 同一内容目录中的 mp3/wav 等编码镜像才按选项归并，默认优先无损。
 public enum LibraryScanner {
 
     public static func plan(
@@ -554,12 +554,14 @@ public enum LibraryScanner {
                     isVideo: MediaExtensions.video.contains(chosen.fileType),
                     title: FolderNameParser.trackTitle(from: displayName),
                     trackNumber: FolderNameParser.trackNumber(from: displayName)
-                        ?? FolderNameParser.trackNumber(from: key.name),
+                        ?? FolderNameParser.trackNumber(from: (key.name as NSString).lastPathComponent),
                     size: chosen.size,
                     modified: chosenFile.modified,
                     variants: sortedVariants,
-                    // 整个源目录作为作品时沿用原分类依据，外层作品名也可能带有「特典」。
-                    category: TrackCategorizer.classify(relativePath: workRoot.isEmpty ? displayName : workRelativePath)
+                    // 显式整文件夹导入保留本編/特典子目录。自动模式可能把含「特典付き」
+                    // 的作品容器误当分层目录；在根目录边界不明时维持原来的文件名分类。
+                    category: TrackCategorizer.classify(relativePath:
+                        workRoot.isEmpty && options.grouping == .automatic ? displayName : workRelativePath)
                 )
             )
         }
@@ -577,32 +579,32 @@ public enum LibraryScanner {
             case (.none, .some):
                 return false
             default:
-                return NaturalSort.compare(a.fileName, b.fileName)
+                if a.fileName != b.fileName { return NaturalSort.compare(a.fileName, b.fileName) }
+                return NaturalSort.compare(a.relativePath, b.relativePath)
             }
         }
     }
 
-    /// 逻辑曲目键：去掉扩展名与"变体标记"后的名字
+    /// 编码镜像只忽略纯格式目录与扩展名，保留所有内容目录和文件名标记。
     static func logicalTrackKey(_ file: ScannedFile, workRoot: String) -> String {
+        let relative = workRoot.isEmpty ? file.relativePath
+            : String(file.relativePath.dropFirst(workRoot.count + 1))
+        let components = relative.split(separator: "/").map(String.init)
+        let directories = components.dropLast().filter {
+            !MediaExtensions.audio.contains($0.lowercased())
+        }
         let base = (file.fileName as NSString).deletingPathExtension
-        var cleaned = base
-
-        // 去掉形如 【SEなし_xxx】/【SEなし】 的前缀
-        cleaned = cleaned.replacingOccurrences(
-            of: "^【?\\s*(SEなし|SE無し|SEあり|SE付き|ノーマル|通常版)[_＿]?",
-            with: "",
-            options: .regularExpression
-        )
-        // 去掉剩下的成对括号与标点、空白
-        cleaned = cleaned.replacingOccurrences(of: "[【】\\[\\]（）()\\s_＿・,、。]", with: "", options: .regularExpression)
-        cleaned = cleaned.lowercased()
-
-        // 目录层的变体标记也要忽略（SEあり/ 与 SEなし/ 下的同名文件应归并）
-        return cleaned.isEmpty ? file.fileName.lowercased() : cleaned
+        // A basename alone is not a content identity: e.g. 通常版/01 and
+        // SEなし/01, or 本編/01 and 特典/01, must never replace each other.
+        return (directories + [base]).map {
+            $0.precomposedStringWithCanonicalMapping
+        }.joined(separator: "/")
     }
 
     static func makeVariant(_ file: ScannedFile, workRoot: String) -> TrackVariant {
-        let components = file.pathComponentsRelative
+        let relative = workRoot.isEmpty ? file.relativePath
+            : String(file.relativePath.dropFirst(workRoot.count + 1))
+        let components = relative.split(separator: "/").map(String.init)
         var hasSE: Bool?
         for component in components {
             let lower = component.lowercased()

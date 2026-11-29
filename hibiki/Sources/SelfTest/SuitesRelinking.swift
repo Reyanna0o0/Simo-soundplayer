@@ -169,6 +169,75 @@ func runRelinkingSuites(_ h: Harness) {
     }
 
     h.suite("失联重扫与手动重关联") {
+        test("同作品内容版本漏导后重扫补入通常版，保留原SEなし身份与用户资料") {
+            let db = try SQLiteDatabase.inMemory()
+            try db.migrate(Schema.migrations)
+            let library = LibraryRepository(database: db)
+            let root = "/variant-rescan-fixture/【特典付き】作品"
+            let sourceID = try library.saveSource(LibrarySource(name: "整个文件夹作品", rootPath: root,
+                grouping: .singleWork))
+            let workID = try library.upsertWork(WorkRecord(title: "扫描标题", folderPath: root,
+                folderRelativePath: ".", sourceID: sourceID))
+            let paths = ["1通常版/01.wav", "2SEなし/01.wav", "3特典/03.wav"]
+            let files = paths.map { ScannedFile(relativePath: $0, absolutePath: root + "/" + $0,
+                size: 2_000_000, modified: Date(timeIntervalSince1970: 1_700_000_000)) }
+            // Model the old import: the no-SE and bonus files survived, regular content was omitted.
+            try library.replaceTracks(workID: workID, tracks: files.dropFirst().map { file in
+                TrackRecord(workID: workID, fileName: file.fileName, filePath: file.absolutePath,
+                    relativePath: file.relativePath, fileType: "wav")
+            })
+            let original = try library.tracks(workID: workID)
+            let noSE = original.first { $0.relativePath == paths[1] }!
+            try library.updateWorkMetadata(workID: workID, title: "手工作品名", circleName: "自定社团", seiyuuNames: ["甲"])
+            try library.setFavorite(true, workID: workID)
+            try library.savePlaybackPosition(workID: workID, trackID: noSE.id, positionMS: 12_345)
+            let category = try library.addCustomCategory(workID: workID, title: "自定分组")
+            try library.setCategoryOverride(workID: workID, trackIDs: [noSE.id], key: category.key)
+            let cues = [SubtitleCue(index: 0, startMS: 0, endMS: 1000, text: "已编辑的台词")]
+            let subtitle = try SubtitleRepository(database: db).createTrack(trackID: noSE.id,
+                kind: .manual, language: "ja", label: "手工字幕", cues: cues)
+            try ReadingPositionRepository(database: db).saveScriptPosition(
+                ScriptReadingPosition(cues: cues, index: 0, fraction: 0.3)!, subtitleTrackID: subtitle.track)
+            try PlaylistRepository(database: db).addWholeTrack(trackID: noSE.id, title: "已收藏音轨", workTitle: "手工作品名")
+            try db.execute("INSERT INTO play_statistic(date_key, hour_slot, work_id, seconds, title) VALUES ('2026-11-30', 8, ?, 75, '历史作品名')", [.integer(workID)])
+            func protectedRows() throws -> [String: [SQLRow]] {
+                var result = [String: [SQLRow]]()
+                for row in try db.query("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name") {
+                    let name = row.string("name")!
+                    if ["work", "track", "source", "sqlite_sequence"].contains(name) { continue }
+                    result[name] = try db.query("SELECT * FROM \(name) ORDER BY rowid")
+                }
+                return result
+            }
+            let before = try protectedRows()
+            let planned = LibraryScanner.plan(files: files, sourceRoot: root,
+                options: ScanOptions(separateAudioFormats: true, grouping: .singleWork))
+            h.expectEqual(planned.count, 1, "仍是一个作品")
+            guard let scan = planned.first else { return }
+            h.expectEqual(Set(scan.tracks.map(\.relativePath)), Set(paths), "通常版、SEなし和特典都保留")
+            try library.validateSourceRescan(sourceID: sourceID, works: planned, attachments: [:])
+            let sameWorkID = try library.upsertWork(WorkRecord(title: scan.title, folderPath: scan.folderAbsolutePath,
+                folderRelativePath: LibraryRepository.storageKey(relativePath: scan.folderRelativePath,
+                    absolutePath: scan.folderAbsolutePath), sourceID: sourceID))
+            h.expectEqual(sameWorkID, workID, "不重复建立作品")
+            try library.replaceTracks(workID: workID, tracks: scan.tracks.map { track in
+                TrackRecord(workID: workID, fileName: track.fileName, filePath: track.filePath,
+                    relativePath: track.relativePath, fileType: track.fileType, category: track.category)
+            })
+            let after = try library.tracks(workID: workID)
+            h.expectEqual(after.count, 3, "补入漏识别的通常版")
+            for old in original {
+                h.expectEqual(after.first { $0.relativePath == old.relativePath }?.id, old.id, "已有音轨ID保留")
+            }
+            h.expectEqual(after.first { $0.id == noSE.id }?.categoryOverride, category.key, "手动分组保留")
+            let work = try library.work(id: workID)!
+            h.expectEqual(work.title, "手工作品名", "编辑过的作品名保留")
+            h.expectEqual(work.lastPlayedTrackID, noSE.id, "断点音轨身份保留")
+            h.expectEqual(work.lastPlayedPositionMS, 12_345, "播放位置保留")
+            h.expectEqual(try protectedRows(), before, "字幕、阅读位置、列表、统计逐字段保留")
+            h.expect(try db.query("PRAGMA foreign_key_check").isEmpty, "补入后外键一致")
+        }
+
         func singleFileFixture() throws -> RelinkingFixture {
             let f = try RelinkingFixture()
             try f.db.execute("DELETE FROM track WHERE id = ?", [.integer(f.tracks[1].id)])
