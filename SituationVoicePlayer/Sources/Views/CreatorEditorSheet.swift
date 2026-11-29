@@ -6,6 +6,7 @@ struct CreatorEditorSheet: View {
     let creator: CreatorRecord?
     @ObservedObject var store: LibraryStore
     let onSaved: (Int64) -> Void
+    let sourceWorks: [WorkRecord]?
     @Environment(\.dismiss) private var dismiss
     @State private var name: String
     @State private var note: String
@@ -13,6 +14,7 @@ struct CreatorEditorSheet: View {
     @State private var coverMode: CreatorCoverMode
     @State private var cover: String?
     @StateObject private var mediaPicker = MediaPickerPresenter()
+    @StateObject private var workMediaPicker = WorkMediaPickerPresenter()
     @State private var avatarCropInput: CoverCropInput?
     @State private var loading = false
     @State private var message: String?
@@ -23,8 +25,9 @@ struct CreatorEditorSheet: View {
 
     private enum ImageTarget: Equatable { case avatar, cover }
 
-    init(creator: CreatorRecord?, store: LibraryStore, onSaved: @escaping (Int64) -> Void = { _ in }) {
+    init(creator: CreatorRecord?, store: LibraryStore, sourceWorks: [WorkRecord]? = nil, onSaved: @escaping (Int64) -> Void = { _ in }) {
         self.creator = creator
+        self.sourceWorks = sourceWorks
         self.store = store
         self.onSaved = onSaved
         _name = State(initialValue: creator?.name ?? "")
@@ -42,6 +45,10 @@ struct CreatorEditorSheet: View {
         _callProfileLoadError = State(initialValue: loadError)
     }
 
+    private var availableWorkMedia: [WorkRecord] {
+        sourceWorks ?? creator.map { store.works(forCreatorID: $0.id) } ?? []
+    }
+
     var body: some View {
         NavigationStack {
             AppForm {
@@ -53,6 +60,8 @@ struct CreatorEditorSheet: View {
                         .accessibilityIdentifier("creatorAvatarFromPhotos")
                     Button("从文件选择头像", systemImage: "folder") { chooseFile(.avatar) }.disabled(loading)
                         .accessibilityIdentifier("creatorAvatarFromFiles")
+                    Button("从作品内选择", systemImage: "square.stack") { chooseWorkMedia(.avatar) }
+                        .disabled(loading).accessibilityIdentifier("creatorAvatarFromWork")
                     if avatar != nil {
                         Button("移除头像", role: .destructive) { replaceDraft(nil, for: .avatar) }.disabled(loading)
                     }
@@ -67,7 +76,7 @@ struct CreatorEditorSheet: View {
                 if let callProfileLoadError {
                     Section { Text(callProfileLoadError).foregroundStyle(.red) }
                 } else {
-                    CallProfileFields(draft: callDraft, ownerKind: .creator, inheritedAvatarURL: store.callAssetURL(avatar))
+                    CallProfileFields(draft: callDraft, ownerKind: .creator, workMediaWorks: availableWorkMedia, inheritedAvatarURL: store.callAssetURL(avatar))
                 }
                 Section {
                     Picker("作品封面", selection: $coverMode) {
@@ -85,6 +94,8 @@ struct CreatorEditorSheet: View {
                             .accessibilityIdentifier("creatorCoverFromPhotos")
                         Button("从文件选择封面", systemImage: "folder") { chooseFile(.cover) }.disabled(loading)
                             .accessibilityIdentifier("creatorCoverFromFiles")
+                        Button("从作品内选择", systemImage: "square.stack") { chooseWorkMedia(.cover) }
+                            .disabled(loading).accessibilityIdentifier("creatorCoverFromWork")
                         if cover == nil { Text("请选择一张封面图片。").font(.caption).foregroundStyle(AppTheme.secondaryText) }
                     }
                 } header: { Text("封面") } footer: {
@@ -116,6 +127,13 @@ struct CreatorEditorSheet: View {
             }
         }
         .mediaPickerPresentation(mediaPicker)
+        .workMediaPickerPresentation(workMediaPicker, store: store)
+    }
+
+    private func chooseWorkMedia(_ target: ImageTarget) {
+        workMediaPicker.present(.init(works: availableWorkMedia, allowsVideo: false) { selection in
+            loadFile(selection.url, target: target, retaining: selection)
+        })
     }
 
     private func chooseFile(_ target: ImageTarget) {
@@ -126,14 +144,14 @@ struct CreatorEditorSheet: View {
         mediaPicker.present(.photo { loadPhoto($0, target: target) })
     }
 
-    private func loadFile(_ url: URL, target: ImageTarget) {
+    private func loadFile(_ url: URL, target: ImageTarget, retaining selection: WorkMediaSelection? = nil) {
         imageTask?.cancel()
         loading = true; message = nil
         imageTask = Task {
             defer { loading = false }
             do {
                 let relative = try await Task.detached(priority: .userInitiated) {
-                    try WorkAssetImporter.copyCover(from: url)
+                    try withExtendedLifetime(selection) { try WorkAssetImporter.copyCover(from: url) }
                 }.value
                 if Task.isCancelled { WorkAssetImporter.remove(relative); return }
                 receiveImage(relative, for: target)

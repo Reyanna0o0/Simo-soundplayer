@@ -3,29 +3,37 @@
 </p>
 
 <h1 align="center">厮磨</h1>
-<p align="center"><strong>把喜欢的声音，整理成一座属于自己的媒体库。</strong></p>
-<p align="center">个人独立开发 · 全部功能免费 · 源码公开</p>
+<p align="center"><strong>把喜欢的音声作品，整理成一座属于自己的媒体库</strong></p>
+<p align="center">个人独立开发 · 全部功能免费 </p>
 
 <p align="center">
-  <a href="https://github.com/Reyanna0o0/Sumo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-unsigned.ipa"><strong>下载 IPA</strong></a> ·
+  <a href="#下载版本"><strong>选择版本下载</strong></a> ·
   <a href="docs/INSTALL.md"><strong>查看安装方法</strong></a> ·
-  <a href="https://github.com/Reyanna0o0/Sumo-soundplayer/releases"><strong>版本更新</strong></a>
+  <a href="https://github.com/Reyanna0o0/Simo-soundplayer/releases"><strong>版本更新</strong></a>
 </p>
 
-<p align="center">v0.1.4 · build 37 &nbsp; | &nbsp; iOS / iPadOS 18 或更新版本</p>
+<p align="center">正式版 0.1.4 · 测试版 0.1.5 &nbsp; | &nbsp; iOS / iPadOS 18 或更新版本</p>
 <p align="center"><strong>简体中文</strong> · <a href="docs/i18n/zh-Hant/README.md">繁體中文</a> · <a href="docs/i18n/en/README.md">English</a> · <a href="docs/i18n/ja/README.md">日本語</a> · <a href="docs/i18n/ko/README.md">한국어</a></p>
 
 厮磨是一款以作品整理与沉浸式播放为核心的 iOS 音声播放器。个人音声与社团作品分库管理，音频、视频、封面、台本和收听记录集中在同一个地方。无需注册账户，导入自己的收藏，就可以开始收听。
 
-> **v0.1.4 · build 37：加入外放保护，并收紧后台恢复播放。** 内置扬声器默认静音，可在播放时调节系统音量或连接耳机解除；后台被其他声音打断后保持暂停，需主动继续。沿用原账户与签名设置覆盖安装，**不要先卸载**。 [更新说明](docs/RELEASE_BUILD37.md)
+## 下载版本
 
-## 从导入到收听，只需三步
+| **0.1.4 正式版 · build 40** | **0.1.5 测试版 · build 39** |
+| --- | --- |
+| **[下载正式版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-unsigned.ipa)** | **[下载测试版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-unsigned.ipa)** |
+| 修正文件选图，新增作品内素材选择，统一台本与字幕界面。 | 包含相同界面修正，以及 NAS 来源与整库备份／恢复；NAS 尚未真机实测。 |
+| [更新说明](docs/RELEASE_BUILD40.md) · [对应源码](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-source.zip) | [更新说明与限制](docs/RELEASE_BUILD39.md) · [对应源码](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-source.zip) |
+
+两版均需自行签名安装。覆盖更新沿用原账户与应用标识，**不要先卸载**。测试版的整库恢复会**替换当前库，不合并或重复导入**；新机独有资料请先另存备份。NAS 功能尚未真机实测，整库恢复仍待验收；测试版切回正式版的数据兼容性尚未验证。操作步骤见 [NAS 与整库备份](docs/NAS_AND_BACKUP.md)。
+
+## 便捷导入收听
 
 | 导入作品 | 整理作品 | 开始收听 |
 | --- | --- | --- |
 | 选择音频、视频、文件夹、ZIP，或粘贴 Soundgasm 单作品链接。 | 按目录与文件划分作品，补充封面、创作者、台本和分类。 | 在普通播放、通话外观与全屏字幕之间，找到舒服的收听方式。 |
 
-## 三种方式，听同一份喜欢
+## 三种播放页面
 
 <table>
   <tr>
@@ -47,7 +55,7 @@
 
 三张示例均为模拟器中的 App 实拍，使用虚构作品和原创演示内容，不引用实际音声作品。画中画的可用性取决于设备；通话图保留了模拟器的系统提示。通话外观用于本地媒体播放，不发起真实通话；此模式不提供倍速等普通播放器调节。[播放与通话说明](docs/USAGE.md#播放与通话)
 
-## 让收藏有条理，让习惯看得见
+## 收藏
 
 <table>
   <tr>
@@ -69,13 +77,13 @@
 
 设置截图展示前三个外观选项，紫色可横向滑动选择。防偷窥模式会模糊浏览时的封面，并在锁屏和控制中心模糊封面、替换音轨标题及隐藏作品／作者资料；播放页仍显示原图。
 
-### 外放前，多一层确认
+### 外放保护
 
 **外放保护默认开启**，可在「设置 → 外放保护」关闭。使用设备内置扬声器时，普通音频、视频、通话与开屏语音先保持静音；播放时调节系统音量、点「允许本次外放」，或把输出切换到耳机即可解除。暂停后重新播放或切回扬声器时再次保护。它只静音厮磨，不改系统音量，也不会让已暂停的内容自动播放。音量已在最高或最低、按键未改变音量时，可使用「允许本次外放」。
 
 App 在后台或未处于活动状态时，中断结束后保持暂停；需主动点击播放。前台只有此前正在播放同一曲目、期间未手动暂停且系统允许时才会恢复。[使用说明](docs/USAGE.md#外放保护与中断后播放build-37-起)
 
-### 一个文件夹，多种整理方式
+### 单个文件夹多种整理方式
 
 文件夹和 ZIP 导入支持四种作品划分：**整个文件夹、每个子文件夹、每个音频／视频文件，或按目录自动判断**。单独选择音频或视频时，每个文件建立一部作品。
 
@@ -86,7 +94,7 @@ App 在后台或未处于活动状态时，中断结束后保持暂停；需主�
 <p align="center"><img src="docs/images/showcase/folder-grouping.jpg" width="320" alt="四种作品划分方式及导入预览"></p>
 </details>
 
-### 链接里的声音，也能收进媒体库
+### 链接导入
 
 粘贴 **Soundgasm 单作品链接**，读取并确认资料，再下载音频副本。保存后的音频可以离线收听；读取网页和下载时需要联网。[链接导入步骤与支持范围](docs/USAGE.md#从链接导入)
 
@@ -115,15 +123,14 @@ App 在后台或未处于活动状态时，中断结束后保持暂停；需主�
 <p align="center"><img src="docs/images/showcase/script-import.jpg" width="320" alt="从文件、Scriptbin链接或作品内PDF导入台本"></p>
 </details>
 
-### 留下喜欢的片段，也留下收听的足迹
-
+### 留下喜欢的片段
 把准备连听的曲目加入播放列表，用剪刀标记喜欢的起点和终点，保存为独立摘选；片段可保留字幕、拼接，并导出 MP3 或 WAV。列表与分类支持排序和移动。
 
 月度回顾、年度报告整理收听时长、足迹和排行，也可导出连续长图，保存属于自己的收听记录。
 
 [播放列表与摘选](docs/USAGE.md#播放列表与摘选) · [统计与报告分享](docs/USAGE.md#统计外观与语言)
 
-## 全部功能免费，源码公开
+## 全部功能免费
 
 厮磨的全部功能对个人非商业使用免费开放。你可以自愿赞助开发；赞助不会解锁额外权益、专属功能或付费内容，也不等于获得商业授权。
 
@@ -135,13 +142,13 @@ App 在后台或未处于活动状态时，中断结束后保持暂停；需主�
 
 目前通过自签方式安装，不是 App Store 下载。
 
-1. 在电脑上[下载 IPA](https://github.com/Reyanna0o0/Sumo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-unsigned.ipa)，准备 Sideloadly 等签名工具和自己的 Apple 账户。
+1. 在电脑上[选择正式版或测试版并下载 IPA](#下载版本)，准备 Sideloadly 等签名工具和自己的 Apple 账户。
 2. 用数据线连接 iPhone / iPad，按[安装教程](docs/INSTALL.md)完成签名与安装。
 3. 如系统提示，前往“设置 → 通用 → VPN 与设备管理”信任开发者，并按教程开启开发者模式。
 
 更新或续签时，沿用原 Apple 账户、应用标识与签名设置覆盖安装，**保留原 App，不要先卸载**。签名有效期、续签和不同安装方式的注意事项请看完整说明。
 
-[下载帮助](docs/DOWNLOAD.md) · [安装、续签与更新](docs/INSTALL.md) · [对应源码 ZIP](https://github.com/Reyanna0o0/Sumo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-source.zip) · [实际验证范围](docs/RELEASE_STATUS.md)
+[下载帮助](docs/DOWNLOAD.md) · [安装、续签与更新](docs/INSTALL.md) · [各版对应源码 ZIP](#下载版本) · [实际验证范围](docs/RELEASE_STATUS.md)
 
 ## 数据与内容由你掌握
 
@@ -151,7 +158,7 @@ App 在后台或未处于活动状态时，中断结束后保持暂停；需主�
 
 ## 反馈与后续计划
 
-发现 Bug，或对功能和界面有新的想法，欢迎通过 [GitHub Issues](https://github.com/Reyanna0o0/Sumo-soundplayer/issues) 反馈。描述设备系统、App 版本和复现步骤，截图中请遮住私人作品与账户信息。[提交 Bug](https://github.com/Reyanna0o0/Sumo-soundplayer/issues/new?template=bug-report.yml)
+发现 Bug，或对功能和界面有新的想法，欢迎通过 [GitHub Issues](https://github.com/Reyanna0o0/Simo-soundplayer/issues) 反馈。描述设备系统、App 版本和复现步骤，截图中请遮住私人作品与账户信息。[提交 Bug](https://github.com/Reyanna0o0/Simo-soundplayer/issues/new?template=bug-report.yml)
 
 目前提供 iOS / iPadOS 版本。后续更新与 Android 适配计划会在 GitHub 记录，**Android 版暂无发布时间表**。点击 **Star** 收藏项目；需要更新通知时，可在 **Watch → Custom → Releases** 中订阅发行版。
 
@@ -172,11 +179,11 @@ App 在后台或未处于活动状态时，中断结束后保持暂停；需主�
 
 第三方组件保留各自许可；适用的 LGPL 修改、调试、替换及重新链接权利保留。分发含 LGPL 组件的安装包时，请同时提供对应源码和重建材料。
 
-[素材说明](docs/ASSETS.md) · [第三方材料](docs/THIRD_PARTY.md) · [商业授权申请](https://github.com/Reyanna0o0/Sumo-soundplayer/issues/new?template=commercial-license.yml) · [开发者邮箱](mailto:sumo-soundplayer@outlook.com)
+[素材说明](docs/ASSETS.md) · [第三方材料](docs/THIRD_PARTY.md) · [商业授权申请](https://github.com/Reyanna0o0/Simo-soundplayer/issues/new?template=commercial-license.yml) · [开发者邮箱](mailto:sumo-soundplayer@outlook.com)
 
 </details>
 
 ---
 
 <p align="center"><strong>把喜欢的声音，收进厮磨。</strong></p>
-<p align="center"><a href="https://github.com/Reyanna0o0/Sumo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-unsigned.ipa">下载 IPA</a> · <a href="docs/INSTALL.md">查看安装教程</a> · <a href="https://github.com/Reyanna0o0/Sumo-soundplayer">在 GitHub 收藏项目</a></p>
+<p align="center"><a href="https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-unsigned.ipa">下载 IPA</a> · <a href="docs/INSTALL.md">查看安装教程</a> · <a href="https://github.com/Reyanna0o0/Simo-soundplayer">在 GitHub 收藏项目</a></p>

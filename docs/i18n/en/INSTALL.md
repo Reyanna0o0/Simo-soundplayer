@@ -1,14 +1,20 @@
 # Install, renew and update
 
+**Changing devices:** System transfer does not guarantee a working sideloaded app or restored library. Keep the old app and its data. [Migration and launch troubleshooting](../../MIGRATION.md)
+
 [简体中文](../../INSTALL.md) · [繁體中文](../zh-Hant/INSTALL.md) · **English** · [日本語](../ja/INSTALL.md) · [한국어](../ko/INSTALL.md)
 
-**[Download the IPA · v0.1.4 (build 37)](https://github.com/Reyanna0o0/Sumo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-unsigned.ipa)** · [Download help](DOWNLOAD.md)
+**[Download stable IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-unsigned.ipa) · [Download beta IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-unsigned.ipa)** · [Download choices](DOWNLOAD.md)
 
-This is **v0.1.4 / build 37**, a separate new version with speaker protection enabled by default and revised background resumption. It does not replace the same-named build 36 files. Install over the existing app with the same Apple Account, signing settings and app identifier; **do not uninstall first**. [Release notes — Simplified Chinese](../../RELEASE_BUILD37.md)
+Choose the stable v0.1.4 (build 40) or the beta v0.1.5 (build 39) on the [download page](DOWNLOAD.md). Use the same Apple Account, signing settings and app identifier to update; **do not uninstall first**.
+
+Both downloads are unsigned IPAs and require self-signing. These are two release choices for the same app.
+
+**The beta is a test release. Restoring a backup replaces the entire current library; it does not merge libraries. Full restore on a physical device and use with a household NAS have not completed acceptance testing.** Keep important originals and the existing app. [Beta scope and limits — Simplified Chinese](../../RELEASE_BUILD39.md)
 
 For a first installation, start below. If the app is already installed, see [Updating without removing your data](#update).
 
-Mac installation with Sideloadly and updating to build 33 have been tested. Windows, AltStore and signature renewal remain unverified. See the [release notes](../../RELEASE_BUILD37.md) and [detailed verification record — Simplified Chinese](../../RELEASE_STATUS.md).
+Mac installation with Sideloadly and updating to build 33 have been tested. Windows, AltStore and signature renewal remain unverified. See the [release notes](../../RELEASE_BUILD40.md) and [detailed verification record — Simplified Chinese](../../RELEASE_STATUS.md).
 
 ## Before you start
 
@@ -17,7 +23,7 @@ Mac installation with Sideloadly and updating to build 33 have been tested. Wind
 
 With a free Apple Account, development signatures normally last 7 days, and a device normally supports up to 3 apps installed this way. App ID and other limits also apply; follow the messages from Apple and your signing tool. Renew the signature when needed while keeping the app installed. [Apple account information](https://developer.apple.com/help/account/basics/about-your-developer-account/) · [Sideloadly FAQ](https://sideloadly.io/faq.html)
 
-You sign in to your Apple Account in the signing tool. Sumo itself does not require that login or collect your password, verification codes or signing certificates.
+You sign in to your Apple Account in the signing tool. Simo itself does not require that login or collect your password, verification codes or signing certificates.
 
 <a id="sideloadly"></a>
 ## Option 1: Sideloadly on Windows or Mac
@@ -27,7 +33,7 @@ You sign in to your Apple Account in the signing tool. Sumo itself does not requ
 3. Drag the IPA into Sideloadly and enter your Apple Account. For the first installation, keep the normal settings without adding plugins or changing the app identifier.
 4. Click **Start**, complete the account verification prompts, and wait for signing and installation to finish.
 5. If prompted about an untrusted developer, trust your account in **Settings → General → VPN & Device Management**. If Developer Mode is required, enable it in **Settings → Privacy & Security → Developer Mode**, then restart and confirm as prompted. [Apple's Developer Mode guide](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)
-6. Open Sumo. Use an audio file you can obtain again to check importing, playback, background playback and reopening before adding your main collection.
+6. Open Simo. Use an audio file you can obtain again to check importing, playback, background playback and reopening before adding your main collection.
 
 Menu names may vary with the tool and system version. Follow the current official instructions if they differ.
 
@@ -50,7 +56,7 @@ Download the new IPA and install over the existing app using **the same Apple Ac
 
 - If signing expires or installation fails, keep the app installed and check the error, account limits and connection.
 - Changing the account, team or app identifier may create a separate app or prevent an update. Data does not necessarily transfer automatically.
-- Keep original audio, video and subtitles separately. Export important clips as MP3 / WAV. One-step full-library backup and restore has not been verified.
+- Keep original audio, video and subtitles separately. Export important clips as MP3 / WAV. Stable v0.1.4 has no whole-library backup / restore entry. Beta v0.1.5 adds it in Settings, but restoration **replaces the whole library, without merging**; full physical-device restore remains unverified. [Beta notes — Simplified Chinese](../../RELEASE_BUILD39.md)
 - Folder imports depend on their original location. If files move, use the work's folder relinking action; reinstalling does not replace relinking.
 
 ## Common problems
@@ -61,18 +67,18 @@ Download the new IPA and install over the existing app using **the same Apple Ac
 | The app stops opening after a few days | Check signature expiry; keep the app and renew with the original account |
 | Device or App ID limits appear | Follow the signing tool's message; wait for limits to reset or review installed test apps |
 | Your computer cannot see the device | Connect by cable, unlock and trust the computer, and check the Apple drivers |
-| Two copies of Sumo appear after updating | Check for a different account or app identifier; preserve the original app and its data |
+| Two copies of Simo appear after updating | Check for a different account or app identifier; preserve the original app and its data |
 | Developer Mode is missing | Follow Apple's connection and development-signing steps, then check again; record the system version and message |
 
 <a id="verify"></a>
 ## Optional: verify the downloaded file
 
-Download the matching `.ipa.sha256` from the same release and place it beside the IPA. Open Terminal or PowerShell in that folder. These commands use build 37; substitute the actual filename for another version.
+Download the matching `.ipa.sha256` from the same release and place it beside the IPA. Open Terminal or PowerShell in that folder. These commands use build 40; substitute the actual filename for another version.
 
 Mac:
 
 ```bash
-shasum -a 256 -c simo-0.1.4-build37-unsigned.ipa.sha256
+shasum -a 256 -c simo-0.1.4-build40-unsigned.ipa.sha256
 ```
 
 `OK` means the check passed. If it says `FAILED`, download both files from the same release again.
@@ -80,7 +86,9 @@ shasum -a 256 -c simo-0.1.4-build37-unsigned.ipa.sha256
 Windows PowerShell:
 
 ```powershell
-Get-FileHash .\simo-0.1.4-build37-unsigned.ipa -Algorithm SHA256
+Get-FileHash .\simo-0.1.4-build40-unsigned.ipa -Algorithm SHA256
 ```
 
 Open the `.sha256` file in a text editor and compare its first string with `Hash`. Letter case may differ; all other characters must match.
+
+Compatibility when switching from the beta back to stable has not been verified. Stable build 40 cannot restore the beta’s full-library backup.

@@ -24,6 +24,21 @@ final class CallProfileDraft: ObservableObject {
         }
     }
 
+    func importWorkMedia(_ selection: WorkMediaSelection, target: CallProfileAssetTarget) {
+        if target == .background && selection.kind == .video {
+            beginImport(target: target, kind: .video) {
+                defer { withExtendedLifetime(selection) {} }
+                return try await WorkAssetImporter.copyCallBackgroundVideo(from: selection.url)
+            }
+        } else {
+            beginImport(target: target, kind: .image) {
+                try await Task.detached(priority: .userInitiated) {
+                    try withExtendedLifetime(selection) { try WorkAssetImporter.copyCover(from: selection.url) }
+                }.value
+            }
+        }
+    }
+
     func importPhoto(_ item: LibraryPhotoSelection, target: CallProfileAssetTarget) {
         beginImport(target: target, kind: .image) {
             let data = try await item.loadData()
@@ -102,6 +117,7 @@ final class CallProfileDraft: ObservableObject {
 struct CallProfileFields: View {
     @ObservedObject var draft: CallProfileDraft
     let ownerKind: CallProfileOwnerKind
+    var workMediaWorks: [WorkRecord]? = nil
     var inheritsWorkCover = false
     var inheritedAvatarURL: URL?
     var inheritedBackgroundURL: URL?
@@ -109,6 +125,7 @@ struct CallProfileFields: View {
     var inheritedAvatarFraming: CallFraming?
     var inheritedBackgroundFraming: CallFraming?
     @Environment(\.presentMediaPicker) private var presentMediaPicker
+    @Environment(\.presentWorkMediaPicker) private var presentWorkMediaPicker
     @State private var framingTarget: FramingTarget?
 
     private enum FramingTarget: String, Identifiable {
@@ -161,6 +178,10 @@ struct CallProfileFields: View {
                         .accessibilityIdentifier("callAvatarFromPhotos")
                     Button("从文件选择图片", systemImage: "folder") { chooseFile(.avatar) }
                         .disabled(draft.isLoading).accessibilityIdentifier("callAvatarFromFiles")
+                    if workMediaWorks != nil {
+                        Button("从作品内选择", systemImage: "square.stack") { chooseWorkMedia(.avatar) }
+                            .disabled(draft.isLoading).accessibilityIdentifier("callAvatarFromWork")
+                    }
                 }
                 if avatarURL != nil && !(ownerKind == .work && !inheritsWorkCover && draft.profile.avatarMode == .inherit) {
                     Button("放大预览与调整", systemImage: "crop.rotate") { framingTarget = .avatar }
@@ -200,6 +221,10 @@ struct CallProfileFields: View {
                         .accessibilityIdentifier("callBackgroundFromPhotos")
                     Button("从文件选择图片或视频", systemImage: "folder") { chooseFile(.background) }
                         .disabled(draft.isLoading).accessibilityIdentifier("callBackgroundFromFiles")
+                    if workMediaWorks != nil {
+                        Button("从作品内选择", systemImage: "square.stack") { chooseWorkMedia(.background) }
+                            .disabled(draft.isLoading).accessibilityIdentifier("callBackgroundFromWork")
+                    }
                 }
                 if backgroundURL != nil && (draft.profile.backgroundMode != .inherit || inheritsWorkCover) {
                     if backgroundKind == .image {
@@ -283,6 +308,13 @@ struct CallProfileFields: View {
         return [.image, .movie, .video] + [UTType(filenameExtension: "avi")].compactMap { $0 }
     }
 
+    private func chooseWorkMedia(_ target: CallProfileAssetTarget) {
+        guard let works = workMediaWorks else { return }
+        presentWorkMediaPicker(.init(works: works, allowsVideo: target == .background) { selection in
+            draft.importWorkMedia(selection, target: target)
+        })
+    }
+
     private func chooseFile(_ target: CallProfileAssetTarget) {
         presentMediaPicker(.file(types: fileTypes(for: target)) { url in
             if target == .background && MediaExtensions.video.contains(url.pathExtension.lowercased()) {
@@ -305,16 +337,21 @@ struct CallProfileEditorSheet: View {
     var inheritedAvatarFraming: CallFraming?
     var inheritedBackgroundFraming: CallFraming?
     let onSave: (CallProfile) throws -> Void
+    let store: LibraryStore
+    let workMediaWorks: [WorkRecord]
     @StateObject private var draft: CallProfileDraft
     @StateObject private var mediaPicker = MediaPickerPresenter()
+    @StateObject private var workMediaPicker = WorkMediaPickerPresenter()
     @Environment(\.dismiss) private var dismiss
 
-    init(title: String, ownerKind: CallProfileOwnerKind, profile: CallProfile,
+    init(title: String, ownerKind: CallProfileOwnerKind, profile: CallProfile, store: LibraryStore,
          inheritedAvatarURL: URL? = nil, inheritedBackgroundURL: URL? = nil,
          inheritedBackgroundKind: CallBackgroundKind = .image,
          inheritedAvatarFraming: CallFraming? = nil, inheritedBackgroundFraming: CallFraming? = nil,
          onSave: @escaping (CallProfile) throws -> Void) {
         self.title = title; self.ownerKind = ownerKind
+        self.store = store
+        self.workMediaWorks = (try? store.repository?.works()) ?? []
         self.inheritedAvatarURL = inheritedAvatarURL; self.inheritedBackgroundURL = inheritedBackgroundURL
         self.inheritedBackgroundKind = inheritedBackgroundKind
         self.inheritedAvatarFraming = inheritedAvatarFraming; self.inheritedBackgroundFraming = inheritedBackgroundFraming
@@ -325,7 +362,7 @@ struct CallProfileEditorSheet: View {
     var body: some View {
         NavigationStack {
             AppForm {
-                CallProfileFields(draft: draft, ownerKind: ownerKind,
+                CallProfileFields(draft: draft, ownerKind: ownerKind, workMediaWorks: workMediaWorks,
                                   inheritedAvatarURL: inheritedAvatarURL, inheritedBackgroundURL: inheritedBackgroundURL,
                                   inheritedBackgroundKind: inheritedBackgroundKind,
                                   inheritedAvatarFraming: inheritedAvatarFraming, inheritedBackgroundFraming: inheritedBackgroundFraming)
@@ -346,5 +383,6 @@ struct CallProfileEditorSheet: View {
             .onDisappear { draft.cancel() }
         }
         .mediaPickerPresentation(mediaPicker)
+        .workMediaPickerPresentation(workMediaPicker, store: store)
     }
 }

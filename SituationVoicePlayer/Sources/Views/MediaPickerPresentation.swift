@@ -19,20 +19,44 @@ extension EnvironmentValues {
 private struct MediaPickerPresentation: ViewModifier {
     @ObservedObject var presenter: MediaPickerPresenter
 
+    private var photoRequest: Binding<MediaPickerRequest?> {
+        Binding(get: {
+            guard case .photos = presenter.request?.source else { return nil }
+            return presenter.request
+        }, set: { next in
+            // A photo sheet's late dismissal must not clear a newer file import.
+            guard case .photos = presenter.request?.source else { return }
+            presenter.request = next
+        })
+    }
+
     func body(content: Content) -> some View {
+        let currentFileRequest = presenter.request
         content
             .environment(\.presentMediaPicker, presenter.present)
-            .sheet(item: $presenter.request, onDismiss: presenter.didDismiss) { current in
-                let picker = SystemMediaPicker(source: current.source) { selection in
+            .sheet(item: photoRequest, onDismiss: presenter.didDismiss) { current in
+                SystemPhotoPicker { selection in
                     presenter.finish(current, selection: selection)
                 }
-                Group {
-                    switch current.source {
-                    case .photos: picker.ignoresSafeArea()
-                    case .file: picker
-                    }
-                }
+                .ignoresSafeArea()
                 .interactiveDismissDisabled(false)
+            }
+            .fileImporter(isPresented: $presenter.isFilePickerPresented,
+                          allowedContentTypes: presenter.fileContentTypes,
+                          allowsMultipleSelection: false) { result in
+                guard let currentFileRequest else { return }
+                presenter.finishFileImport(currentFileRequest, result: result)
+            } onCancellation: {
+                guard let currentFileRequest else { return }
+                presenter.cancelFileImport(currentFileRequest)
+            }
+            .alert("无法读取文件", isPresented: Binding(
+                get: { presenter.fileImportError != nil },
+                set: { if !$0 { presenter.fileImportError = nil } }
+            )) {
+                Button("确定") { presenter.fileImportError = nil }
+            } message: {
+                Text(presenter.fileImportError ?? "")
             }
     }
 }
@@ -43,61 +67,42 @@ extension View {
     }
 }
 
-struct SystemMediaPicker: UIViewControllerRepresentable {
-    let source: MediaPickerRequest.Source
+// Keep the stable Photos controller; Files owns its presentation through the
+// native fileImporter above so its automatic dismissal cannot lose a result.
+struct SystemPhotoPicker: UIViewControllerRepresentable {
     let onFinish: (MediaPickerRequest.Selection?) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }
 
-    func makeUIViewController(context: Context) -> UIViewController {
-        switch source {
-        case .photos:
-            var configuration = PHPickerConfiguration()
-            configuration.filter = .images
-            configuration.selectionLimit = 1
-            let picker = PHPickerViewController(configuration: configuration)
-            picker.delegate = context.coordinator
-            return picker
-        case .file(let types):
-            let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: false)
-            picker.allowsMultipleSelection = false
-            picker.delegate = context.coordinator
-            return picker
-        }
+    func makeUIViewController(context: Context) -> PHPickerViewController {
+        var configuration = PHPickerConfiguration()
+        configuration.filter = .images
+        configuration.selectionLimit = 1
+        let picker = PHPickerViewController(configuration: configuration)
+        picker.delegate = context.coordinator
+        return picker
     }
 
-    func updateUIViewController(_ controller: UIViewController, context: Context) {
-        // Intentionally leave the configuration, selection and scroll position
-        // alone when the parent updates its playback/statistics state.
+    func updateUIViewController(_ controller: PHPickerViewController, context: Context) {
+        // Preserve selection and scrolling when playback/statistics refresh.
     }
 
-    static func dismantleUIViewController(_ controller: UIViewController, coordinator: Coordinator) {
-        (controller as? PHPickerViewController)?.delegate = nil
-        (controller as? UIDocumentPickerViewController)?.delegate = nil
+    static func dismantleUIViewController(_ controller: PHPickerViewController, coordinator: Coordinator) {
+        controller.delegate = nil
         coordinator.invalidate()
     }
 
-    final class Coordinator: NSObject, PHPickerViewControllerDelegate, UIDocumentPickerDelegate {
+    final class Coordinator: NSObject, PHPickerViewControllerDelegate {
         private var onFinish: ((MediaPickerRequest.Selection?) -> Void)?
 
         init(onFinish: @escaping (MediaPickerRequest.Selection?) -> Void) { self.onFinish = onFinish }
 
         func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-            finish(results.first.map { .photo(LibraryPhotoSelection(provider: $0.itemProvider)) })
-        }
-
-        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-            finish(urls.first.map { .file($0) })
-        }
-
-        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { finish(nil) }
-
-        func invalidate() { onFinish = nil }
-
-        private func finish(_ selection: MediaPickerRequest.Selection?) {
             let callback = onFinish
             onFinish = nil
-            callback?(selection)
+            callback?(results.first.map { .photo(LibraryPhotoSelection(provider: $0.itemProvider)) })
         }
+
+        func invalidate() { onFinish = nil }
     }
 }

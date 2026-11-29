@@ -103,6 +103,70 @@ struct MediaPickerSessionChecks {
             passed += 1 // The callback may safely present the next step.
         }
 
+        do {
+            let presenter = MediaPickerPresenter()
+            var selections: [URL] = []
+            let request = MediaPickerRequest.file(types: [.image]) { selections.append($0) }
+            presenter.present(request)
+            precondition(presenter.isFilePickerPresented)
+            presenter.isFilePickerPresented = false // Native binding closes first.
+            presenter.didDismiss() // A previous Photos sheet must not cancel Files.
+            precondition(presenter.request?.id == request.id && selections.isEmpty)
+            presenter.finishFileImport(request, result: .success([url]))
+            presenter.finishFileImport(request, result: .success([url]))
+            precondition(selections == [url] && presenter.request == nil)
+            passed += 1 // Valid selection survives dismissal and arrives exactly once.
+        }
+
+        do {
+            let presenter = MediaPickerPresenter()
+            var selections = 0
+            let cancelled = MediaPickerRequest.file(types: [.image]) { _ in selections += 1 }
+            presenter.present(cancelled)
+            presenter.isFilePickerPresented = false
+            presenter.cancelFileImport(cancelled)
+            let next = MediaPickerRequest.file(types: [.movie]) { _ in selections += 1 }
+            presenter.present(next)
+            presenter.finishFileImport(cancelled, result: .success([url]))
+            presenter.cancelFileImport(cancelled)
+            precondition(presenter.request?.id == next.id && presenter.isFilePickerPresented)
+            precondition(presenter.fileContentTypes == [.movie] && selections == 0)
+            presenter.finishFileImport(next, result: .success([url]))
+            precondition(selections == 1 && presenter.request == nil)
+            passed += 1 // Cancelled/old callbacks cannot affect a new target.
+        }
+
+        do {
+            let presenter = MediaPickerPresenter()
+            var selections = 0
+            let request = MediaPickerRequest.file(types: [.image]) { _ in selections += 1 }
+            presenter.present(request)
+            presenter.finishFileImport(request, result: .failure(CocoaError(.fileReadNoPermission)))
+            precondition(selections == 0 && presenter.request == nil && presenter.fileImportError != nil)
+            presenter.present(request)
+            precondition(presenter.fileImportError == nil && presenter.isFilePickerPresented)
+            presenter.finishFileImport(request, result: .success([]))
+            precondition(selections == 0 && presenter.fileImportError != nil)
+            passed += 1 // Failures reach the UI; retry is possible without draft changes.
+        }
+
+        do {
+            let presenter = MediaPickerPresenter()
+            var chained = false
+            let next = MediaPickerRequest.photo { _ in }
+            let request = MediaPickerRequest.file(types: [.image]) { _ in
+                presenter.present(next)
+                chained = presenter.request?.id == next.id
+            }
+            presenter.present(request)
+            presenter.isFilePickerPresented = false
+            presenter.finishFileImport(request, result: .success([url]))
+            precondition(chained && !presenter.isFilePickerPresented)
+            presenter.finish(next, selection: nil)
+            presenter.didDismiss()
+            passed += 1 // The next sheet can start from the selected file callback.
+        }
+
         let data = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=")!
         // Generic image data avoids relying on the host LaunchServices type database.
         let provider = NSItemProvider()

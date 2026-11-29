@@ -51,12 +51,24 @@ final class MediaPickerPresenter: ObservableObject {
             if oldValue != nil, request == nil { isFinishing = true }
         }
     }
+    // SwiftUI clears the importer binding before delivering its result. Keep
+    // request (including its target callback) until completion or cancellation.
+    @Published var isFilePickerPresented = false
+    @Published var fileImportError: String?
+
+    var fileContentTypes: [UTType] {
+        if case .file(let types) = request?.source { return types }
+        return [.image]
+    }
+
     private var isFinishing = false
     private var pendingSelection: (() -> Void)?
 
     func present(_ next: MediaPickerRequest) {
         guard request == nil, !isFinishing else { return }
+        fileImportError = nil
         request = next
+        if case .file = next.source { isFilePickerPresented = true }
     }
 
     func finish(_ current: MediaPickerRequest, selection: MediaPickerRequest.Selection?) {
@@ -65,7 +77,36 @@ final class MediaPickerPresenter: ObservableObject {
         request = nil
     }
 
+    func finishFileImport(_ current: MediaPickerRequest, result: Result<[URL], Error>) {
+        guard request?.id == current.id, !isFinishing,
+              case .file = current.source else { return }
+        switch result {
+        case .success(let urls):
+            guard let url = urls.first else {
+                finishFileImport(current, result: .failure(CocoaError(.fileReadUnknown)))
+                return
+            }
+            finish(current, selection: .file(url))
+        case .failure(let error):
+            finish(current, selection: nil)
+            fileImportError = error.localizedDescription
+        }
+        isFilePickerPresented = false
+        // Deliver only after the native importer reports completion. It does
+        // not share the Photos sheet's onDismiss/dismantle lifecycle.
+        didDismiss()
+    }
+
+    func cancelFileImport(_ current: MediaPickerRequest) {
+        guard request?.id == current.id, !isFinishing,
+              case .file = current.source else { return }
+        finish(current, selection: nil)
+        isFilePickerPresented = false
+        didDismiss()
+    }
+
     func didDismiss() {
+        guard request == nil else { return }
         let finish = pendingSelection
         pendingSelection = nil
         isFinishing = false

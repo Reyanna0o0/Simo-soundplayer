@@ -228,7 +228,7 @@ struct SettingsView: View {
                 }
             }
             .porcelainSheet(item: $callProfilePresentation) { presentation in
-                CallProfileEditorSheet(title: L10n.text("我的头像"), ownerKind: .localUser, profile: presentation.profile) {
+                CallProfileEditorSheet(title: L10n.text("我的头像"), ownerKind: .localUser, profile: presentation.profile, store: store) {
                     try store.saveCallProfile($0, ownerKind: .localUser, id: 0)
                 }.environment(\.dynamicTypeSize, dynamicTypeSize)
             }

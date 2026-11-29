@@ -6,18 +6,24 @@
 <p align="center"><strong>把喜歡的聲音，整理成一座屬於自己的媒體庫。</strong></p>
 <p align="center">個人獨立開發 · 全部功能免費 · 原始碼公開</p>
 
-<p align="center">
-  <a href="https://github.com/Reyanna0o0/Sumo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-unsigned.ipa"><strong>下載 IPA</strong></a> ·
-  <a href="../../INSTALL.md"><strong>查看安裝方法</strong></a> ·
-  <a href="https://github.com/Reyanna0o0/Sumo-soundplayer/releases"><strong>版本更新</strong></a>
-</p>
+| 穩定版 · v0.1.4（build 40） | 測試版 · v0.1.5（build 39） |
+| --- | --- |
+| 修正檔案選圖，新增作品內封面／頭像／背景選擇，統一台本與字幕編輯介面。 | 包含相同介面更新，以及 NAS 存取與整庫備份、還原；NAS 尚未真機實測。 |
+| **[下載穩定版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-unsigned.ipa)** | **[下載測試版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-unsigned.ipa)** |
+| [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD40.md) | [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD39.md) |
 
-<p align="center">v0.1.4 · build 37 &nbsp; | &nbsp; iOS / iPadOS 18 或更新版本</p>
+兩個版本均為未簽名 IPA，需要自行簽名安裝；這是同一 App 的兩個版本選項。
+
+**0.1.5 為測試版。還原備份會替換目前整個媒體庫，不會合併。完整真機還原與家庭 NAS 使用仍未完成驗收。** 請保留重要原始檔案與現有 App。[測試版範圍與限制（簡中）](../../RELEASE_BUILD39.md)
+
+[安裝教學](INSTALL.md) · [版本更新](https://github.com/Reyanna0o0/Simo-soundplayer/releases)
+
+<p align="center">iOS / iPadOS 18 或更新版本</p>
 <p align="center"><a href="../../../README.md">简体中文</a> · <strong>繁體中文</strong> · <a href="../en/README.md">English</a> · <a href="../ja/README.md">日本語</a> · <a href="../ko/README.md">한국어</a></p>
 
 廝磨是一款以作品整理與沉浸式播放為核心的 iOS 音聲播放器。個人音聲與社團作品分庫管理，音訊、影片、封面、台本與聆聽紀錄集中在同一個地方。無需註冊帳號，匯入自己的收藏，就能開始聆聽。
 
-> **v0.1.4 · build 37：加入外放保護，並收緊背景恢復播放。** 內建揚聲器預設靜音，可在播放時調整系統音量或連接耳機解除；在背景被其他聲音中斷後保持暫停，需主動繼續。沿用原帳號與簽名設定覆蓋安裝，**請勿先移除舊版**。 [更新說明（簡中）](../../RELEASE_BUILD37.md)
+> **v0.1.4 · build 40：選圖與台本編輯更新。** 可從已登記的作品素材選封面、頭像與通話背景，背景也可選影片。「更多」第一層即可進入編輯；無時間軸台本仍手動閱讀。沿用原簽名身分覆蓋更新。[更新說明（簡中）](../../RELEASE_BUILD40.md)
 
 ## 從匯入到聆聽，只需三步
 
@@ -135,13 +141,13 @@ App 在背景或非活動狀態時，中斷結束後保持暫停，需主動播�
 
 目前透過自行簽名的方式安裝，並非從 App Store 下載。
 
-1. 在電腦上[下載 IPA](https://github.com/Reyanna0o0/Sumo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-unsigned.ipa)，準備 Sideloadly 等簽名工具與自己的 Apple 帳號。
+1. 在電腦上[下載 IPA](DOWNLOAD.md)，準備 Sideloadly 等簽名工具與自己的 Apple 帳號。
 2. 使用傳輸線連接 iPhone / iPad，依照[安裝教學（簡中）](../../INSTALL.md)完成簽名與安裝。
 3. 若系統提示，前往「設定 → 一般 → VPN 與裝置管理」信任開發者，並依教學開啟開發者模式。
 
 更新或續簽時，沿用原 Apple 帳號、App 識別碼與簽名設定覆蓋安裝，**保留原 App，請勿先移除舊版**。簽名有效期限、續簽與各種安裝方式的注意事項，請參閱完整說明。
 
-[下載協助（簡中）](../../DOWNLOAD.md) · [安裝、續簽與更新（簡中）](../../INSTALL.md) · [對應原始碼 ZIP](https://github.com/Reyanna0o0/Sumo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-source.zip) · [實際驗證範圍（簡中）](../../RELEASE_STATUS.md)
+[下載協助（簡中）](../../DOWNLOAD.md) · [安裝、續簽與更新（簡中）](../../INSTALL.md) · [對應原始碼 ZIP](DOWNLOAD.md) · [實際驗證範圍（簡中）](../../RELEASE_STATUS.md)
 
 ## 資料與內容由你掌握
 
@@ -151,7 +157,7 @@ App 在背景或非活動狀態時，中斷結束後保持暫停，需主動播�
 
 ## 意見回饋與後續計畫
 
-發現 Bug，或對功能與介面有新的想法，歡迎透過 [GitHub Issues](https://github.com/Reyanna0o0/Sumo-soundplayer/issues) 回饋。請描述裝置系統、App 版本與重現步驟，截圖中請遮住私人作品與帳號資訊。[回報 Bug](https://github.com/Reyanna0o0/Sumo-soundplayer/issues/new?template=bug-report.yml)
+發現 Bug，或對功能與介面有新的想法，歡迎透過 [GitHub Issues](https://github.com/Reyanna0o0/Simo-soundplayer/issues) 回饋。請描述裝置系統、App 版本與重現步驟，截圖中請遮住私人作品與帳號資訊。[回報 Bug](https://github.com/Reyanna0o0/Simo-soundplayer/issues/new?template=bug-report.yml)
 
 目前提供 iOS / iPadOS 版本。後續更新與 Android 適配計畫會在 GitHub 記錄，**Android 版尚無發布時程**。點擊 **Star** 收藏專案；若需要更新通知，可在 **Watch → Custom → Releases** 訂閱發行版。
 
@@ -172,11 +178,11 @@ App 在背景或非活動狀態時，中斷結束後保持暫停，需主動播�
 
 第三方元件保留各自授權；適用的 LGPL 修改、除錯、替換與重新連結權利也予以保留。散布含 LGPL 元件的安裝檔時，請同時提供對應原始碼與重建材料。
 
-[素材說明（簡中）](../../ASSETS.md) · [第三方材料（簡中）](../../THIRD_PARTY.md) · [商業授權申請](https://github.com/Reyanna0o0/Sumo-soundplayer/issues/new?template=commercial-license.yml) · [開發者信箱](mailto:sumo-soundplayer@outlook.com)
+[素材說明（簡中）](../../ASSETS.md) · [第三方材料（簡中）](../../THIRD_PARTY.md) · [商業授權申請](https://github.com/Reyanna0o0/Simo-soundplayer/issues/new?template=commercial-license.yml) · [開發者信箱](mailto:sumo-soundplayer@outlook.com)
 
 </details>
 
 ---
 
 <p align="center"><strong>把喜歡的聲音，收進廝磨。</strong></p>
-<p align="center"><a href="https://github.com/Reyanna0o0/Sumo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-unsigned.ipa">下載 IPA</a> · <a href="../../INSTALL.md">查看安裝教學</a> · <a href="https://github.com/Reyanna0o0/Sumo-soundplayer">在 GitHub 收藏專案</a></p>
+<p align="center"><a href="DOWNLOAD.md">下載 IPA</a> · <a href="../../INSTALL.md">查看安裝教學</a> · <a href="https://github.com/Reyanna0o0/Simo-soundplayer">在 GitHub 收藏專案</a></p>

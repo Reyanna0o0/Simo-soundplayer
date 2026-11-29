@@ -17,6 +17,7 @@ struct WorkMetadataEditorSheet: View {
     @State private var playerCoverMode: PlayerCoverMode
     @State private var cropInput: CoverCropInput?
     @StateObject private var mediaPicker = MediaPickerPresenter()
+    @StateObject private var workMediaPicker = WorkMediaPickerPresenter()
     @State private var isLoadingCover = false
     @State private var coverTask: Task<Void, Never>?
     @State private var creatorID: Int64?
@@ -29,6 +30,7 @@ struct WorkMetadataEditorSheet: View {
     private enum CoverSource {
         case photos
         case files
+        case workMedia
         case existing(String)
     }
 
@@ -123,7 +125,7 @@ struct WorkMetadataEditorSheet: View {
                 CoverCropSheet(input: input, onUse: acceptCoverDraft)
             }
             .sheet(isPresented: $showCreatorEditor) {
-                CreatorEditorSheet(creator: nil, store: store) { creatorID = $0 }
+                CreatorEditorSheet(creator: nil, store: store, sourceWorks: [work]) { creatorID = $0 }
             }
             .alert("请检查作品资料", isPresented: Binding(
                 get: { errorMessage != nil },
@@ -140,6 +142,7 @@ struct WorkMetadataEditorSheet: View {
             }
         }
         .mediaPickerPresentation(mediaPicker)
+        .workMediaPickerPresentation(workMediaPicker, store: store)
     }
 
     private var publicationRowInsets: EdgeInsets {
@@ -154,7 +157,7 @@ struct WorkMetadataEditorSheet: View {
         if let callProfileLoadError {
             Section { Text(callProfileLoadError).foregroundStyle(.red) }
         } else {
-            CallProfileFields(draft: callDraft, ownerKind: .work,
+            CallProfileFields(draft: callDraft, ownerKind: .work, workMediaWorks: [work],
                 inheritsWorkCover: work.libraryKind == .collection,
                 inheritedAvatarURL: inheritedCallAppearance?.avatarURL,
                 inheritedBackgroundURL: inheritedCallAppearance?.backgroundURL,
@@ -246,6 +249,11 @@ struct WorkMetadataEditorSheet: View {
         }
         .disabled(isLoadingCover)
         .accessibilityIdentifier("coverFromFiles")
+        Button { chooseCoverSource(.workMedia) } label: {
+            coverActionLabel(L10n.text("从作品内选择"), symbol: "square.stack")
+        }
+        .disabled(isLoadingCover)
+        .accessibilityIdentifier("coverFromWork")
         if let path = previewCoverPath {
             Button { chooseCoverSource(.existing(path)) } label: {
                 coverActionLabel(L10n.text("调整裁剪"), symbol: "crop")
@@ -290,6 +298,10 @@ struct WorkMetadataEditorSheet: View {
         case .files:
             mediaPicker.present(.file(types: [.image]) { url in
                 prepareCover { try WorkAssetImporter.copyCover(from: url) }
+            })
+        case .workMedia:
+            workMediaPicker.present(.init(works: [work], allowsVideo: false) { selection in
+                prepareCover { try withExtendedLifetime(selection) { try WorkAssetImporter.copyCover(from: selection.url) } }
             })
         case .existing(let path):
             let original = WorkAssetImporter.originalImageForCropping(at: path)

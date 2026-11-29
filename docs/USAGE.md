@@ -87,19 +87,19 @@ App 在背景或非活動狀態時，中斷結束後保持暫停，需主動播�
 
 **English**
 
-**Speaker protection is on by default** and can be turned off in Settings. On built-in speakers, audio, video, call-mode playback and launch audio start muted. During playback, change the system volume, tap **Allow speaker audio**, or switch output to headphones to unmute. Protection resets after a pause and restart, or when returning to the speakers. It mutes only Sumo, never changes system volume, and never resumes paused content. If a volume key has no effect at the upper or lower limit, use **Allow speaker audio**.
+**Speaker protection is on by default** and can be turned off in Settings. On built-in speakers, audio, video, call-mode playback and launch audio start muted. During playback, change the system volume, tap **Allow speaker audio**, or switch output to headphones to unmute. Protection resets after a pause and restart, or when returning to the speakers. It mutes only Simo, never changes system volume, and never resumes paused content. If a volume key has no effect at the upper or lower limit, use **Allow speaker audio**.
 
 When the app is in the background or inactive, interruption endings leave playback paused until you resume it. In the foreground, automatic resumption is allowed only for the same previously playing item, with system permission and no intervening user pause.
 
 **日本語**
 
-**スピーカー再生の保護は初期設定でオン**です。「設定」でオフにできます。本体スピーカーでは、音声・動画・通話モード・起動時の音声が消音状態で始まります。再生中にシステム音量を調節するか、**「今回のスピーカー再生を許可」**を押すか、出力をヘッドフォンに切り替えると解除できます。一時停止後の再開時やスピーカー出力に戻ったときは、再び保護されます。Sumo の音だけを消音し、システム音量は変更しません。消音を解除しても一時停止中の内容は自動再生されません。音量が最大・最小でキーを押しても変わらない場合は、許可ボタンを使えます。
+**スピーカー再生の保護は初期設定でオン**です。「設定」でオフにできます。本体スピーカーでは、音声・動画・通話モード・起動時の音声が消音状態で始まります。再生中にシステム音量を調節するか、**「今回のスピーカー再生を許可」**を押すか、出力をヘッドフォンに切り替えると解除できます。一時停止後の再開時やスピーカー出力に戻ったときは、再び保護されます。Simo の音だけを消音し、システム音量は変更しません。消音を解除しても一時停止中の内容は自動再生されません。音量が最大・最小でキーを押しても変わらない場合は、許可ボタンを使えます。
 
 アプリがバックグラウンドまたは非アクティブの間に中断が終了した場合は、一時停止を維持します。前面では、中断前に同じ項目を再生しており、手動で一時停止されず、システムが許可した場合に限り自動再開します。
 
 **한국어**
 
-**스피커 재생 보호는 기본적으로 켜져 있으며** 설정에서 끌 수 있습니다. 내장 스피커에서는 일반 오디오, 동영상, 통화 모드와 시작 음성이 음소거 상태로 시작됩니다. 재생 중 시스템 음량을 조절하거나 **「이번 스피커 재생 허용」**을 누르거나 출력을 헤드폰으로 전환하면 해제됩니다. 일시 정지 후 다시 재생하거나 스피커로 돌아오면 보호가 다시 적용됩니다. Sumo만 음소거하며 시스템 음량은 바꾸지 않고, 일시 정지된 콘텐츠를 자동으로 재생하지도 않습니다. 음량이 최대·최소라 같은 방향의 키를 눌러도 변하지 않으면 허용 버튼을 사용할 수 있습니다.
+**스피커 재생 보호는 기본적으로 켜져 있으며** 설정에서 끌 수 있습니다. 내장 스피커에서는 일반 오디오, 동영상, 통화 모드와 시작 음성이 음소거 상태로 시작됩니다. 재생 중 시스템 음량을 조절하거나 **「이번 스피커 재생 허용」**을 누르거나 출력을 헤드폰으로 전환하면 해제됩니다. 일시 정지 후 다시 재생하거나 스피커로 돌아오면 보호가 다시 적용됩니다. Simo만 음소거하며 시스템 음량은 바꾸지 않고, 일시 정지된 콘텐츠를 자동으로 재생하지도 않습니다. 음량이 최대·최소라 같은 방향의 키를 눌러도 변하지 않으면 허용 버튼을 사용할 수 있습니다.
 
 앱이 백그라운드에 있거나 비활성 상태일 때 중단이 끝나면 일시 정지를 유지합니다. 포그라운드에서는 이전에 같은 항목을 재생 중이었고, 사용자가 중간에 일시 정지하지 않았으며, 시스템이 허용한 경우에만 자동으로 재개합니다.
 
@@ -108,6 +108,8 @@ When the app is in the background or inactive, interruption endings leave playba
 ### 作品资料与通话设置
 
 从作品的 **「…」→「编辑作品资料」** 进入。名称、播放器封面显示、社团/声优或创作者归属都在这里。个人音声可在创作者资料中管理共享的头像和封面。
+
+正式版 build 40 / 测试版 build 39 起，封面、头像和通话背景增加「从作品内选择」：只列已登记的作品封面与附件，不扫描原文件夹或 NAS。封面与头像只选图片；通话背景还可选视频。作品资料列当前作品，创作者资料列关联作品，「设置 → 我的头像」可先选作品。选用会准备独立副本，取消或保存均不改写作品原素材；最终点编辑页「保存」才生效。
 
 build 35 起，编辑创作者时，从照片或文件选择头像后会打开「裁剪头像」。拖动图片调整位置，双指或滑块缩放，圆形框内是头像显示范围；「复位」回到居中初始范围。点「使用」回到编辑页，再点「保存」完成。取消裁剪保留当前头像，取消整个编辑页则放弃本次修改。
 
@@ -136,9 +138,11 @@ build 35 起，编辑创作者时，从照片或文件选择头像后会打开�
 
 ### 手动打轴或改错字
 
-1. 播放对应音轨，进入「全屏字幕」。点没有时间的台词，或长按已经对过轴的台词，打开该句的详细编辑。
+1. 进入「全屏字幕」，在「更多」一级菜单选择「编辑字幕」（无轴）或「编辑字幕与时间轴」（有轴），再选需要修改的台词。
 2. 修改原文、译文，或打开「设置时间」，按这句在音轨里的位置填写开始和结束时间。只设开始时间时也可用「自动结束」。点「从这句开始播放」试听。
 3. 点「保存」，或用「保存并下一句」继续校对。修改会存为版本。需要备份或继续在别处编辑，可以从字幕菜单导出字幕文件。
+
+没有时间轴的台本与字幕使用一致的文字布局，普通阅读仍由你手动滚动并保存位置，不点按跳播，也不自动随音频滚动。
 
 如果每句都统一早了半秒或晚了半秒，可先调字幕整体时间偏移，再改个别句子。导入新台本前保留原文件，核对新版本后再决定用哪份。
 
@@ -176,7 +180,7 @@ build 35 起，编辑创作者时，从照片或文件选择头像后会打开�
 
 打开底部「统计」，可以查看总时长、收听趋势、24 小时分布、最长连续收听和排行。点总收听时长旁的日期选项，可以改看不同周期。从「设置 → 统计显示」可选择两个库的统计合并或分开、显隐组件及调整顺序。这里的显示开关只改变页面显示。
 
-进入「月度回顾」或「年度报告」，按月份或年份回看记录，点「查看完整排行」展开更多条目。用分享按钮生成长图，可通过系统分享或保存到相册。报告使用厮磨在这台设备上记下的收听数据，刚安装时会从空白开始。
+进入「月度回顾」或「年度报告」，按月份或年份回看记录，点「查看完整排行」展开更多条目。用分享按钮生成长图，可通过系统分享或保存到相册。报告使用厮磨资料库中的收听数据。全新且未恢复任何资料的安装从空白开始；覆盖更新、系统迁移或恢复已有资料时，可能保留原记录。
 
 ### 开屏语音与外观
 
@@ -186,18 +190,22 @@ build 35 起，编辑创作者时，从照片或文件选择头像后会打开�
 
 ## 缓存与数据保留
 
+[0.1.5（build 38）测试版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.1) 提供 NAS 与整库备份入口；[0.1.4 稳定版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4) 仍可下载，不含这两项新功能。范围与限制见 [NAS 与整库备份](NAS_AND_BACKUP.md)。
+
 “设置 → App 缓存”可以清理可清理的字幕旧版本和图片空间效果缓存。字幕清理保留原始、当前、固定和未完成编辑引用的版本；确认删除的其他历史版本不能恢复。图片空间缓存可重建，原图与取景设置保留。
 
-请另行保留原始媒体、字幕和重要导出文件。续签、更新时保留原 App，用原账户与应用标识覆盖更新。整库备份与恢复暂未验收。[安装与更新说明](INSTALL.md)
+请另行保留原始媒体、字幕和重要导出文件。续签、更新时保留原 App，用原账户与应用标识覆盖更新。[安装与更新说明](INSTALL.md)
 
-**换机提示**　厮磨暂未内置数据迁移功能，播放器依赖本地文件，更换 iPhone 或 iPad 时请使用系统的整机数据迁移，并确认新设备能打开原媒体文件。[Apple 换机指南](https://support.apple.com/zh-cn/119967)
+**测试版换机顺序**　保留旧机 App → 覆盖更新到 build 38 → 设置中导出整库备份 → 把 `.simobackup` 保存到旧机以外 → 新机签名安装兼容版本 → 选择备份并校验、确认恢复 → 按提示关闭重开并逐项核对。恢复是整库替换，不合并；新机独有资料要先另备份，同一套作品不要重复手动导入。App 内媒体随备份保存，外部文件夹／NAS 音频不复制，需要保留原文件并重新授权或连接。
+
+已有核心和模拟器检查；当前真机反馈仅确认旧、新机安装后可打开使用，尚未确认整库恢复完成。重新安装后若出现旧作品，可能是迁移或保留的资料；作品记录与源文件独立，目录刷新失败不能据此认定 IPA 自带数据或媒体已丢失。保留旧机 App 和备份，按 [换机与无法启动排查](MIGRATION.md) 分别核对。
 
 <details>
 <summary>繁體中文 · English · 日本語 · 한국어</summary>
 
-- **繁體中文**　廝磨目前沒有內建資料移轉功能，播放器仰賴本機檔案，更換 iPhone 或 iPad 時請使用系統的整機資料移轉，並確認新裝置能開啟原始媒體檔案。
-- **English**　Sumo Sound Player does not yet have built-in data migration. It plays local files, so when switching to a new iPhone or iPad, use Apple's device data transfer and check that your original media files open on the new device.
-- **日本語**　Sumo Sound Player には、アプリ内でデータを移行する機能がまだありません。端末内のファイルを再生するため、iPhone や iPad の機種変更時は端末全体のデータを移行し、新しい端末で元のメディアファイルを開けることを確認してください。
-- **한국어**　Sumo Sound Player에는 아직 앱 자체의 데이터 이전 기능이 없습니다. 로컬 파일을 재생하므로 iPhone 또는 iPad를 바꿀 때는 기기의 전체 데이터 이전 기능을 사용하고, 새 기기에서 원본 미디어 파일을 열 수 있는지 확인해 주세요.
+- **繁體中文**　0.1.5（build 38，`v0.1.5-beta.1`）為 NAS／整庫備份測試版，0.1.4 仍為穩定版且沒有這些入口。保留舊機 App → 覆蓋更新 → 設定匯出 → 備份移出舊機 → 新機簽名安裝 → 校驗、確認還原並重開核對。還原會整庫取代、不合併；新機獨有資料先另備份，相同作品不要重複匯入。外部／NAS 音訊需保留原檔並重新連接。真機目前只確認安裝和開啟，尚未確認整庫還原完成。舊作品可能來自保留／移轉的資料；目錄失聯不代表 IPA 帶有作品或檔案已遺失。[完整步驟](MIGRATION.md#测试版换机流程)
+- **English**　0.1.5 (build 38, `v0.1.5-beta.1`) is the NAS/full-library-backup beta; 0.1.4 remains stable without these entries. Keep the old app → update in place → export in Settings → move the backup off the old phone → sign and install on the new phone → validate, confirm restore, reopen and check. Restore replaces the whole library, without merging. Back up data unique to the new phone first; do not import the same works again. Keep and reconnect external/NAS media separately. Physical-device feedback confirms installation and opening only, not a completed full restore. Old works may be retained or migrated records; unavailable folders do not establish that the IPA contains them or that files are lost. [Full steps](MIGRATION.md#测试版换机流程)
+- **日本語**　0.1.5（build 38、`v0.1.5-beta.1`）は NAS／全体バックアップのテスト版で、0.1.4 はこれらの項目がない安定版です。旧 App を保持 → 上書き更新 → 設定から書き出し → 旧端末以外に保存 → 新端末で署名・インストール → 検証・復元確認・再起動後の確認の順に進めます。全体を置き換え、統合しません。新端末だけの資料は先に別途バックアップし、同じ作品を重複して読み込まないでください。外部／NAS メディアは元ファイルを保管し再接続します。実機ではインストールと起動のみ報告され、全体復元は未確認です。旧作品は保持・移行済みの記録の場合があり、フォルダへのアクセス失敗だけでは IPA 内の作品やファイル消失を判断できません。[詳しい手順](MIGRATION.md#测试版换机流程)
+- **한국어**　0.1.5(build 38, `v0.1.5-beta.1`)는 NAS/전체 백업 테스트 버전이며 0.1.4는 해당 메뉴가 없는 안정 버전입니다. 기존 앱 유지 → 덮어쓰기 업데이트 → 설정에서 내보내기 → 기존 휴대폰 밖에 백업 저장 → 새 기기에 서명·설치 → 검증 및 복원 확인 → 재실행 후 확인 순서로 진행하세요. 전체 교체이며 병합하지 않습니다. 새 기기에만 있는 자료는 먼저 별도 백업하고 같은 작품을 중복으로 가져오지 마세요. 외부/NAS 미디어는 원본을 보관하고 다시 연결해야 합니다. 실기기는 설치·실행까지만 확인되었으며 전체 복원 완료는 미확인입니다. 기존 작품은 유지·이전된 기록일 수 있으며, 폴더 접근 실패만으로 IPA에 작품이 있다거나 파일이 사라졌다고 판단할 수 없습니다. [전체 절차](MIGRATION.md#测试版换机流程)
 
 </details>
