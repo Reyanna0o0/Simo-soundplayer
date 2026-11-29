@@ -2,15 +2,17 @@
 
 [简体中文](../../DOWNLOAD.md) · [繁體中文](../zh-Hant/DOWNLOAD.md) · **English** · [日本語](../ja/DOWNLOAD.md) · [한국어](../ko/DOWNLOAD.md)
 
-| Stable · v0.1.4 (build 37) | Beta · v0.1.5 (build 38) |
+| Stable · v0.1.4 (build 40) | Beta · v0.1.5 (build 39) |
 | --- | --- |
-| Speaker protection and safer background resumption. | NAS access (SMB / HTTP / WebDAV) and whole-library backup / restore in Settings. |
-| **[Download stable IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-unsigned.ipa)** | **[Download beta IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.1/simo-0.1.5-build38-unsigned.ipa)** |
-| [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-source.zip) · [Notes — Simplified Chinese](../../RELEASE_BUILD37.md) | [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.1/simo-0.1.5-build38-source.zip) · [Notes — Simplified Chinese](../../RELEASE_BUILD38.md) |
+| File-image selection fix, in-work cover/avatar/background choices and unified script/subtitle editing. | The same interface updates, plus NAS access and full-library backup/restore. NAS use on physical devices remains untested. |
+| **[Download stable IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-unsigned.ipa)** | **[Download beta IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-unsigned.ipa)** |
+| [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-source.zip) · [Notes — Simplified Chinese](../../RELEASE_BUILD40.md) | [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-source.zip) · [Notes — Simplified Chinese](../../RELEASE_BUILD39.md) |
 
 Both downloads are unsigned IPAs and require self-signing. These are two release choices for the same app.
 
-**The beta is a test release. Restoring a backup replaces the entire current library; it does not merge libraries. Full restore on a physical device and use with a household NAS have not completed acceptance testing.** Keep important originals and the existing app. [Beta scope and limits — Simplified Chinese](../../RELEASE_BUILD38.md)
+**The beta is a test release. Restoring a backup replaces the entire current library; it does not merge libraries. Full restore on a physical device and use with a household NAS have not completed acceptance testing.** Keep important originals and the existing app. [Beta scope and limits — Simplified Chinese](../../RELEASE_BUILD39.md)
+
+Compatibility when switching from the beta back to stable has not been verified. Stable build 40 cannot restore the beta’s full-library backup.
 
 Requires **iOS / iPadOS 18 or later**. Download on a Windows PC or Mac. No GitHub account is needed.
 
@@ -36,6 +38,6 @@ For further help, [report the issue](https://github.com/Reyanna0o0/Simo-soundpla
 <details>
 <summary>Optional: verify the download or get the source</summary>
 
-Download the matching `.ipa.sha256` from the selected [stable release](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4) or [beta release](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.1), then follow the [verification instructions](INSTALL.md#verify). Use the source ZIP for the same version; only the IPA is needed for installation.
+Download the matching `.ipa.sha256` from the selected [stable release](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4-build40) or [beta release](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.2), then follow the [verification instructions](INSTALL.md#verify). Use the source ZIP for the same version; only the IPA is needed for installation.
 
 </details>

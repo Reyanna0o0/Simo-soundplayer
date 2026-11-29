@@ -1,12 +1,12 @@
 # 换机、数据保留与无法启动排查
 
-系统“快速开始”、App 资料恢复和侧载签名解决的是不同问题。**[0.1.5（build 38）测试版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.1)** 提供设置 → 整库备份与恢复；[0.1.4 稳定版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4) 保留为稳定入口，没有这一功能。
+系统“快速开始”、App 资料恢复和侧载签名解决的是不同问题。**[0.1.5（build 39）测试版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.2)** 提供设置 → 整库备份与恢复；[0.1.4 稳定版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4-build40) 保留为稳定入口，没有这一功能。
 
-当前已有核心测试和模拟器备份导出、保存检查。真机反馈仅确认旧机与新机安装后可打开使用，**尚未收到两台真机之间整库恢复完成的验收反馈**；安装成功不等于迁移完成。NAS 支持范围和测试清单见 [NAS 与整库备份](NAS_AND_BACKUP.md)。
+此前 build 38 已有核心测试和模拟器备份导出、保存检查，旧机与新机安装可打开的反馈也来自 build 38；不代表 build 39 的功能验收。**尚未收到两台真机之间整库恢复完成的验收反馈**；安装成功不等于迁移完成。NAS 支持范围和测试清单见 [NAS 与整库备份](NAS_AND_BACKUP.md)。
 
 ## 测试版换机流程
 
-1. **保留旧机 App 和资料。** 使用原有签名身份、安装工具和 App 标识，覆盖更新旧机到 0.1.5（build 38）测试版；不要先卸载。如果安装后出现第二个 App，先核对身份和标识，不要删除原 App。
+1. **保留旧机 App 和资料。** 使用原有签名身份、安装工具和 App 标识，覆盖更新旧机到 0.1.5（build 39）测试版；不要先卸载。如果安装后出现第二个 App，先核对身份和标识，不要删除原 App。
 2. **在旧机导出。** 打开设置 → 整库备份与恢复 → 导出整库备份，等待完成。再把 `.simobackup` 文件保存或复制到电脑等旧机以外、且新机可读取的位置；只把备份留在旧机内不算完成这一步。
 3. **安装新机版本。** 为新机签名安装同一测试版或明确兼容的更新版本。如果新机已有独有资料，先另行导出并保存一份备份。恢复会整库替换，不会合并新旧两套资料。
 4. **选择备份并校验。** 在新机的整库备份与恢复页面选择旧机备份，等待校验；确认替换后，按页面提示关闭并重新打开 App。为迁移同一套作品无需再手动导入媒体，避免产生重复记录。
@@ -17,7 +17,7 @@
 
 ### 繁體中文
 
-0.1.5（build 38，標籤 `v0.1.5-beta.1`）是提供 NAS 與整庫備份的**測試版**；0.1.4 仍為穩定版，沒有整庫備份入口。已有核心與模擬器檢查，目前真機回饋只確認舊、新機安裝後可開啟使用，尚未確認兩台真機間整庫還原完成。
+0.1.5（build 39，標籤 `v0.1.5-beta.2`）是提供 NAS 與整庫備份的**測試版**；0.1.4 仍為穩定版，沒有整庫備份入口。已有核心與模擬器檢查，build 38 的真機回饋只確認舊、新機安裝後可開啟使用，尚未確認兩台真機間整庫還原完成。
 
 1. 保留舊機 App，沿用原簽名身分、工具及 App 識別碼覆蓋更新到測試版，不要先解除安裝。
 2. 在舊機「設定 → 整庫備份與恢復」匯出 `.simobackup`，並存到電腦等舊機以外、且新機可讀取的位置。
@@ -27,7 +27,7 @@
 
 ### English
 
-**0.1.5 (build 38, tag `v0.1.5-beta.1`) is a beta** with NAS access and full-library backup. 0.1.4 remains the stable release and has no full-library backup entry. Core and simulator checks have been performed. Current physical-device feedback confirms installation and opening on the old and new phones only; a completed full-library restore between those phones has not been confirmed.
+**0.1.5 (build 39, tag `v0.1.5-beta.2`) is a beta** with NAS access and full-library backup. 0.1.4 remains the stable release and has no full-library backup entry. Core and simulator checks have been performed. Physical-device feedback for build 38 confirms installation and opening on the old and new phones only; a completed full-library restore between those phones has not been confirmed.
 
 1. Keep the old app installed. Update it in place to the beta using the original signing identity, tool and app identifier; do not uninstall first.
 2. On the old phone, export a `.simobackup` from Settings → full-library backup and restore. Save or copy it off that phone to a computer or another location the new phone can read.
@@ -37,7 +37,7 @@
 
 ### 日本語
 
-**0.1.5（build 38、タグ `v0.1.5-beta.1`）はテスト版**で、NAS とライブラリ全体のバックアップに対応します。0.1.4 は引き続き安定版ですが、全体バックアップの項目はありません。コアとシミュレータの検証は実施済みです。現在の実機報告は旧・新端末でのインストールと起動確認までで、実機間のライブラリ全体の復元完了は未確認です。
+**0.1.5（build 39、タグ `v0.1.5-beta.2`）はテスト版**で、NAS とライブラリ全体のバックアップに対応します。0.1.4 は引き続き安定版ですが、全体バックアップの項目はありません。コアとシミュレータの検証は実施済みです。build 38 の実機報告は旧・新端末でのインストールと起動確認までで、実機間のライブラリ全体の復元完了は未確認です。
 
 1. 旧端末の App を残し、従来の署名 ID・ツール・App 識別子でテスト版を上書き更新します。先にアンインストールしないでください。
 2. 旧端末の「設定 → ライブラリ全体のバックアップと復元」から `.simobackup` を書き出し、パソコンなど旧端末以外で新端末から読める場所に保存します。
@@ -47,7 +47,7 @@
 
 ### 한국어
 
-**0.1.5(build 38, 태그 `v0.1.5-beta.1`)는 테스트 버전**이며 NAS와 전체 라이브러리 백업을 지원합니다. 0.1.4는 계속 안정 버전으로 제공되지만 전체 백업 메뉴는 없습니다. 핵심 기능과 시뮬레이터 검증은 진행했습니다. 현재 실기기 피드백은 기존·새 휴대폰에서 설치 및 실행이 가능하다는 확인까지이며, 두 실기기 사이의 전체 복원 완료는 아직 확인되지 않았습니다.
+**0.1.5(build 39, 태그 `v0.1.5-beta.2`)는 테스트 버전**이며 NAS와 전체 라이브러리 백업을 지원합니다. 0.1.4는 계속 안정 버전으로 제공되지만 전체 백업 메뉴는 없습니다. 핵심 기능과 시뮬레이터 검증은 진행했습니다. build 38 실기기 피드백은 기존·새 휴대폰에서 설치 및 실행이 가능하다는 확인까지이며, 두 실기기 사이의 전체 복원 완료는 아직 확인되지 않았습니다.
 
 1. 기존 앱을 유지하고 원래 서명 계정, 도구, 앱 식별자로 테스트 버전을 덮어써 업데이트하세요. 먼저 삭제하지 마세요.
 2. 기존 휴대폰의 ‘설정 → 전체 라이브러리 백업 및 복원’에서 `.simobackup`을 내보내고, 컴퓨터 등 기존 휴대폰 밖이면서 새 휴대폰에서 읽을 수 있는 곳에 저장하세요.
@@ -56,6 +56,8 @@
 5. 작품, 표지, 자막과 이력, 재생 위치, 목록, 발췌, 청취 기록, 설정과 앱 내부 미디어를 확인하세요. 외부 폴더 및 NAS 음원은 백업에 복사되지 않습니다. 원본을 보관하고 새 기기에서 다시 권한을 부여하거나 연결하고 인증 정보를 입력하세요. 확인이 끝날 때까지 기존 설치와 별도 백업을 유지하세요.
 
 </details>
+
+测试版切回正式版的数据兼容性尚未验证；正式版 build 40 没有 NAS 或整库备份／恢复入口。
 
 ## 重新安装后为什么仍有作品
 

@@ -19,13 +19,13 @@
 
 ## 下载版本
 
-| **0.1.4 正式版 · build 37** | **0.1.5 测试版 · build 38** |
+| **0.1.4 正式版 · build 40** | **0.1.5 测试版 · build 39** |
 | --- | --- |
-| **[下载正式版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-unsigned.ipa)** | **[下载测试版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.1/simo-0.1.5-build38-unsigned.ipa)** |
-| 外放保护与后台恢复播放修复；保留当前正式版本。 | 设置中新增 NAS 来源与整库备份／恢复，支持 SMB、WebDAV 和 HTTP 音频。 |
-| [更新说明](docs/RELEASE_BUILD37.md) · [对应源码](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-source.zip) | [更新说明与限制](docs/RELEASE_BUILD38.md) · [对应源码](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.1/simo-0.1.5-build38-source.zip) |
+| **[下载正式版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-unsigned.ipa)** | **[下载测试版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-unsigned.ipa)** |
+| 修正文件选图，新增作品内素材选择，统一台本与字幕界面。 | 包含相同界面修正，以及 NAS 来源与整库备份／恢复；NAS 尚未真机实测。 |
+| [更新说明](docs/RELEASE_BUILD40.md) · [对应源码](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-source.zip) | [更新说明与限制](docs/RELEASE_BUILD39.md) · [对应源码](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-source.zip) |
 
-两版均需自行签名安装。覆盖更新沿用原账户与应用标识，**不要先卸载**。测试版的整库恢复会**替换当前库，不合并或重复导入**；新机独有资料请先另存备份。家庭 NAS 与真机整库恢复仍待验收，操作步骤见 [NAS 与整库备份](docs/NAS_AND_BACKUP.md)。
+两版均需自行签名安装。覆盖更新沿用原账户与应用标识，**不要先卸载**。测试版的整库恢复会**替换当前库，不合并或重复导入**；新机独有资料请先另存备份。NAS 功能尚未真机实测，整库恢复仍待验收；测试版切回正式版的数据兼容性尚未验证。操作步骤见 [NAS 与整库备份](docs/NAS_AND_BACKUP.md)。
 
 ## 便捷导入收听
 
@@ -186,4 +186,4 @@ App 在后台或未处于活动状态时，中断结束后保持暂停；需主�
 ---
 
 <p align="center"><strong>把喜欢的声音，收进厮磨。</strong></p>
-<p align="center"><a href="https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-unsigned.ipa">下载 IPA</a> · <a href="docs/INSTALL.md">查看安装教程</a> · <a href="https://github.com/Reyanna0o0/Simo-soundplayer">在 GitHub 收藏项目</a></p>
+<p align="center"><a href="https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-unsigned.ipa">下载 IPA</a> · <a href="docs/INSTALL.md">查看安装教程</a> · <a href="https://github.com/Reyanna0o0/Simo-soundplayer">在 GitHub 收藏项目</a></p>

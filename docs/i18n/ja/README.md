@@ -6,15 +6,15 @@
 <p align="center"><strong>好きな声を、自分だけのライブラリに。</strong></p>
 <p align="center">個人開発 · 個人の非商用利用は全機能無料 · ソース公開</p>
 
-| 安定版 · v0.1.4（build 37） | ベータ版 · v0.1.5（build 38） |
+| 安定版 · v0.1.4（build 40） | ベータ版 · v0.1.5（build 39） |
 | --- | --- |
-| スピーカー再生の保護とバックグラウンド再開条件の改善。 | 設定に NAS 接続（SMB / HTTP / WebDAV）とライブラリ全体のバックアップ・復元を追加。 |
-| **[安定版 IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-unsigned.ipa)** | **[ベータ版 IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.1/simo-0.1.5-build38-unsigned.ipa)** |
-| [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-source.zip) · [更新内容（簡体字中国語）](../../RELEASE_BUILD37.md) | [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.1/simo-0.1.5-build38-source.zip) · [更新内容（簡体字中国語）](../../RELEASE_BUILD38.md) |
+| ファイルからの画像選択を修正し、作品内素材の選択と台本・字幕の編集画面を改善。 | 同じ画面改善に加え、NAS 接続とライブラリ全体のバックアップ・復元。NAS は実機未検証です。 |
+| **[安定版 IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-unsigned.ipa)** | **[ベータ版 IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-unsigned.ipa)** |
+| [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-source.zip) · [更新内容（簡体字中国語）](../../RELEASE_BUILD40.md) | [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-source.zip) · [更新内容（簡体字中国語）](../../RELEASE_BUILD39.md) |
 
 どちらも未署名の IPA で、自分の Apple Account による署名が必要です。同じアプリの二つのリリースから選べます。
 
-**ベータ版はテスト用です。バックアップの復元は現在のライブラリ全体を置き換え、統合はしません。実機での全体復元と家庭用 NAS での受け入れ確認は未完了です。** 重要な元ファイルと既存のアプリを残してください。[ベータ版の対応範囲と制限（簡体字中国語）](../../RELEASE_BUILD38.md)
+**ベータ版はテスト用です。バックアップの復元は現在のライブラリ全体を置き換え、統合はしません。実機での全体復元と家庭用 NAS での受け入れ確認は未完了です。** 重要な元ファイルと既存のアプリを残してください。[ベータ版の対応範囲と制限（簡体字中国語）](../../RELEASE_BUILD39.md)
 
 [インストール方法](INSTALL.md) · [リリース情報](https://github.com/Reyanna0o0/Simo-soundplayer/releases)
 
@@ -23,7 +23,7 @@
 
 厮磨は、作品の整理と没入感のある再生を大切にした iOS 向け音声プレイヤーです。個人の音声作品とサークル作品を別々のライブラリで管理し、音声・動画・カバー・台本・再生履歴をひとつにまとめます。アカウント登録は不要。自分のコレクションを取り込んですぐに聴けます。簡体字中国語、繁体字中国語、英語、日本語、韓国語に対応しています。
 
-> **v0.1.4 · build 37：スピーカー再生の保護と、バックグラウンド再開条件の見直し。** 本体スピーカーは初期状態で消音され、再生中のシステム音量調節やヘッドフォンへの出力切り替えで解除できます。バックグラウンドで他の音声に中断された後は、手動で再開するまで一時停止します。同じ Apple Account と署名設定で上書きし、**先にアプリを削除しないでください。** [更新内容（簡体字中国語）](../../RELEASE_BUILD37.md)
+> **v0.1.4 · build 40：画像選択と台本編集を更新。** 登録済みの作品素材からカバー・アバター・通話背景を選べ、背景には動画も使えます。「その他」の直下に編集項目を配置しました。時間軸のない台本は手動で読み進めます。同じ署名 ID で上書き更新してください。[更新内容（簡体字中国語）](../../RELEASE_BUILD40.md)
 
 ## 取り込みから再生まで、3 ステップ
 

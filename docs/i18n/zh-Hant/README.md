@@ -6,15 +6,15 @@
 <p align="center"><strong>把喜歡的聲音，整理成一座屬於自己的媒體庫。</strong></p>
 <p align="center">個人獨立開發 · 全部功能免費 · 原始碼公開</p>
 
-| 穩定版 · v0.1.4（build 37） | 測試版 · v0.1.5（build 38） |
+| 穩定版 · v0.1.4（build 40） | 測試版 · v0.1.5（build 39） |
 | --- | --- |
-| 外放保護與背景恢復條件修正。 | 設定新增 NAS 存取（SMB / HTTP / WebDAV）與整庫備份、還原。 |
-| **[下載穩定版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-unsigned.ipa)** | **[下載測試版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.1/simo-0.1.5-build38-unsigned.ipa)** |
-| [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD37.md) | [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.1/simo-0.1.5-build38-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD38.md) |
+| 修正檔案選圖，新增作品內封面／頭像／背景選擇，統一台本與字幕編輯介面。 | 包含相同介面更新，以及 NAS 存取與整庫備份、還原；NAS 尚未真機實測。 |
+| **[下載穩定版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-unsigned.ipa)** | **[下載測試版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-unsigned.ipa)** |
+| [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD40.md) | [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD39.md) |
 
 兩個版本均為未簽名 IPA，需要自行簽名安裝；這是同一 App 的兩個版本選項。
 
-**新版為測試版。還原備份會替換目前整個媒體庫，不會合併。完整真機還原與家庭 NAS 使用仍未完成驗收。** 請保留重要原始檔案與現有 App。[測試版範圍與限制（簡中）](../../RELEASE_BUILD38.md)
+**0.1.5 為測試版。還原備份會替換目前整個媒體庫，不會合併。完整真機還原與家庭 NAS 使用仍未完成驗收。** 請保留重要原始檔案與現有 App。[測試版範圍與限制（簡中）](../../RELEASE_BUILD39.md)
 
 [安裝教學](INSTALL.md) · [版本更新](https://github.com/Reyanna0o0/Simo-soundplayer/releases)
 
@@ -23,7 +23,7 @@
 
 廝磨是一款以作品整理與沉浸式播放為核心的 iOS 音聲播放器。個人音聲與社團作品分庫管理，音訊、影片、封面、台本與聆聽紀錄集中在同一個地方。無需註冊帳號，匯入自己的收藏，就能開始聆聽。
 
-> **v0.1.4 · build 37：加入外放保護，並收緊背景恢復播放。** 內建揚聲器預設靜音，可在播放時調整系統音量或連接耳機解除；在背景被其他聲音中斷後保持暫停，需主動繼續。沿用原帳號與簽名設定覆蓋安裝，**請勿先移除舊版**。 [更新說明（簡中）](../../RELEASE_BUILD37.md)
+> **v0.1.4 · build 40：選圖與台本編輯更新。** 可從已登記的作品素材選封面、頭像與通話背景，背景也可選影片。「更多」第一層即可進入編輯；無時間軸台本仍手動閱讀。沿用原簽名身分覆蓋更新。[更新說明（簡中）](../../RELEASE_BUILD40.md)
 
 ## 從匯入到聆聽，只需三步
 

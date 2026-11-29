@@ -75,7 +75,10 @@ struct WorkMediaPickerSheet: View {
             .appNavigationColors()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+                    Button("取消") {
+                        isCancelled = true
+                        dismiss()
+                    }
                         .accessibilityIdentifier("cancelWorkMediaPicker")
                 }
             }

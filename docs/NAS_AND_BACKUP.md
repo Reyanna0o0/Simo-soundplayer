@@ -1,13 +1,13 @@
-# NAS 与整库备份：0.1.5（build 38）测试版
+# NAS 与整库备份：0.1.5（build 39）测试版
 
-本页对应 [0.1.5（build 38）测试版，标签 `v0.1.5-beta.1`](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.1)。[0.1.4 稳定版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4) 继续提供，不含这里新增的 NAS 与整库备份入口。
+本页对应 [0.1.5（build 39）测试版，标签 `v0.1.5-beta.2`](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.2)。[0.1.4 稳定版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4-build40) 继续提供，不含这里新增的 NAS 与整库备份入口。
 
-已有核心测试、模拟器播放及备份导出保存检查。当前真机反馈仅确认旧机和新机安装后可打开使用，尚未确认两台真机间整库恢复完成；家庭 NAS、真实断网和完整迁移仍按下文清单验收。五语换机步骤见 [测试版换机流程](MIGRATION.md#测试版换机流程)。
+build 38 已有核心测试、模拟器播放及备份导出保存检查，也收到两台 iPhone 安装后可打开的反馈；这不是 build 39 的功能验收。build 39 本轮只确认候选包覆盖安装，电脑自动启动被 iOS 签名／信任检查拦截。**NAS 功能尚未真机实测，整库恢复也未完成真机验收。** 真实断网和完整迁移仍按下文清单验收。五语换机步骤见 [测试版换机流程](MIGRATION.md#测试版换机流程)。
 
-- **繁體中文**：這是 0.1.5（build 38）測試版；0.1.4 仍為穩定版。已做核心與模擬器檢查，真機目前只確認安裝與開啟，尚未確認整庫還原完成。請依換機流程操作，不要重複匯入。
-- **English**: This is the 0.1.5 (build 38) beta; 0.1.4 remains stable. Core and simulator checks have been performed, while physical-device feedback currently confirms installation and opening only, not a completed full-library restore. Follow the migration procedure instead of importing the same works again.
-- **日本語**：0.1.5（build 38）はテスト版で、0.1.4 は引き続き安定版です。コアとシミュレータの検証は実施済みですが、実機ではインストールと起動のみ報告され、全体復元の完了は未確認です。重複読み込みを避け、機種変更の手順に従ってください。
-- **한국어**: 0.1.5(build 38)는 테스트 버전이며 0.1.4는 안정 버전으로 유지됩니다. 핵심 기능과 시뮬레이터 검증은 진행했지만 실기기 피드백은 설치와 실행까지만 확인되었고 전체 복원 완료는 미확인입니다. 같은 작품을 중복으로 가져오지 말고 기기 이전 절차를 따르세요.
+- **繁體中文**：這是 0.1.5（build 39）測試版；0.1.4 仍為穩定版。已做核心與模擬器檢查，build 38 真機回饋只確認安裝與開啟，尚未確認整庫還原完成。請依換機流程操作，不要重複匯入。
+- **English**: This is the 0.1.5 (build 39) beta; 0.1.4 remains stable. Core and simulator checks have been performed, while build 38 physical-device feedback confirms installation and opening only, not a completed full-library restore. Follow the migration procedure instead of importing the same works again.
+- **日本語**：0.1.5（build 39）はテスト版で、0.1.4 は引き続き安定版です。コアとシミュレータの検証は実施済みですが、build 38 の実機ではインストールと起動のみ報告され、全体復元の完了は未確認です。重複読み込みを避け、機種変更の手順に従ってください。
+- **한국어**: 0.1.5(build 39)는 테스트 버전이며 0.1.4는 안정 버전으로 유지됩니다. 핵심 기능과 시뮬레이터 검증은 진행했지만 build 38 실기기 피드백은 설치와 실행까지만 확인되었고 전체 복원 완료는 미확인입니다. 같은 작품을 중복으로 가져오지 말고 기기 이전 절차를 따르세요.
 
 ## 添加网络作品
 
@@ -29,7 +29,7 @@
 
 ## 备份与恢复
 
-换机顺序：旧机保留原 App → 覆盖更新到 0.1.5（build 38）测试版 → 设置中导出并把备份移出旧机，另存到电脑或新机可访问的位置 → 新机签名安装兼容版本 → 选择备份、校验并恢复 → 核对媒体与资料。详细步骤见 [五语换机说明](MIGRATION.md#测试版换机流程)。既有 0.1.4 没有这个入口，不能用旧版本直接生成整库备份。覆盖更新应沿用旧机原有的签名身份和 App 标识，不要先卸载；如果安装工具显示为第二个 App，先停止迁移并核对标识。只有新机核对完成后再处理旧机。
+换机顺序：旧机保留原 App → 覆盖更新到 0.1.5（build 39）测试版 → 设置中导出并把备份移出旧机，另存到电脑或新机可访问的位置 → 新机签名安装兼容版本 → 选择备份、校验并恢复 → 核对媒体与资料。详细步骤见 [五语换机说明](MIGRATION.md#测试版换机流程)。既有 0.1.4 没有这个入口，不能用旧版本直接生成整库备份。覆盖更新应沿用旧机原有的签名身份和 App 标识，不要先卸载；如果安装工具显示为第二个 App，先停止迁移并核对标识。只有新机核对完成后再处理旧机。
 
 设置 → 整库备份与恢复。先停止编辑与导入，再导出备份，并将备份保存到设备以外的位置。导出暂停播放并保存当前进度/统计；数据库使用包含 WAL 最新内容的一致快照。
 

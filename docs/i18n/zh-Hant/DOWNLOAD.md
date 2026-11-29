@@ -2,15 +2,17 @@
 
 [简体中文](../../DOWNLOAD.md) · **繁體中文** · [English](../en/DOWNLOAD.md) · [日本語](../ja/DOWNLOAD.md) · [한국어](../ko/DOWNLOAD.md)
 
-| 穩定版 · v0.1.4（build 37） | 測試版 · v0.1.5（build 38） |
+| 穩定版 · v0.1.4（build 40） | 測試版 · v0.1.5（build 39） |
 | --- | --- |
-| 外放保護與背景恢復條件修正。 | 設定新增 NAS 存取（SMB / HTTP / WebDAV）與整庫備份、還原。 |
-| **[下載穩定版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-unsigned.ipa)** | **[下載測試版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.1/simo-0.1.5-build38-unsigned.ipa)** |
-| [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD37.md) | [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.1/simo-0.1.5-build38-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD38.md) |
+| 修正檔案選圖，新增作品內封面／頭像／背景選擇，統一台本與字幕編輯介面。 | 包含相同介面更新，以及 NAS 存取與整庫備份、還原；NAS 尚未真機實測。 |
+| **[下載穩定版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-unsigned.ipa)** | **[下載測試版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-unsigned.ipa)** |
+| [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD40.md) | [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD39.md) |
 
 兩個版本均為未簽名 IPA，需要自行簽名安裝；這是同一 App 的兩個版本選項。
 
-**新版為測試版。還原備份會替換目前整個媒體庫，不會合併。完整真機還原與家庭 NAS 使用仍未完成驗收。** 請保留重要原始檔案與現有 App。[測試版範圍與限制（簡中）](../../RELEASE_BUILD38.md)
+**0.1.5 為測試版。還原備份會替換目前整個媒體庫，不會合併。完整真機還原與家庭 NAS 使用仍未完成驗收。** 請保留重要原始檔案與現有 App。[測試版範圍與限制（簡中）](../../RELEASE_BUILD39.md)
+
+測試版切回穩定版的資料相容性尚未驗證；穩定版 build 40 無法還原測試版的整庫備份。
 
 適用於 **iOS / iPadOS 18 或更新版本**。請在 Windows 或 Mac 電腦上下載，無需登入 GitHub。
 
@@ -36,6 +38,6 @@
 <details>
 <summary>選用：核對下載檔案或取得原始碼</summary>
 
-從所選的[穩定版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4)或[測試版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.1)頁面下載同名 `.ipa.sha256`，依照[檔案核對說明](INSTALL.md#verify)操作。原始碼 ZIP 也須選擇同一版本，一般安裝只需要 IPA。
+從所選的[穩定版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4-build40)或[測試版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.2)頁面下載同名 `.ipa.sha256`，依照[檔案核對說明](INSTALL.md#verify)操作。原始碼 ZIP 也須選擇同一版本，一般安裝只需要 IPA。
 
 </details>

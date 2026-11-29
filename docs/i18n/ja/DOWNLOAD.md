@@ -2,15 +2,17 @@
 
 [简体中文](../../DOWNLOAD.md) · [繁體中文](../zh-Hant/DOWNLOAD.md) · [English](../en/DOWNLOAD.md) · **日本語** · [한국어](../ko/DOWNLOAD.md)
 
-| 安定版 · v0.1.4（build 37） | ベータ版 · v0.1.5（build 38） |
+| 安定版 · v0.1.4（build 40） | ベータ版 · v0.1.5（build 39） |
 | --- | --- |
-| スピーカー再生の保護とバックグラウンド再開条件の改善。 | 設定に NAS 接続（SMB / HTTP / WebDAV）とライブラリ全体のバックアップ・復元を追加。 |
-| **[安定版 IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-unsigned.ipa)** | **[ベータ版 IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.1/simo-0.1.5-build38-unsigned.ipa)** |
-| [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-source.zip) · [更新内容（簡体字中国語）](../../RELEASE_BUILD37.md) | [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.1/simo-0.1.5-build38-source.zip) · [更新内容（簡体字中国語）](../../RELEASE_BUILD38.md) |
+| ファイルからの画像選択を修正し、作品内素材の選択と台本・字幕の編集画面を改善。 | 同じ画面改善に加え、NAS 接続とライブラリ全体のバックアップ・復元。NAS は実機未検証です。 |
+| **[安定版 IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-unsigned.ipa)** | **[ベータ版 IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-unsigned.ipa)** |
+| [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-source.zip) · [更新内容（簡体字中国語）](../../RELEASE_BUILD40.md) | [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-source.zip) · [更新内容（簡体字中国語）](../../RELEASE_BUILD39.md) |
 
 どちらも未署名の IPA で、自分の Apple Account による署名が必要です。同じアプリの二つのリリースから選べます。
 
-**ベータ版はテスト用です。バックアップの復元は現在のライブラリ全体を置き換え、統合はしません。実機での全体復元と家庭用 NAS での受け入れ確認は未完了です。** 重要な元ファイルと既存のアプリを残してください。[ベータ版の対応範囲と制限（簡体字中国語）](../../RELEASE_BUILD38.md)
+**ベータ版はテスト用です。バックアップの復元は現在のライブラリ全体を置き換え、統合はしません。実機での全体復元と家庭用 NAS での受け入れ確認は未完了です。** 重要な元ファイルと既存のアプリを残してください。[ベータ版の対応範囲と制限（簡体字中国語）](../../RELEASE_BUILD39.md)
+
+ベータ版から安定版へ戻す際のデータ互換性は未検証です。安定版 build 40 ではベータ版の全体バックアップを復元できません。
 
 **iOS / iPadOS 18 以降**が必要です。Windows または Mac でダウンロードしてください。GitHub アカウントは不要です。
 
@@ -36,6 +38,6 @@
 <details>
 <summary>任意：ファイルの検証・ソースの取得</summary>
 
-選んだ[安定版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4)または[ベータ版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.1)のページから、IPA と同名の `.ipa.sha256` を取得し、[検証手順](INSTALL.md#verify)を実行できます。ソース ZIP も同じバージョンを選んでください。通常のインストールに必要なのは IPA です。
+選んだ[安定版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4-build40)または[ベータ版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.2)のページから、IPA と同名の `.ipa.sha256` を取得し、[検証手順](INSTALL.md#verify)を実行できます。ソース ZIP も同じバージョンを選んでください。通常のインストールに必要なのは IPA です。
 
 </details>

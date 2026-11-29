@@ -6,15 +6,15 @@
 <p align="center"><strong>좋아하는 목소리를, 나만의 라이브러리로.</strong></p>
 <p align="center">개인 개발 · 개인의 비상업적 이용은 모든 기능 무료 · 소스 공개</p>
 
-| 안정판 · v0.1.4 (build 37) | 베타판 · v0.1.5 (build 38) |
+| 안정판 · v0.1.4 (build 40) | 베타판 · v0.1.5 (build 39) |
 | --- | --- |
-| 스피커 재생 보호와 백그라운드 재개 조건 개선. | 설정에 NAS 연결(SMB / HTTP / WebDAV)과 전체 라이브러리 백업·복원 추가. |
-| **[안정판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-unsigned.ipa)** | **[베타판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.1/simo-0.1.5-build38-unsigned.ipa)** |
-| [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-source.zip) · [변경 내용 — 중국어 간체](../../RELEASE_BUILD37.md) | [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.1/simo-0.1.5-build38-source.zip) · [변경 내용 — 중국어 간체](../../RELEASE_BUILD38.md) |
+| 파일 이미지 선택 수정, 작품 내 표지·아바타·배경 선택 및 대본·자막 편집 화면 개선. | 동일한 화면 개선과 NAS 연결 및 전체 라이브러리 백업·복원. NAS는 실제 기기에서 아직 테스트하지 않았습니다. |
+| **[안정판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-unsigned.ipa)** | **[베타판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-unsigned.ipa)** |
+| [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-source.zip) · [변경 내용 — 중국어 간체](../../RELEASE_BUILD40.md) | [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-source.zip) · [변경 내용 — 중국어 간체](../../RELEASE_BUILD39.md) |
 
 두 파일 모두 서명되지 않은 IPA이므로 직접 서명해야 합니다. 같은 앱의 두 릴리스 중 하나를 선택할 수 있습니다.
 
-**베타판은 테스트 버전입니다. 백업 복원은 현재 라이브러리 전체를 교체하며, 병합하지 않습니다. 실제 기기에서의 전체 복원과 가정용 NAS 사용은 아직 인수 검증을 마치지 않았습니다.** 중요한 원본 파일과 기존 앱을 보관하세요. [베타판 지원 범위와 제한 — 중국어 간체](../../RELEASE_BUILD38.md)
+**베타판은 테스트 버전입니다. 백업 복원은 현재 라이브러리 전체를 교체하며, 병합하지 않습니다. 실제 기기에서의 전체 복원과 가정용 NAS 사용은 아직 인수 검증을 마치지 않았습니다.** 중요한 원본 파일과 기존 앱을 보관하세요. [베타판 지원 범위와 제한 — 중국어 간체](../../RELEASE_BUILD39.md)
 
 [설치 방법](INSTALL.md) · [릴리스 소식](https://github.com/Reyanna0o0/Simo-soundplayer/releases)
 
@@ -23,7 +23,7 @@
 
 Simo는 작품 정리와 몰입감 있는 재생을 중심으로 만든 iOS 오디오 플레이어입니다. 개인 오디오 작품과 서클 작품을 별도 라이브러리로 관리하면서 오디오, 동영상, 표지, 대본과 청취 기록을 한곳에 모읍니다. 앱 계정을 만들 필요 없이, 자신의 컬렉션을 가져와 바로 들을 수 있습니다. 중국어 간체·번체, 영어, 일본어, 한국어를 지원합니다.
 
-> **v0.1.4 · build 37: 스피커 재생 보호와 백그라운드 재개 조건 개선.** 내장 스피커는 기본적으로 음소거됩니다. 재생 중 시스템 음량을 조절하거나 출력을 헤드폰으로 전환하면 해제됩니다. 백그라운드에서 다른 소리로 중단되면 직접 재개할 때까지 일시 정지됩니다. 원래 Apple 계정과 서명 설정으로 덮어쓰고 **기존 앱을 먼저 삭제하지 마세요.** [변경 내용 — 중국어 간체](../../RELEASE_BUILD37.md)
+> **v0.1.4 · build 40: 이미지 선택과 대본 편집 개선.** 등록된 작품 자료에서 표지, 아바타, 통화 배경을 고를 수 있으며 배경에는 동영상도 사용할 수 있습니다. 더보기 첫 단계에 편집 메뉴를 배치했습니다. 시간축 없는 대본은 직접 스크롤해 읽습니다. 기존 서명 정보를 유지해 덮어써 업데이트하세요. [변경 내용 — 중국어 간체](../../RELEASE_BUILD40.md)
 
 ## 가져오기부터 재생까지, 세 단계
 

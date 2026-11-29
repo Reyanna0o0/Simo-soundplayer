@@ -2,15 +2,17 @@
 
 [简体中文](../../DOWNLOAD.md) · [繁體中文](../zh-Hant/DOWNLOAD.md) · [English](../en/DOWNLOAD.md) · [日本語](../ja/DOWNLOAD.md) · **한국어**
 
-| 안정판 · v0.1.4 (build 37) | 베타판 · v0.1.5 (build 38) |
+| 안정판 · v0.1.4 (build 40) | 베타판 · v0.1.5 (build 39) |
 | --- | --- |
-| 스피커 재생 보호와 백그라운드 재개 조건 개선. | 설정에 NAS 연결(SMB / HTTP / WebDAV)과 전체 라이브러리 백업·복원 추가. |
-| **[안정판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-unsigned.ipa)** | **[베타판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.1/simo-0.1.5-build38-unsigned.ipa)** |
-| [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-source.zip) · [변경 내용 — 중국어 간체](../../RELEASE_BUILD37.md) | [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.1/simo-0.1.5-build38-source.zip) · [변경 내용 — 중국어 간체](../../RELEASE_BUILD38.md) |
+| 파일 이미지 선택 수정, 작품 내 표지·아바타·배경 선택 및 대본·자막 편집 화면 개선. | 동일한 화면 개선과 NAS 연결 및 전체 라이브러리 백업·복원. NAS는 실제 기기에서 아직 테스트하지 않았습니다. |
+| **[안정판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-unsigned.ipa)** | **[베타판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-unsigned.ipa)** |
+| [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-source.zip) · [변경 내용 — 중국어 간체](../../RELEASE_BUILD40.md) | [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-source.zip) · [변경 내용 — 중국어 간체](../../RELEASE_BUILD39.md) |
 
 두 파일 모두 서명되지 않은 IPA이므로 직접 서명해야 합니다. 같은 앱의 두 릴리스 중 하나를 선택할 수 있습니다.
 
-**베타판은 테스트 버전입니다. 백업 복원은 현재 라이브러리 전체를 교체하며, 병합하지 않습니다. 실제 기기에서의 전체 복원과 가정용 NAS 사용은 아직 인수 검증을 마치지 않았습니다.** 중요한 원본 파일과 기존 앱을 보관하세요. [베타판 지원 범위와 제한 — 중국어 간체](../../RELEASE_BUILD38.md)
+**베타판은 테스트 버전입니다. 백업 복원은 현재 라이브러리 전체를 교체하며, 병합하지 않습니다. 실제 기기에서의 전체 복원과 가정용 NAS 사용은 아직 인수 검증을 마치지 않았습니다.** 중요한 원본 파일과 기존 앱을 보관하세요. [베타판 지원 범위와 제한 — 중국어 간체](../../RELEASE_BUILD39.md)
+
+베타판에서 안정판으로 돌아갈 때의 데이터 호환성은 검증되지 않았습니다. 안정판 build 40에서는 베타판의 전체 라이브러리 백업을 복원할 수 없습니다.
 
 **iOS / iPadOS 18 이상**이 필요합니다. Windows PC 또는 Mac에서 다운로드하세요. GitHub 계정은 필요하지 않습니다.
 
@@ -36,6 +38,6 @@
 <details>
 <summary>선택 사항: 파일 검증 또는 소스 받기</summary>
 
-선택한 [안정판](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4) 또는 [베타판](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.1) 페이지에서 IPA와 이름이 같은 `.ipa.sha256`을 받아 [파일 검증 안내](INSTALL.md#verify)를 따르세요. 소스 ZIP도 같은 버전을 선택해야 합니다. 일반 설치에는 IPA만 필요합니다.
+선택한 [안정판](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4-build40) 또는 [베타판](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.2) 페이지에서 IPA와 이름이 같은 `.ipa.sha256`을 받아 [파일 검증 안내](INSTALL.md#verify)를 따르세요. 소스 ZIP도 같은 버전을 선택해야 합니다. 일반 설치에는 IPA만 필요합니다.
 
 </details>

@@ -2,12 +2,12 @@
 
 **简体中文** · [繁體中文](i18n/zh-Hant/DOWNLOAD.md) · [English](i18n/en/DOWNLOAD.md) · [日本語](i18n/ja/DOWNLOAD.md) · [한국어](i18n/ko/DOWNLOAD.md)
 
-| 0.1.4 正式版 · build 37 | 0.1.5 测试版 · build 38 |
+| 0.1.4 正式版 · build 40 | 0.1.5 测试版 · build 39 |
 | --- | --- |
-| **[下载正式版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4/simo-0.1.4-build37-unsigned.ipa)** | **[下载测试版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.1/simo-0.1.5-build38-unsigned.ipa)** |
-| 外放保护与后台恢复播放修复。[更新说明](RELEASE_BUILD37.md) | NAS 来源与整库备份／恢复。[更新说明与已知限制](RELEASE_BUILD38.md) |
+| **[下载正式版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-unsigned.ipa)** | **[下载测试版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-unsigned.ipa)** |
+| 文件选图修正、作品内素材选择和台本编辑界面更新。[更新说明](RELEASE_BUILD40.md) | 相同界面修正，以及 NAS 来源与整库备份／恢复。[更新说明与已知限制](RELEASE_BUILD39.md) |
 
-测试版的恢复会替换当前整库，不合并作品；恢复前另存新机需要保留的资料。家庭 NAS 和真机整库恢复仍待验收。覆盖更新沿用原 Apple 账户、签名设置和应用标识，**不要先卸载旧版**。
+测试版的恢复会替换当前整库，不合并作品；恢复前另存新机需要保留的资料。NAS 功能尚未真机实测，整库恢复仍待验收。测试版切回正式版的数据兼容性尚未验证。覆盖更新沿用原 Apple 账户、签名设置和应用标识，**不要先卸载旧版**。
 
 适用于 **iOS / iPadOS 18 或更新版本**。在 Windows 或 Mac 电脑上下载，无需登录 GitHub。
 
