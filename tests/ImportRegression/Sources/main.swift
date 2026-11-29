@@ -68,6 +68,80 @@ if !riskMode {
     }
 }
 
+// A content edition or nested chapter is not an encoding duplicate.
+// Use the actual public scanner entry point and compare retained physical paths.
+func editionFiles(_ paths: [String]) -> [ScannedFile] {
+    paths.enumerated().map { index, path in
+        ScannedFile(relativePath: path, absolutePath: "/fixture/" + path,
+                    size: Int64(40_000_000 + index * 1_000_000), modified: Date(timeIntervalSince1970: 0))
+    }
+}
+func editionTracks(_ paths: [String], separateFormats: Bool = true,
+                   grouping: ScanOptions.Grouping = .singleWork) -> [ScannedTrack] {
+    LibraryScanner.plan(files: editionFiles(paths), sourceRoot: "/fixture",
+        options: ScanOptions(separateAudioFormats: separateFormats, grouping: grouping)).flatMap(\.tracks)
+}
+if !riskMode {
+    test("whole-folder import retains normal no-SE and bonus editions with equal track names") {
+        let paths = ["E通常版/01_本編.wav", "2SEなし/01_本編.wav", "3特典/特典.wav"]
+        try require(Set(editionTracks(paths).map(\.relativePath)) == Set(paths), "a content edition disappeared")
+    }
+    test("edition preservation does not require equal filenames") {
+        let paths = ["1通常版/01_通常音声.wav", "2SEなし/01_音效なし.wav", "3特典/特典.wav"]
+        try require(Set(editionTracks(paths).map(\.relativePath)) == Set(paths))
+    }
+    test("all non-format directories retain independent content identity") {
+        let paths = ["01/01.wav", "02/01.wav", "中文版/01.wav", "日本語版/01.wav", "通常版/前半/01.wav", "通常版/後半/01.wav"]
+        try require(Set(editionTracks(paths).map(\.relativePath)) == Set(paths))
+    }
+    test("case-distinct content paths survive while format wrappers remain case-insensitive") {
+        let paths = ["A/01.wav", "a/01.wav", "01A.wav", "01a.wav"]
+        try require(Set(editionTracks(paths).map(\.relativePath)) == Set(paths), "case-distinct content was merged")
+        let mirrors = editionTracks(["A/WAV/01.wav", "A/MP3/01.mp3", "a/WAV/01.wav", "a/MP3/01.mp3"], separateFormats: false)
+        try require(mirrors.count == 2 && mirrors.allSatisfy { $0.fileType == "wav" && $0.variants.count == 2 })
+        try require(Set(mirrors.map(\.relativePath)) == ["A/WAV/01.wav", "a/WAV/01.wav"])
+    }
+    test("filename edition markers are not stripped during identity matching") {
+        let paths = ["01.wav", "【SEなし】01.wav", "【通常版】01.wav", "SEあり_01.wav"]
+        try require(Set(editionTracks(paths).map(\.relativePath)) == Set(paths))
+    }
+    test("punctuation-distinct media filenames are not silently coalesced") {
+        let paths = ["01_A.wav", "01 A.wav", "01-A.wav"]
+        try require(Set(editionTracks(paths).map(\.relativePath)) == Set(paths))
+    }
+    test("format mirrors merge only within each content edition when requested") {
+        let paths = ["1通常版/wav/01.wav", "1通常版/mp3/01.mp3", "2SEなし/wav/01.wav", "2SEなし/mp3/01.mp3"]
+        let tracks = editionTracks(paths, separateFormats: false)
+        try require(tracks.count == 2 && tracks.allSatisfy { $0.fileType == "wav" && $0.variants.count == 2 })
+        try require(Set(tracks.flatMap(\.variants).map(\.filePath)) == Set(paths.map { "/fixture/" + $0 }))
+    }
+    test("separate-format import retains every edition and encoding") {
+        let paths = ["1通常版/wav/01.wav", "1通常版/mp3/01.mp3", "2SEなし/wav/01.wav", "2SEなし/mp3/01.mp3"]
+        try require(Set(editionTracks(paths).map(\.relativePath)) == Set(paths))
+    }
+    test("nested format wrappers preserve chapter identity") {
+        let paths = ["wav/前半/01.wav", "mp3/前半/01.mp3", "wav/後半/01.wav", "mp3/後半/01.mp3"]
+        let tracks = editionTracks(paths, separateFormats: false)
+        try require(tracks.count == 2 && tracks.allSatisfy { $0.variants.count == 2 })
+    }
+    test("whole-folder classification uses child folders not the outer work name") {
+        let files = editionFiles(["1通常版/01.wav", "2SEなし/01.wav", "3特典/01.wav"])
+        let tracks = LibraryScanner.plan(files: files, sourceRoot: "/fixture/【特典付き】作品",
+            options: ScanOptions(separateAudioFormats: true, grouping: .singleWork))[0].tracks
+        try require(tracks.count == 3 && tracks.filter { $0.category == .bonus }.map(\.relativePath) == ["3特典/01.wav"])
+        try require(tracks.filter { $0.category == .main }.count == 2)
+    }
+    test("subfolder work grouping preserves nested content editions") {
+        let paths = ["作品/1通常版/01.wav", "作品/2SEなし/01.wav", "作品/3特典/01.wav"]
+        let tracks = editionTracks(paths, grouping: .childrenAsWorks)
+        try require(Set(tracks.map(\.relativePath)) == Set(paths.map { String($0.dropFirst("作品/".count)) }))
+    }
+    test("same-name edition ordering is independent of enumeration order") {
+        let paths = ["E通常版/01.wav", "2SEなし/01.wav", "3特典/01.wav"]
+        try require(editionTracks(paths).map(\.relativePath) == editionTracks(Array(paths.reversed())).map(\.relativePath))
+    }
+}
+
 extension Data {
     mutating func le(_ value: UInt64, _ bytes: Int) { for i in 0..<bytes { append(UInt8(truncatingIfNeeded: value >> (8*i))) } }
 }
