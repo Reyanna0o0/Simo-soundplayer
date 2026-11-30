@@ -6,15 +6,15 @@
 <p align="center"><strong>A personal library for the voices you love.</strong></p>
 <p align="center">Independently developed · All features free for personal, non-commercial use · Source available</p>
 
-| Stable · v0.1.4 (build 40) | Beta · v0.1.5 (build 39) |
+| Stable · v0.1.4 (build 42) | Beta · v0.1.5 (build 41) |
 | --- | --- |
-| File-image selection fix, in-work cover/avatar/background choices and unified script/subtitle editing. | The same interface updates, plus NAS access and full-library backup/restore. NAS use on physical devices remains untested. |
-| **[Download stable IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-unsigned.ipa)** | **[Download beta IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-unsigned.ipa)** |
-| [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-source.zip) · [Notes — Simplified Chinese](../../RELEASE_BUILD40.md) | [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-source.zip) · [Notes — Simplified Chinese](../../RELEASE_BUILD39.md) |
+| Fixes omitted normal/SEなし edition tracks and relink choices reverting on return. | The same fixes, plus existing NAS access and full-library backup/restore. NAS use on physical devices remains untested. |
+| **[Download stable IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-unsigned.ipa)** | **[Download beta IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.3/simo-0.1.5-build41-unsigned.ipa)** |
+| [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-source.zip) · [Notes — Simplified Chinese](../../RELEASE_BUILD42.md) | [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.3/simo-0.1.5-build41-source.zip) · [Notes — Simplified Chinese](../../RELEASE_BUILD41.md) |
 
 Both downloads are unsigned IPAs and require self-signing. These are two release choices for the same app.
 
-**The beta is a test release. Restoring a backup replaces the entire current library; it does not merge libraries. Full restore on a physical device and use with a household NAS have not completed acceptance testing.** Keep important originals and the existing app. [Beta scope and limits — Simplified Chinese](../../RELEASE_BUILD39.md)
+**The beta is a test release. Restoring a backup replaces the entire current library; it does not merge libraries. Full restore on a physical device and use with a household NAS have not completed acceptance testing.** Keep important originals and the existing app. [Beta scope and limits — Simplified Chinese](../../RELEASE_BUILD41.md)
 
 [Installation guide](INSTALL.md) · [Releases](https://github.com/Reyanna0o0/Simo-soundplayer/releases)
 
@@ -23,7 +23,9 @@ Both downloads are unsigned IPAs and require self-signing. These are two release
 
 Simo is an iOS audio player built around organizing your collection and immersive listening. Personal Audio and Indie Releases have separate libraries, bringing audio, video, covers, scripts and listening history together. No app account is required—import your own collection and start listening. The interface supports Simplified Chinese, Traditional Chinese, English, Japanese and Korean.
 
-> **v0.1.4 · build 40 updates image selection and script editing.** Choose covers, avatars and call backgrounds from registered work assets; backgrounds can also use video. The edit entry is now directly under More. Untimed scripts retain manual reading. Use the same signing identity to update in place. [Changes — Simplified Chinese](../../RELEASE_BUILD40.md)
+> **v0.1.4 · build 42 fixes folder import and relinking.** Different content editions remain separate; a chosen replacement file is retained when returning to the relink list. Use the same signing identity to update in place. [Changes — Simplified Chinese](../../RELEASE_BUILD42.md)
+
+**Keep the existing work.** After updating, import the **same original parent folder into the same library**, again treating the entire folder as one work. Rescanning adds the omitted tracks; keep the original folder and files. Relinking only changes paths for existing tracks and does not add missing tracks. After selecting a replacement, review the new path and confirm relinking to save. [Details — Simplified Chinese](../../FIXES_FOLDER_VARIANTS_RELINK.md)
 
 ## From import to listening in three steps
 

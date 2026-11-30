@@ -4,17 +4,17 @@
 
 [简体中文](../../INSTALL.md) · [繁體中文](../zh-Hant/INSTALL.md) · **English** · [日本語](../ja/INSTALL.md) · [한국어](../ko/INSTALL.md)
 
-**[Download stable IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-unsigned.ipa) · [Download beta IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.2/simo-0.1.5-build39-unsigned.ipa)** · [Download choices](DOWNLOAD.md)
+**[Download stable IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-unsigned.ipa) · [Download beta IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.3/simo-0.1.5-build41-unsigned.ipa)** · [Download choices](DOWNLOAD.md)
 
-Choose the stable v0.1.4 (build 40) or the beta v0.1.5 (build 39) on the [download page](DOWNLOAD.md). Use the same Apple Account, signing settings and app identifier to update; **do not uninstall first**.
+Choose the stable v0.1.4 (build 42) or the beta v0.1.5 (build 41) on the [download page](DOWNLOAD.md). Use the same Apple Account, signing settings and app identifier to update; **do not uninstall first**.
 
 Both downloads are unsigned IPAs and require self-signing. These are two release choices for the same app.
 
-**The beta is a test release. Restoring a backup replaces the entire current library; it does not merge libraries. Full restore on a physical device and use with a household NAS have not completed acceptance testing.** Keep important originals and the existing app. [Beta scope and limits — Simplified Chinese](../../RELEASE_BUILD39.md)
+**The beta is a test release. Restoring a backup replaces the entire current library; it does not merge libraries. Full restore on a physical device and use with a household NAS have not completed acceptance testing.** Keep important originals and the existing app. [Beta scope and limits — Simplified Chinese](../../RELEASE_BUILD41.md)
 
 For a first installation, start below. If the app is already installed, see [Updating without removing your data](#update).
 
-Mac installation with Sideloadly and updating to build 33 have been tested. Windows, AltStore and signature renewal remain unverified. See the [release notes](../../RELEASE_BUILD40.md) and [detailed verification record — Simplified Chinese](../../RELEASE_STATUS.md).
+Mac installation with Sideloadly and updating to build 33 have been tested. Windows, AltStore and signature renewal remain unverified. See the [release notes](../../RELEASE_BUILD42.md) and [detailed verification record — Simplified Chinese](../../RELEASE_STATUS.md).
 
 ## Before you start
 
@@ -56,7 +56,7 @@ Download the new IPA and install over the existing app using **the same Apple Ac
 
 - If signing expires or installation fails, keep the app installed and check the error, account limits and connection.
 - Changing the account, team or app identifier may create a separate app or prevent an update. Data does not necessarily transfer automatically.
-- Keep original audio, video and subtitles separately. Export important clips as MP3 / WAV. Stable v0.1.4 has no whole-library backup / restore entry. Beta v0.1.5 adds it in Settings, but restoration **replaces the whole library, without merging**; full physical-device restore remains unverified. [Beta notes — Simplified Chinese](../../RELEASE_BUILD39.md)
+- Keep original audio, video and subtitles separately. Export important clips as MP3 / WAV. Stable v0.1.4 has no whole-library backup / restore entry. Beta v0.1.5 adds it in Settings, but restoration **replaces the whole library, without merging**; full physical-device restore remains unverified. [Beta notes — Simplified Chinese](../../RELEASE_BUILD41.md)
 - Folder imports depend on their original location. If files move, use the work's folder relinking action; reinstalling does not replace relinking.
 
 ## Common problems
@@ -73,12 +73,12 @@ Download the new IPA and install over the existing app using **the same Apple Ac
 <a id="verify"></a>
 ## Optional: verify the downloaded file
 
-Download the matching `.ipa.sha256` from the same release and place it beside the IPA. Open Terminal or PowerShell in that folder. These commands use build 40; substitute the actual filename for another version.
+Download the matching `.ipa.sha256` from the same release and place it beside the IPA. Open Terminal or PowerShell in that folder. These commands use build 42; substitute the actual filename for another version.
 
 Mac:
 
 ```bash
-shasum -a 256 -c simo-0.1.4-build40-unsigned.ipa.sha256
+shasum -a 256 -c simo-0.1.4-build42-unsigned.ipa.sha256
 ```
 
 `OK` means the check passed. If it says `FAILED`, download both files from the same release again.
@@ -86,9 +86,13 @@ shasum -a 256 -c simo-0.1.4-build40-unsigned.ipa.sha256
 Windows PowerShell:
 
 ```powershell
-Get-FileHash .\simo-0.1.4-build40-unsigned.ipa -Algorithm SHA256
+Get-FileHash .\simo-0.1.4-build42-unsigned.ipa -Algorithm SHA256
 ```
 
 Open the `.sha256` file in a text editor and compare its first string with `Hash`. Letter case may differ; all other characters must match.
 
-Compatibility when switching from the beta back to stable has not been verified. Stable build 40 cannot restore the beta’s full-library backup.
+Compatibility when switching from the beta back to stable has not been verified. Stable build 42 cannot restore the beta’s full-library backup.
+
+## Recovering tracks omitted by an older version
+
+**Keep the existing work.** After updating, import the **same original parent folder into the same library**, again treating the entire folder as one work. Rescanning adds the omitted tracks; keep the original folder and files. Relinking only changes paths for existing tracks and does not add missing tracks. After selecting a replacement, review the new path and confirm relinking to save. [Details — Simplified Chinese](../../FIXES_FOLDER_VARIANTS_RELINK.md)

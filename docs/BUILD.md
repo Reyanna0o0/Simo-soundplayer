@@ -16,20 +16,23 @@
 ```bash
 git clone https://github.com/Reyanna0o0/Simo-soundplayer.git
 cd Simo-soundplayer
-git checkout v0.1.4-build40
+git checkout v0.1.4-build42
 python3 scripts/verify-resources.py
 python3 tools/localization/build_resources.py --check
 bash scripts/test-core.sh
 bash scripts/test-media-picker.sh
 bash scripts/test-work-media-selection.sh
 bash scripts/test-import-regression.sh
+bash scripts/test-work-relink-session.sh
 ```
 
-也可以从 [build 40 正式版下载页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4-build40) 获取 `simo-0.1.4-build40-source.zip`，解压后在 `simo-source/` 目录执行上方的核验与构建命令。源码包包含应用源码、第三方源材料和许可，不包含个人签名证书。
+也可以从 [build 42 正式版下载页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4-build42) 获取 `simo-0.1.4-build42-source.zip`，解压后在 `simo-source/` 目录执行上方的核验与构建命令。源码包包含应用源码、第三方源材料和许可，不包含个人签名证书。
 
 资源检查覆盖 LAME 上游文件、FFmpeg 归档、模型、三份许可副本和 ZIPFoundation 锁定版本。`test-media-picker.sh` 在 Mac 上检查选择会话的取消、重复回调、目标隔离和图片数据读取；它不代替 iOS 系统图库界面或云端资源实测。
 
-本源码对应正式版 `0.1.4` / build `40`，发行标签 `v0.1.4-build40`，不含 NAS、网络来源或整库备份／恢复功能。仓库默认分支目前包含 NAS 测试版源码，因此从 Git 克隆时请执行上方明确的 `git checkout`，不要将默认分支构建视作本正式版。[本次更新说明](RELEASE_BUILD40.md)
+本源码对应正式版 `0.1.4` / build `42`，发行标签 `v0.1.4-build42`，不含 NAS、网络来源或整库备份／恢复功能。仓库默认分支目前包含 0.1.5 / build 41 NAS 测试版源码，因此从 Git 克隆时请执行上方明确的 `git checkout`，不要将默认分支构建视作本正式版。[本次更新说明](RELEASE_BUILD42.md)
+
+发布 IPA 直接沿用构建提交 `4804560ad7322acadb90ed974d896541c302f089` 的候选包；发行 tag 在该提交之上仅补发布文档，产品代码不变。精确构建提交以 IPA 同名 JSON 的 `sourceCommit` 为准。
 
 ## 生成未签名 IPA
 
@@ -41,7 +44,7 @@ bash scripts/build.sh ipa
 
 产物位于 `dist/`：
 
-- `simo-0.1.4-build40-unsigned.ipa`
+- `simo-0.1.4-build42-unsigned.ipa`
 - 同名 `.sha256` 文件，供下载校验。
 - 同名 `.json` 文件，记录版本、构建号、标识、工具链与源码提交。
 
