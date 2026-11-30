@@ -16,22 +16,25 @@
 ```bash
 git clone https://github.com/Reyanna0o0/Simo-soundplayer.git
 cd Simo-soundplayer
-git checkout v0.1.5-beta.2
+git checkout v0.1.5-beta.3
 python3 scripts/verify-resources.py
 python3 tools/localization/build_resources.py --check
 bash scripts/test-core.sh
 bash scripts/test-media-picker.sh
 bash scripts/test-work-media-selection.sh
 bash scripts/test-import-regression.sh
+bash scripts/test-work-relink-session.sh
 ```
 
-也可以从 [build 39 测试版下载页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.2) 获取 `simo-0.1.5-build39-source.zip`，解压后在 `simo-source/` 目录执行上方的核验与构建命令。源码包包含应用源码、第三方源材料和许可，不包含个人签名证书。若需要 0.1.4 正式版，请使用 [0.1.4 / build 40 对应源码](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build40/simo-0.1.4-build40-source.zip)。
+也可以从 [build 41 测试版下载页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.3) 获取 `simo-0.1.5-build41-source.zip`，解压后在 `simo-source/` 目录执行上方的核验与构建命令。源码包包含应用源码、第三方源材料和许可，不包含个人签名证书。若需要 0.1.4 正式版，请使用 [0.1.4 / build 42 对应源码](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-source.zip)。
 
 资源检查覆盖 LAME 与 AMSMB2 上游/修补源文件、FFmpeg 归档、模型、五份许可副本和 ZIPFoundation 锁定版本。`test-media-picker.sh` 在 Mac 上检查选择会话的取消、重复回调、目标隔离和图片数据读取；它不代替 iOS 系统图库界面或云端资源实测。
 
-仓库默认分支与 NAS 开发分支目前包含测试版源码。本页命令明确选择测试版 tag；正式版请选择 `v0.1.4-build40` 或对应源码 ZIP，不要用测试分支构建正式版。
+仓库默认分支与 NAS 开发分支目前包含测试版源码。本页命令明确选择测试版 tag；正式版请选择 `v0.1.4-build42` 或对应源码 ZIP，不要用测试分支构建正式版。
 
-此分支现在构建 NAS 与备份测试版 `0.1.5` / build `39`，对应发行标签 `v0.1.5-beta.2`。家庭 NAS 和真机整库恢复仍待验收。请以所选 tag 的 Xcode 配置、构建 JSON 和 SHA-256 为准；[历史重建说明](RELEASE_BUILD36.md)不描述此版本的新功能。
+此分支现在构建 NAS 与备份测试版 `0.1.5` / build `41`，对应发行标签 `v0.1.5-beta.3`。家庭 NAS 和真机整库恢复仍待验收。请以所选 tag 的 Xcode 配置、构建 JSON 和 SHA-256 为准；[历史重建说明](RELEASE_BUILD36.md)不描述此版本的新功能。
+
+发布 IPA 直接沿用构建提交 `23c5f8f1f49c6d098831aac07ea6c16eabc433c9` 的候选包；发行 tag 在该提交之上仅补发布文档，产品代码不变。精确构建提交以 IPA 同名 JSON 的 `sourceCommit` 为准。
 
 ## 生成未签名 IPA
 
@@ -43,7 +46,7 @@ bash scripts/build.sh ipa
 
 产物位于 `dist/`：
 
-- `simo-0.1.5-build39-unsigned.ipa`
+- `simo-0.1.5-build41-unsigned.ipa`
 - 同名 `.sha256` 文件，供下载校验。
 - 同名 `.json` 文件，记录版本、构建号、标识、工具链与源码提交。
 
