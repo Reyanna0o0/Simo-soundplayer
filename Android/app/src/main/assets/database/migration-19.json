@@ -1,0 +1,3 @@
+[
+  "CREATE TABLE video_playback_position (\n    attachment_id INTEGER PRIMARY KEY REFERENCES work_attachment(id) ON DELETE CASCADE,\n    position_ms INTEGER NOT NULL CHECK (position_ms >= 0),\n    updated_at INTEGER NOT NULL\n);"
+]

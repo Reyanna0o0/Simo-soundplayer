@@ -1,0 +1,4 @@
+[
+  "ALTER TABLE track ADD COLUMN title_override TEXT;",
+  "-- Earlier versions saved personal renames on the work. Carry a changed name\n-- to its sole audio track without replacing the scanned name or media path.\nUPDATE track SET title_override = (SELECT title_override FROM work WHERE id = track.work_id)\nWHERE id IN (\n    SELECT MIN(t.id) FROM track t JOIN work w ON w.id = t.work_id\n    WHERE w.library_kind = 'personal' AND t.is_video = 0\n      AND NULLIF(w.title_override, '') IS NOT NULL AND w.title_override <> w.title\n    GROUP BY t.work_id HAVING COUNT(*) = 1\n);"
+]

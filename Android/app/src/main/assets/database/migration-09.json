@@ -1,0 +1,7 @@
+[
+  "ALTER TABLE work ADD COLUMN circle_name_override TEXT;",
+  "ALTER TABLE work ADD COLUMN seiyuu_names_override TEXT;",
+  "ALTER TABLE work ADD COLUMN cover_asset_path TEXT;",
+  "ALTER TABLE track ADD COLUMN asset_relative_path TEXT;",
+  "CREATE UNIQUE INDEX idx_track_asset ON track(asset_relative_path)\n    WHERE asset_relative_path IS NOT NULL;"
+]

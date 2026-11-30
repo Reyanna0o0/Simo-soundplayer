@@ -1,0 +1,24 @@
+# Android のインストールと更新
+
+> Simo Android 0.1.5 Beta 1 · `0.1.5-android.5-dev`（versionCode 5）· [リリースタグ `v0.1.5-android-beta.1`](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.1)
+
+**[APK をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/Simo-0.1.5-android.5-dev.apk)** · [対応ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/simo-0.1.5-android-beta.1-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/SHA256SUMS.txt)
+
+[简体中文](../../INSTALL.md) · [繁體中文](../zh-Hant/INSTALL.md) · [English](../en/INSTALL.md) · [한국어](../ko/INSTALL.md)
+
+Android 10 以降の ARM64 または ARMv7 スマートフォンが必要です。インストールするのは **APK** です。iOS の IPA やソース ZIP は Android に直接インストールできません。
+
+1. [Simo-0.1.5-android.5-dev.apk](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/Simo-0.1.5-android.5-dev.apk)を取得し、[SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/SHA256SUMS.txt) の同名ファイルの SHA-256 と照合します。ソース ZIP はビルド用で、スマートフォンに直接インストールするファイルではありません。
+2. スマートフォンのファイル管理アプリやダウンロード一覧で APK を開きます。必要に応じて、そのブラウザーまたはファイル管理アプリに「不明なアプリのインストール」を許可し、インストールに戻ります。
+3. 同じ署名の Simo Android 開発版がある場合は上書き更新します。**先にアンインストールしないでください。** App 内のデータが削除されます。署名の不一致や更新失敗が表示された場合は、既存の App とエラー全文を残し、パッケージと署名を確認してください。
+4. Simo を開き、原本を保管できるテスト音声で取り込み、再生、字幕、クリップを確認します。ファイルへのアクセスは Android の選択画面で許可し、ネットワーク接続先は設定から追加します。
+
+このテスト APK は開発用デバッグ署名を使用し、そのままインストールできます。Apple Account、IPA の自己署名、Android Studio、PC のビルド環境は必要ありません。ソースからのビルドは[別の手順](../../BUILD.md)です。
+
+## データとプラットフォームの違い
+
+復元は **Android ライブラリ全体の置き換え**で、統合ではありません。現在の端末にしかないデータは先に別途バックアップしてください。Android バックアップには App 所有のメディア、画像、字幕、リスト、クリップ、再生記録と対応設定が含まれます。外部フォルダーや NAS の元音声は別に保管し、アクセス許可とパスワードは再設定します。**iOS の `.simobackup` を直接取り込み・復元することはできません。**
+
+システムの選択画面、権限、通知、ピクチャ・イン・ピクチャは Android に従います。フォント、アイコン、ガラス表現は了承済みの近似です。AirPlay はなく、Android の Bluetooth、有線、システム出力を使います。空間効果は同系統の Depth Anything V2 Small モデルで端末内処理します。DOC/DOCX/MOBI は端末の対応アプリで開き、添付ファイルをアップロードしません。PDF は既存の内蔵リーダーを使い、ズームとページ内の読書位置の復元を維持します。文字選択・コピーは提供しません。RTF の本文、基本書式、一般的な PNG/JPEG 画像は App 内で表示します。特殊な Office オブジェクトや Windows メタファイルがある場合は明示的に案内し、端末の対応アプリで完全な元ファイルを開けます。ファイルはアップロードしません。
+
+[ビルドと検証の記録](../../BUILD_REPORT.md)に自動チェック、チェックサム、署名情報を記載し、[リリースノート](../../RELEASE_NOTES.md)に機能と制限を説明します。Android 実機での再生、バックグラウンド/ロック画面、Bluetooth/NAS、システム PiP、空間効果の受け入れ確認は未完了です。不具合の報告には、端末、Android と APK のバージョン、再現手順、合成テストファイルでも再現するかを記載してください。

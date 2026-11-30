@@ -1,0 +1,19 @@
+[
+  "CREATE TABLE creator (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    name TEXT NOT NULL CHECK (length(trim(name)) > 0),\n    avatar_asset_path TEXT,\n    cover_mode TEXT NOT NULL DEFAULT 'none' CHECK (cover_mode IN ('none', 'avatar', 'image')),\n    cover_asset_path TEXT,\n    note TEXT NOT NULL DEFAULT '',\n    created_at INTEGER NOT NULL,\n    updated_at INTEGER NOT NULL\n);",
+  "ALTER TABLE work ADD COLUMN library_kind TEXT NOT NULL DEFAULT 'collection'\n    CHECK (library_kind IN ('collection', 'personal'));",
+  "ALTER TABLE work ADD COLUMN creator_id INTEGER REFERENCES creator(id) ON DELETE SET NULL;",
+  "CREATE INDEX work_library ON work(library_kind, created_at);",
+  "CREATE INDEX work_creator ON work(creator_id, last_played_at);",
+  "ALTER TABLE play_statistic ADD COLUMN library_kind TEXT DEFAULT 'collection'\n    CHECK (library_kind IN ('collection', 'personal'));",
+  "ALTER TABLE play_statistic ADD COLUMN creator_id INTEGER;",
+  "ALTER TABLE play_statistic ADD COLUMN creator_name TEXT;",
+  "ALTER TABLE play_history ADD COLUMN library_kind TEXT DEFAULT 'collection'\n    CHECK (library_kind IN ('collection', 'personal'));",
+  "ALTER TABLE play_history ADD COLUMN creator_id INTEGER;",
+  "ALTER TABLE play_history ADD COLUMN creator_name TEXT;",
+  "UPDATE play_statistic SET library_kind = NULL WHERE work_id = 0;",
+  "UPDATE play_history SET library_kind = NULL WHERE work_id = 0;",
+  "CREATE INDEX play_statistic_library ON play_statistic(library_kind, date_key);",
+  "CREATE INDEX play_history_library ON play_history(library_kind, start_date_key);",
+  "DROP TRIGGER preserve_listening_metadata;",
+  "CREATE TRIGGER preserve_listening_metadata BEFORE DELETE ON work BEGIN\n    UPDATE play_statistic\n    SET title = COALESCE(OLD.title_override, OLD.title),\n        circle_name = COALESCE(OLD.circle_name_override, OLD.circle_name),\n        seiyuu_names = OLD.seiyuu_names_override, scanned_seiyuu = OLD.seiyuu_name,\n        library_kind = OLD.library_kind, creator_id = OLD.creator_id,\n        creator_name = (SELECT name FROM creator WHERE id = OLD.creator_id)\n    WHERE work_id = OLD.id;\n    UPDATE play_history\n    SET library_kind = OLD.library_kind, creator_id = OLD.creator_id,\n        creator_name = (SELECT name FROM creator WHERE id = OLD.creator_id)\n    WHERE work_id = OLD.id;\nEND;"
+]

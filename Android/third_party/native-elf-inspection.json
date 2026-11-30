@@ -1,0 +1,174 @@
+[
+  {
+    "library": "app/src/main/jniLibs/arm64-v8a/libavcodec.so",
+    "load_segments": [
+      "  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x067198 0x067198 R   0x4000",
+      "  LOAD           0x0671a0 0x000000000006b1a0 0x000000000006b1a0 0x0cef20 0x0cef20 R E 0x4000",
+      "  LOAD           0x1360c0 0x000000000013e0c0 0x000000000013e0c0 0x0119c0 0x011f40 RW  0x4000",
+      "  LOAD           0x147a80 0x0000000000153a80 0x0000000000153a80 0x000690 0x0ce2d0 RW  0x4000"
+    ],
+    "needed": [
+      "0x0000000000000001 (NEEDED)          Shared library: [libswresample.so]",
+      "0x0000000000000001 (NEEDED)          Shared library: [libavutil.so]",
+      "0x0000000000000001 (NEEDED)          Shared library: [libm.so]",
+      "0x0000000000000001 (NEEDED)          Shared library: [libc.so]"
+    ]
+  },
+  {
+    "library": "app/src/main/jniLibs/arm64-v8a/libavformat.so",
+    "load_segments": [
+      "  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x02e9a0 0x02e9a0 R   0x4000",
+      "  LOAD           0x02e9a0 0x00000000000329a0 0x00000000000329a0 0x05bf80 0x05bf80 R E 0x4000",
+      "  LOAD           0x08a920 0x0000000000092920 0x0000000000092920 0x006fd8 0x0096e0 RW  0x4000",
+      "  LOAD           0x0918f8 0x000000000009d8f8 0x000000000009d8f8 0x000000 0x000011 RW  0x4000"
+    ],
+    "needed": [
+      "0x0000000000000001 (NEEDED)          Shared library: [libavcodec.so]",
+      "0x0000000000000001 (NEEDED)          Shared library: [libavutil.so]",
+      "0x0000000000000001 (NEEDED)          Shared library: [libm.so]",
+      "0x0000000000000001 (NEEDED)          Shared library: [libc.so]"
+    ]
+  },
+  {
+    "library": "app/src/main/jniLibs/arm64-v8a/libavutil.so",
+    "load_segments": [
+      "  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x023d9c 0x023d9c R   0x4000",
+      "  LOAD           0x023da0 0x0000000000027da0 0x0000000000027da0 0x03a6e0 0x03a6e0 R E 0x4000",
+      "  LOAD           0x05e480 0x0000000000066480 0x0000000000066480 0x011e38 0x015b80 RW  0x4000",
+      "  LOAD           0x0702b8 0x000000000007c2b8 0x000000000007c2b8 0x000028 0x10074e0 RW  0x4000"
+    ],
+    "needed": [
+      "0x0000000000000001 (NEEDED)          Shared library: [libm.so]",
+      "0x0000000000000001 (NEEDED)          Shared library: [libc.so]"
+    ]
+  },
+  {
+    "library": "app/src/main/jniLibs/arm64-v8a/libsimo_lame.so",
+    "load_segments": [
+      "  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x00f008 0x00f008 R   0x4000",
+      "  LOAD           0x00f008 0x0000000000013008 0x0000000000013008 0x025f58 0x025f58 R E 0x4000",
+      "  LOAD           0x034f60 0x000000000003cf60 0x000000000003cf60 0x000c00 0x0030a0 RW  0x4000",
+      "  LOAD           0x035b60 0x0000000000041b60 0x0000000000041b60 0x000000 0x010a5c RW  0x4000"
+    ],
+    "needed": [
+      "0x0000000000000001 (NEEDED)          Shared library: [libm.so]",
+      "0x0000000000000001 (NEEDED)          Shared library: [libdl.so]",
+      "0x0000000000000001 (NEEDED)          Shared library: [libc.so]"
+    ]
+  },
+  {
+    "library": "app/src/main/jniLibs/arm64-v8a/libsimo_media.so",
+    "load_segments": [
+      "  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x001a40 0x001a40 R   0x4000",
+      "  LOAD           0x001a40 0x0000000000005a40 0x0000000000005a40 0x001410 0x001410 R E 0x4000",
+      "  LOAD           0x002e50 0x000000000000ae50 0x000000000000ae50 0x000378 0x0011b0 RW  0x4000"
+    ],
+    "needed": [
+      "0x0000000000000001 (NEEDED)          Shared library: [libavformat.so]",
+      "0x0000000000000001 (NEEDED)          Shared library: [libavcodec.so]",
+      "0x0000000000000001 (NEEDED)          Shared library: [libswresample.so]",
+      "0x0000000000000001 (NEEDED)          Shared library: [libavutil.so]",
+      "0x0000000000000001 (NEEDED)          Shared library: [libdl.so]",
+      "0x0000000000000001 (NEEDED)          Shared library: [libc.so]"
+    ]
+  },
+  {
+    "library": "app/src/main/jniLibs/arm64-v8a/libswresample.so",
+    "load_segments": [
+      "  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x005128 0x005128 R   0x4000",
+      "  LOAD           0x005128 0x0000000000009128 0x0000000000009128 0x008a08 0x008a08 R E 0x4000",
+      "  LOAD           0x00db30 0x0000000000015b30 0x0000000000015b30 0x001c00 0x0024d0 RW  0x4000"
+    ],
+    "needed": [
+      "0x0000000000000001 (NEEDED)          Shared library: [libavutil.so]",
+      "0x0000000000000001 (NEEDED)          Shared library: [libm.so]",
+      "0x0000000000000001 (NEEDED)          Shared library: [libc.so]"
+    ]
+  },
+  {
+    "library": "app/src/main/jniLibs/armeabi-v7a/libavcodec.so",
+    "load_segments": [
+      "  LOAD           0x000000 0x00000000 0x00000000 0x3f000 0x3f000 R   0x4000",
+      "  LOAD           0x03f000 0x00043000 0x00043000 0xf9930 0xf9930 R E 0x4000",
+      "  LOAD           0x138930 0x00140930 0x00140930 0x0b44c 0x0b6d0 RW  0x4000",
+      "  LOAD           0x143d7c 0x0014fd7c 0x0014fd7c 0x0035c 0xcdd98 RW  0x4000"
+    ],
+    "needed": [
+      "0x00000001 (NEEDED)          Shared library: [libswresample.so]",
+      "0x00000001 (NEEDED)          Shared library: [libavutil.so]",
+      "0x00000001 (NEEDED)          Shared library: [libm.so]",
+      "0x00000001 (NEEDED)          Shared library: [libc.so]"
+    ]
+  },
+  {
+    "library": "app/src/main/jniLibs/armeabi-v7a/libavformat.so",
+    "load_segments": [
+      "  LOAD           0x000000 0x00000000 0x00000000 0x1c506 0x1c506 R   0x4000",
+      "  LOAD           0x01c508 0x00020508 0x00020508 0x709d8 0x709d8 R E 0x4000",
+      "  LOAD           0x08cee0 0x00094ee0 0x00094ee0 0x0483c 0x07120 RW  0x4000",
+      "  LOAD           0x09171c 0x0009d71c 0x0009d71c 0x00000 0x00009 RW  0x4000"
+    ],
+    "needed": [
+      "0x00000001 (NEEDED)          Shared library: [libavcodec.so]",
+      "0x00000001 (NEEDED)          Shared library: [libavutil.so]",
+      "0x00000001 (NEEDED)          Shared library: [libm.so]",
+      "0x00000001 (NEEDED)          Shared library: [libc.so]"
+    ]
+  },
+  {
+    "library": "app/src/main/jniLibs/armeabi-v7a/libavutil.so",
+    "load_segments": [
+      "  LOAD           0x000000 0x00000000 0x00000000 0x1400c 0x1400c R   0x4000",
+      "  LOAD           0x014010 0x00018010 0x00018010 0x46920 0x46920 R E 0x4000",
+      "  LOAD           0x05a930 0x00062930 0x00062930 0x0efb4 0x116d0 RW  0x4000",
+      "  LOAD           0x0698e4 0x000758e4 0x000758e4 0x0001c 0x10074a4 RW  0x4000"
+    ],
+    "needed": [
+      "0x00000001 (NEEDED)          Shared library: [libm.so]",
+      "0x00000001 (NEEDED)          Shared library: [libc.so]"
+    ]
+  },
+  {
+    "library": "app/src/main/jniLibs/armeabi-v7a/libsimo_lame.so",
+    "load_segments": [
+      "  LOAD           0x000000 0x00000000 0x00000000 0x0980b 0x0980b R   0x4000",
+      "  LOAD           0x009810 0x0000d810 0x0000d810 0x27e50 0x27e50 R E 0x4000",
+      "  LOAD           0x031660 0x00039660 0x00039660 0x006d4 0x029a0 RW  0x4000",
+      "  LOAD           0x031d34 0x0003dd34 0x0003dd34 0x00000 0x10a5c RW  0x4000"
+    ],
+    "needed": [
+      "0x00000001 (NEEDED)          Shared library: [libm.so]",
+      "0x00000001 (NEEDED)          Shared library: [libdl.so]",
+      "0x00000001 (NEEDED)          Shared library: [libc.so]"
+    ]
+  },
+  {
+    "library": "app/src/main/jniLibs/armeabi-v7a/libsimo_media.so",
+    "load_segments": [
+      "  LOAD           0x000000 0x00000000 0x00000000 0x0110c 0x0110c R   0x4000",
+      "  LOAD           0x001110 0x00005110 0x00005110 0x01850 0x01850 R E 0x4000",
+      "  LOAD           0x002960 0x0000a960 0x0000a960 0x001bc 0x016a0 RW  0x4000"
+    ],
+    "needed": [
+      "0x00000001 (NEEDED)          Shared library: [libavformat.so]",
+      "0x00000001 (NEEDED)          Shared library: [libavcodec.so]",
+      "0x00000001 (NEEDED)          Shared library: [libswresample.so]",
+      "0x00000001 (NEEDED)          Shared library: [libavutil.so]",
+      "0x00000001 (NEEDED)          Shared library: [libdl.so]",
+      "0x00000001 (NEEDED)          Shared library: [libc.so]"
+    ]
+  },
+  {
+    "library": "app/src/main/jniLibs/armeabi-v7a/libswresample.so",
+    "load_segments": [
+      "  LOAD           0x000000 0x00000000 0x00000000 0x033bd 0x033bd R   0x4000",
+      "  LOAD           0x0033c0 0x000073c0 0x000073c0 0x0bbf0 0x0bbf0 R E 0x4000",
+      "  LOAD           0x00efb0 0x00016fb0 0x00016fb0 0x01294 0x05050 RW  0x4000"
+    ],
+    "needed": [
+      "0x00000001 (NEEDED)          Shared library: [libavutil.so]",
+      "0x00000001 (NEEDED)          Shared library: [libm.so]",
+      "0x00000001 (NEEDED)          Shared library: [libc.so]"
+    ]
+  }
+]

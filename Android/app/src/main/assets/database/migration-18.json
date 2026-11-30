@@ -1,0 +1,4 @@
+[
+  "CREATE TABLE work_direct_link (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,\n    site TEXT NOT NULL,\n    source_url TEXT NOT NULL,\n    metadata_json TEXT NOT NULL,\n    created_at INTEGER NOT NULL,\n    UNIQUE(work_id, site, source_url)\n);",
+  "CREATE INDEX idx_direct_link_url ON work_direct_link(site, source_url);"
+]

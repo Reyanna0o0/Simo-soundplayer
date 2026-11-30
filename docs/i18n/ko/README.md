@@ -6,22 +6,29 @@
 <p align="center"><strong>좋아하는 목소리를, 나만의 라이브러리로.</strong></p>
 <p align="center">개인 개발 · 개인의 비상업적 이용은 모든 기능 무료 · 소스 공개</p>
 
+<p align="center">iOS / iPadOS 18 이상 · Android 10+ Beta 1</p>
+
 | 안정판 · v0.1.4 (build 42) | 베타판 · v0.1.5 (build 41) |
 | --- | --- |
 | 일반판·SEなし 등 버전별 트랙 누락과 재연결 후 선택이 이전 경로로 돌아가는 문제 수정. | 같은 수정과 기존 NAS 연결 및 전체 라이브러리 백업·복원. NAS는 실제 기기에서 아직 테스트하지 않았습니다. |
 | **[안정판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-unsigned.ipa)** | **[베타판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.3/simo-0.1.5-build41-unsigned.ipa)** |
 | [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-source.zip) · [변경 내용 — 중국어 간체](../../RELEASE_BUILD42.md) | [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.3/simo-0.1.5-build41-source.zip) · [변경 내용 — 중국어 간체](../../RELEASE_BUILD41.md) |
 
-두 파일 모두 서명되지 않은 IPA이므로 직접 서명해야 합니다. 같은 앱의 두 릴리스 중 하나를 선택할 수 있습니다.
+### Android 0.1.5 Beta 1
 
-**베타판은 테스트 버전입니다. 백업 복원은 현재 라이브러리 전체를 교체하며, 병합하지 않습니다. 실제 기기에서의 전체 복원과 가정용 NAS 사용은 아직 인수 검증을 마치지 않았습니다.** 중요한 원본 파일과 기존 앱을 보관하세요. [베타판 지원 범위와 제한 — 중국어 간체](../../RELEASE_BUILD41.md)
+Android 10 이상의 ARM64 / ARMv7 휴대폰용 베타입니다. **[APK 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/Simo-0.1.5-android.5-dev.apk)** · [해당 소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/simo-0.1.5-android-beta.1-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/SHA256SUMS.txt) · [릴리스 페이지](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.1). APK는 개발용 디버그 서명을 사용하며 바로 설치할 수 있습니다. iOS 자체 서명은 필요하지 않습니다. Android 실기기 인수 검증은 아직 완료되지 않았습니다.
+
+[설치 및 업데이트](../../../Android/docs/i18n/ko/INSTALL.md) · [빌드 및 검증 기록](../../../Android/docs/BUILD_REPORT.md) · [Android 소스 안내](../../../Android/README.md). iOS 안정판의 Latest와 위의 두 iOS 다운로드를 그대로 유지합니다.
+
+위의 두 iOS 파일 모두 서명되지 않은 IPA이므로 직접 서명해야 합니다. 같은 앱의 두 릴리스 중 하나를 선택할 수 있습니다.
+
+**iOS 베타판은 테스트 버전입니다. 백업 복원은 현재 라이브러리 전체를 교체하며, 병합하지 않습니다. 실제 기기에서의 전체 복원과 가정용 NAS 사용은 아직 인수 검증을 마치지 않았습니다.** 중요한 원본 파일과 기존 앱을 보관하세요. [베타판 지원 범위와 제한 — 중국어 간체](../../RELEASE_BUILD41.md)
 
 [설치 방법](INSTALL.md) · [릴리스 소식](https://github.com/Reyanna0o0/Simo-soundplayer/releases)
 
-<p align="center">iOS / iPadOS 18 이상</p>
 <p align="center"><a href="../../../README.md">简体中文</a> · <a href="../zh-Hant/README.md">繁體中文</a> · <a href="../en/README.md">English</a> · <a href="../ja/README.md">日本語</a> · <strong>한국어</strong></p>
 
-Simo는 작품 정리와 몰입감 있는 재생을 중심으로 만든 iOS 오디오 플레이어입니다. 개인 오디오 작품과 서클 작품을 별도 라이브러리로 관리하면서 오디오, 동영상, 표지, 대본과 청취 기록을 한곳에 모읍니다. 앱 계정을 만들 필요 없이, 자신의 컬렉션을 가져와 바로 들을 수 있습니다. 중국어 간체·번체, 영어, 일본어, 한국어를 지원합니다.
+Simo는 작품 정리와 몰입감 있는 재생을 중심으로 만든 iOS 및 Android(베타) 오디오 플레이어입니다. 개인 오디오 작품과 서클 작품을 별도 라이브러리로 관리하면서 오디오, 동영상, 표지, 대본과 청취 기록을 한곳에 모읍니다. 앱 계정을 만들 필요 없이, 자신의 컬렉션을 가져와 바로 들을 수 있습니다. 중국어 간체·번체, 영어, 일본어, 한국어를 지원합니다.
 
 > **v0.1.4 · build 42: 폴더 가져오기와 재연결 수정.** 내용이 다른 버전은 각각 유지하고, 연결 목록으로 돌아와도 선택한 파일이 유지됩니다. 기존 서명 정보를 유지해 덮어써 업데이트하세요. [변경 내용 — 중국어 간체](../../RELEASE_BUILD42.md)
 
@@ -47,13 +54,13 @@ Simo는 작품 정리와 몰입감 있는 재생을 중심으로 만든 iOS 오�
     <td align="center"><a href="../../images/showcase/subtitles-sample.png"><img src="../../images/showcase/subtitles-sample.png" width="250" alt="직접 작성한 시연용 문장이 재생을 따라가는 전체 화면 자막. 중국어 화면"></a></td>
   </tr>
   <tr>
-    <td valign="top">속도, 음정, 이퀄라이저, 반복, 수면 타이머와 대기열을 조절하고 백그라운드나 잠금 화면에서도 재생을 제어합니다.</td>
+    <td valign="top">속도, 반복, 수면 타이머와 대기열을 조절하고 백그라운드나 잠금 화면에서도 재생을 제어합니다.</td>
     <td valign="top">작품별 캐릭터, 아바타와 배경을 설정하고 음성 통화형 또는 영상 통화형 화면으로 전환합니다.</td>
     <td valign="top">들으면서 읽고 원문·번역문 표시를 조절합니다. 자막 편집, 수동 타이밍 지정과 자막 플로팅 창도 사용할 수 있습니다.</td>
   </tr>
 </table>
 
-위 세 장은 시뮬레이터에서 실행한 앱을 직접 촬영한 화면입니다. 가상 작품과 직접 만든 시연용 콘텐츠를 사용했으며 실제 오디오 작품은 사용하지 않았습니다. **이 페이지의 스크린샷은 중국어 화면이며, 앱은 한국어도 지원합니다.** 화면 속 화면(PiP) 지원 여부는 기기에 따라 다르며, 통화 스크린샷에는 시뮬레이터의 시스템 안내를 그대로 남겼습니다. 통화 화면은 로컬 미디어 재생용으로 실제 전화를 걸지 않습니다. 이 화면에서는 속도 조절 등 일반 플레이어의 설정을 사용할 수 없습니다. [재생과 통화 화면 안내 — 중국어 간체](../../USAGE.md#播放与通话)
+이 페이지의 기존 화면 이미지는 iOS 시뮬레이터에서 실행한 iOS 앱을 직접 촬영한 화면입니다. 가상 작품과 직접 만든 시연용 콘텐츠를 사용했으며 실제 오디오 작품은 사용하지 않았습니다. **이 페이지의 스크린샷은 중국어 화면이며, 앱은 한국어도 지원합니다.** 화면 속 화면(PiP) 지원 여부는 기기에 따라 다르며, 통화 스크린샷에는 시뮬레이터의 시스템 안내를 그대로 남겼습니다. 통화 화면은 로컬 미디어 재생용으로 실제 전화를 걸지 않습니다. 이 화면에서는 속도 조절 등 일반 플레이어의 설정을 사용할 수 없습니다. [재생과 통화 화면 안내 — 중국어 간체](../../USAGE.md#播放与通话)
 
 ## 컬렉션을 정리하고, 청취 습관을 돌아보세요
 
@@ -141,7 +148,13 @@ Simo는 작품 정리와 몰입감 있는 재생을 중심으로 만든 iOS 오�
 
 ## 설치와 업데이트
 
-현재 App Store가 아닌 자신의 계정으로 서명하여 설치하는 방식입니다.
+### Android
+
+Android APK는 iOS 자체 서명 없이 바로 설치할 수 있습니다. 다운로드와 덮어쓰기 업데이트는 [Android 설치 안내](../../../Android/docs/i18n/ko/INSTALL.md)를 참고하세요.
+
+### iOS
+
+iOS 버전은 App Store가 아닌 자신의 계정으로 서명하여 설치하는 방식입니다.
 
 1. 컴퓨터에서 [IPA를 다운로드](DOWNLOAD.md)하고, Sideloadly 같은 서명 도구와 자신의 Apple 계정을 준비합니다.
 2. iPhone 또는 iPad를 케이블로 연결하고 [설치 안내](INSTALL.md)에 따라 서명·설치합니다.

@@ -1,0 +1,12 @@
+[
+  "ALTER TABLE playlist_group ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0;",
+  "UPDATE playlist_group SET sort_order = id;",
+  "CREATE TABLE favorite_group (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    name TEXT NOT NULL UNIQUE,\n    sort_order INTEGER NOT NULL DEFAULT 0\n);",
+  "INSERT INTO favorite_group (id, name) VALUES (1, '默认收藏');",
+  "CREATE TABLE favorite_membership (\n    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,\n    group_id INTEGER NOT NULL REFERENCES favorite_group(id) ON DELETE CASCADE,\n    PRIMARY KEY (work_id, group_id)\n);",
+  "INSERT INTO favorite_membership (work_id, group_id) SELECT id, 1 FROM work WHERE favorite = 1;",
+  "CREATE TRIGGER favorite_on AFTER UPDATE OF favorite ON work\n    WHEN NEW.favorite = 1 AND NOT EXISTS (SELECT 1 FROM favorite_membership WHERE work_id = NEW.id)\n    BEGIN INSERT INTO favorite_membership (work_id, group_id) VALUES (NEW.id, 1); END;",
+  "CREATE TRIGGER favorite_off AFTER UPDATE OF favorite ON work WHEN NEW.favorite = 0\n    BEGIN DELETE FROM favorite_membership WHERE work_id = NEW.id; END;",
+  "-- 移除分类时，同范围的两个独立音频都要保留。新增摘选仍由单条写入语句去重。\nDROP INDEX playlist_clip_range;",
+  "CREATE INDEX playlist_clip_range ON playlist_entry(group_id, track_id, start_ms, end_ms)\n    WHERE clip_filename IS NOT NULL;"
+]

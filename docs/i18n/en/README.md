@@ -6,22 +6,29 @@
 <p align="center"><strong>A personal library for the voices you love.</strong></p>
 <p align="center">Independently developed · All features free for personal, non-commercial use · Source available</p>
 
-| Stable · v0.1.4 (build 42) | Beta · v0.1.5 (build 41) |
+<p align="center">iOS / iPadOS 18 or later · Android 10+ Beta 1</p>
+
+| iOS Stable · v0.1.4 (build 42) | iOS Beta · v0.1.5 (build 41) |
 | --- | --- |
 | Fixes omitted normal/SEなし edition tracks and relink choices reverting on return. | The same fixes, plus existing NAS access and full-library backup/restore. NAS use on physical devices remains untested. |
 | **[Download stable IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-unsigned.ipa)** | **[Download beta IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.3/simo-0.1.5-build41-unsigned.ipa)** |
 | [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-source.zip) · [Notes — Simplified Chinese](../../RELEASE_BUILD42.md) | [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.3/simo-0.1.5-build41-source.zip) · [Notes — Simplified Chinese](../../RELEASE_BUILD41.md) |
 
-Both downloads are unsigned IPAs and require self-signing. These are two release choices for the same app.
+### Android 0.1.5 Beta 1
 
-**The beta is a test release. Restoring a backup replaces the entire current library; it does not merge libraries. Full restore on a physical device and use with a household NAS have not completed acceptance testing.** Keep important originals and the existing app. [Beta scope and limits — Simplified Chinese](../../RELEASE_BUILD41.md)
+Beta for Android 10+ ARM64 / ARMv7 phones. **[Download APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/Simo-0.1.5-android.5-dev.apk)** · [Corresponding source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/simo-0.1.5-android-beta.1-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/SHA256SUMS.txt) · [Release page](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.1). The APK uses a development/debug signing key and installs directly, without iOS self-signing. Physical Android device acceptance testing remains incomplete.
+
+[Installation and updates](../../../Android/docs/i18n/en/INSTALL.md) · [Build and validation report](../../../Android/docs/BUILD_REPORT.md) · [Android source guide](../../../Android/README.md). The stable iOS release keeps Latest; both iOS downloads above remain available.
+
+The two iOS downloads above are unsigned IPAs and require self-signing. These are two release choices for the same app.
+
+**The iOS beta is a test release. Restoring a backup replaces the entire current library; it does not merge libraries. Full restore on a physical device and use with a household NAS have not completed acceptance testing.** Keep important originals and the existing app. [Beta scope and limits — Simplified Chinese](../../RELEASE_BUILD41.md)
 
 [Installation guide](INSTALL.md) · [Releases](https://github.com/Reyanna0o0/Simo-soundplayer/releases)
 
-<p align="center">iOS / iPadOS 18 or later</p>
 <p align="center"><a href="../../../README.md">简体中文</a> · <a href="../zh-Hant/README.md">繁體中文</a> · <strong>English</strong> · <a href="../ja/README.md">日本語</a> · <a href="../ko/README.md">한국어</a></p>
 
-Simo is an iOS audio player built around organizing your collection and immersive listening. Personal Audio and Indie Releases have separate libraries, bringing audio, video, covers, scripts and listening history together. No app account is required—import your own collection and start listening. The interface supports Simplified Chinese, Traditional Chinese, English, Japanese and Korean.
+Simo is an audio player for iOS and Android (beta), built around organizing your collection and immersive listening. Personal Audio and Indie Releases have separate libraries, bringing audio, video, covers, scripts and listening history together. No app account is required—import your own collection and start listening. The interface supports Simplified Chinese, Traditional Chinese, English, Japanese and Korean.
 
 > **v0.1.4 · build 42 fixes folder import and relinking.** Different content editions remain separate; a chosen replacement file is retained when returning to the relink list. Use the same signing identity to update in place. [Changes — Simplified Chinese](../../RELEASE_BUILD42.md)
 
@@ -47,13 +54,13 @@ Simo is an iOS audio player built around organizing your collection and immersiv
     <td align="center"><a href="../../images/showcase/subtitles-sample.png"><img src="../../images/showcase/subtitles-sample.png" width="250" alt="Fullscreen subtitles following playback with original demo text; Chinese interface"></a></td>
   </tr>
   <tr>
-    <td valign="top">Speed, pitch, equalizer, repeat, sleep timer and queue controls, plus background and Lock Screen playback.</td>
+    <td valign="top">Speed, repeat, sleep timer and queue controls, plus background and Lock Screen playback.</td>
     <td valign="top">Set a character, avatar and background for each work, with voice-call or video-call styling.</td>
     <td valign="top">Read alongside the audio, arrange original text and translations, edit subtitles, set timings or open a floating subtitle window.</td>
   </tr>
 </table>
 
-These three examples were captured in the app running in a simulator, using fictional works and original demo content rather than existing audio releases. **Screenshots throughout this page show the Chinese interface; the app also supports English.** Picture-in-picture availability depends on the device; the call screenshot retains the simulator’s system notice. The call view plays local media and does not place real calls. Regular-player adjustments such as speed are unavailable in this view. [Playback details — Simplified Chinese](../../USAGE.md#播放与通话)
+The existing interface screenshots on this page show the iOS app running in the iOS simulator. These three examples were captured using fictional works and original demo content rather than existing audio releases. **Screenshots throughout this page show the Chinese interface; the app also supports English.** Picture-in-picture availability depends on the device; the call screenshot retains the simulator’s system notice. The call view plays local media and does not place real calls. Regular-player adjustments such as speed are unavailable in this view. [Playback details — Simplified Chinese](../../USAGE.md#播放与通话)
 
 ## Keep your collection organized and see your listening habits
 
@@ -141,7 +148,13 @@ The project uses the custom **Simo Sound Player Noncommercial Source License 1.0
 
 ## Installation and updates
 
-Simo is currently installed through self-signing, rather than the App Store.
+### Android
+
+Install the Android APK directly, without iOS self-signing. See the [Android installation guide](../../../Android/docs/i18n/en/INSTALL.md) for downloads and updates.
+
+### iOS
+
+The iOS version is currently installed through self-signing, rather than the App Store.
 
 1. [Download the IPA](DOWNLOAD.md) on a computer, and prepare a signing tool such as Sideloadly and your own Apple Account.
 2. Connect your iPhone or iPad with a cable and follow the [installation guide](INSTALL.md).

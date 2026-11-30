@@ -12,20 +12,26 @@
   <a href="https://github.com/Reyanna0o0/Simo-soundplayer/releases"><strong>版本更新</strong></a>
 </p>
 
-<p align="center">正式版 0.1.4 · 测试版 0.1.5 &nbsp; | &nbsp; iOS / iPadOS 18 或更新版本</p>
+<p align="center">iOS 正式版 0.1.4 · iOS 测试版 0.1.5 · Android Beta 1 &nbsp; | &nbsp; iOS / iPadOS 18+ · Android 10+</p>
 <p align="center"><strong>简体中文</strong> · <a href="docs/i18n/zh-Hant/README.md">繁體中文</a> · <a href="docs/i18n/en/README.md">English</a> · <a href="docs/i18n/ja/README.md">日本語</a> · <a href="docs/i18n/ko/README.md">한국어</a></p>
 
-厮磨是一款以作品整理与沉浸式播放为核心的 iOS 音声播放器。个人音声与社团作品分库管理，音频、视频、封面、台本和收听记录集中在同一个地方。无需注册账户，导入自己的收藏，就可以开始收听。
+厮磨是一款以作品整理与沉浸式播放为核心的音声播放器，提供 iOS 版与 Android 测试版。个人音声与社团作品分库管理，音频、视频、封面、台本和收听记录集中在同一个地方。无需注册账户，导入自己的收藏，就可以开始收听。
 
 ## 下载版本
 
-| **0.1.4 正式版 · build 42** | **0.1.5 测试版 · build 41** |
+| **iOS 0.1.4 正式版 · build 42** | **iOS 0.1.5 测试版 · build 41** |
 | --- | --- |
 | **[下载正式版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-unsigned.ipa)** | **[下载测试版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.3/simo-0.1.5-build41-unsigned.ipa)** |
 | 修复通常版／SEなし 等内容版本漏导，以及重新关联选择返回后被旧路径覆盖。 | 包含相同修复，以及既有 NAS 来源与整库备份／恢复；NAS 尚未真机实测。 |
 | [更新说明](docs/RELEASE_BUILD42.md) · [对应源码](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-source.zip) | [更新说明与限制](docs/RELEASE_BUILD41.md) · [对应源码](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.3/simo-0.1.5-build41-source.zip) |
 
-两版均需自行签名安装。覆盖更新沿用原账户与应用标识，**不要先卸载**。测试版的整库恢复会**替换当前库，不合并或重复导入**；新机独有资料请先另存备份。NAS 功能尚未真机实测，整库恢复仍待验收；测试版切回正式版的数据兼容性尚未验证。操作步骤见 [NAS 与整库备份](docs/NAS_AND_BACKUP.md)。
+### Android 0.1.5 Beta 1
+
+Android 10 及以上 ARM64 / ARMv7 手机测试版。**[下载 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/Simo-0.1.5-android.5-dev.apk)** · [对应源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/simo-0.1.5-android-beta.1-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/SHA256SUMS.txt) · [发布页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.1)。APK 使用开发调试签名，可直接安装，无需 iOS 自签；真实安卓设备验收仍待完成。
+
+[安装与更新](Android/docs/INSTALL.md) · [构建与验证记录](Android/docs/BUILD_REPORT.md) · [Android 源码说明](Android/README.md)。iOS 正式版继续保留 Latest，上方两个 iOS 下载入口不变。
+
+上方两个 iOS 版本均需自行签名安装。覆盖更新沿用原账户与应用标识，**不要先卸载**。iOS 测试版的整库恢复会**替换当前库，不合并或重复导入**；新机独有资料请先另存备份。NAS 功能尚未真机实测，整库恢复仍待验收；测试版切回正式版的数据兼容性尚未验证。操作步骤见 [NAS 与整库备份](docs/NAS_AND_BACKUP.md)。
 
 **已导入作品有漏轨？** 更新后，在原媒体库重新导入**同一个原始父文件夹**，仍选「整个文件夹算一个作品」，补入遗漏音轨；**不要先删除作品**。重新关联只修改已有音轨路径，不补入漏轨。[修复判断与补漏步骤](docs/FIXES_FOLDER_VARIANTS_RELINK.md)
 
@@ -49,13 +55,13 @@
     <td align="center"><a href="docs/images/showcase/subtitles-sample.png"><img src="docs/images/showcase/subtitles-sample.png" width="250" alt="全屏字幕示例：原创示例文字跟随播放"></a></td>
   </tr>
   <tr>
-    <td valign="top">倍速、音调、均衡、循环、睡眠定时与队列，也可以在后台和锁屏控制播放。</td>
+    <td valign="top">倍速、循环、睡眠定时与队列，也可以在后台和锁屏控制播放。</td>
     <td valign="top">按作品设置角色、头像与背景，切换语音或视频通话外观，让画面更贴合作品。</td>
     <td valign="top">边听边读，调整原文与译文的显示；也能编辑字幕、手动打轴或打开字幕浮窗。</td>
   </tr>
 </table>
 
-三张示例均为模拟器中的 App 实拍，使用虚构作品和原创演示内容，不引用实际音声作品。画中画的可用性取决于设备；通话图保留了模拟器的系统提示。通话外观用于本地媒体播放，不发起真实通话；此模式不提供倍速等普通播放器调节。[播放与通话说明](docs/USAGE.md#播放与通话)
+本页现有界面图均为 iOS 模拟器中的 App 实拍；三张示例使用虚构作品和原创演示内容，不引用实际音声作品。画中画的可用性取决于设备；通话图保留了模拟器的系统提示。通话外观用于本地媒体播放，不发起真实通话；此模式不提供倍速等普通播放器调节。[播放与通话说明](docs/USAGE.md#播放与通话)
 
 ## 收藏
 
@@ -142,7 +148,13 @@ App 在后台或未处于活动状态时，中断结束后保持暂停；需主�
 
 ## 安装与更新
 
-目前通过自签方式安装，不是 App Store 下载。
+### Android
+
+Android APK 可直接安装，无需 iOS 自签；下载与覆盖更新步骤见 [Android 安装说明](Android/docs/INSTALL.md)。
+
+### iOS
+
+iOS 版目前通过自签方式安装，不是 App Store 下载。
 
 1. 在电脑上[选择正式版或测试版并下载 IPA](#下载版本)，准备 Sideloadly 等签名工具和自己的 Apple 账户。
 2. 用数据线连接 iPhone / iPad，按[安装教程](docs/INSTALL.md)完成签名与安装。

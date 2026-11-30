@@ -1,0 +1,164 @@
+{
+  "source": "hibiki/Sources/HibikiCore/Database/Schema.swift",
+  "source_sha256": "51a93a88b418ca2ce330e9f601a588e190229bd80dd29c25f768bad529725b98",
+  "ios_head": "75a1775",
+  "schema_version": 26,
+  "migrations": [
+    {
+      "version": 1,
+      "file": "migration-01.json",
+      "statements": 10,
+      "sha256": "52f3ba930643624bd10381955ec714266165374f5e2d45ef361f4539498a925e"
+    },
+    {
+      "version": 2,
+      "file": "migration-02.json",
+      "statements": 2,
+      "sha256": "9c7dd83819f38e51a8213052a9759b9617561469a526429cf87d6d449ca39a7d"
+    },
+    {
+      "version": 3,
+      "file": "migration-03.json",
+      "statements": 4,
+      "sha256": "938335d246cd6429f628a6be7bb38e9c6154cd6f716e6cde7dd2ea94365aeba1"
+    },
+    {
+      "version": 4,
+      "file": "migration-04.json",
+      "statements": 3,
+      "sha256": "d416e017b6580d52fc3126570d419d1e25cd13ae3961ab4d6c9163681876e82b"
+    },
+    {
+      "version": 5,
+      "file": "migration-05.json",
+      "statements": 1,
+      "sha256": "fb41740421c5df980891afa460ba25fa63283968c12a2320b628f581dbca8e32"
+    },
+    {
+      "version": 6,
+      "file": "migration-06.json",
+      "statements": 6,
+      "sha256": "4d1ae10f98afefa1ce75c2311064c473ed4adaf564c0dede82ce012cbf3e8264"
+    },
+    {
+      "version": 7,
+      "file": "migration-07.json",
+      "statements": 3,
+      "sha256": "752a660e04eab923c579af35de28b36bd9ef737abcd4cbe321981d6a04972fe9"
+    },
+    {
+      "version": 8,
+      "file": "migration-08.json",
+      "statements": 8,
+      "sha256": "d1f2b1eb1e1ebd1e841693fa958c5520c82b0032a3ad28d5c662307ed6ac6745"
+    },
+    {
+      "version": 9,
+      "file": "migration-09.json",
+      "statements": 5,
+      "sha256": "0c15775a324e6713f34207981043e742b70d2adfd8dbce0cd167190aa1a10a3f"
+    },
+    {
+      "version": 10,
+      "file": "migration-10.json",
+      "statements": 2,
+      "sha256": "2d47c54678f77eaecc2337314abf29956e8bb255a94d496b440e88d634d6365b"
+    },
+    {
+      "version": 11,
+      "file": "migration-11.json",
+      "statements": 10,
+      "sha256": "8acc1d51b72df292db7c51e794f1601c03a5ba9dfc2780b7053fc6ecff73376e"
+    },
+    {
+      "version": 12,
+      "file": "migration-12.json",
+      "statements": 1,
+      "sha256": "1494e8cb6a86cf338552e8865c3894a417b97448158314839268b14ce2cdb54c"
+    },
+    {
+      "version": 13,
+      "file": "migration-13.json",
+      "statements": 6,
+      "sha256": "b0ec200d29f26d19619dfbf3124efbc013cbeeaf4b161516e71d92397407e797"
+    },
+    {
+      "version": 14,
+      "file": "migration-14.json",
+      "statements": 3,
+      "sha256": "d281c167fcf90cd04bba751b1df55e39743c37cdb3712a938ccb20a3c0b1d3bf"
+    },
+    {
+      "version": 15,
+      "file": "migration-15.json",
+      "statements": 4,
+      "sha256": "b8523b073779eee96124d0293062c80b04a2520e2ecc09829e2b79a169dc5f28"
+    },
+    {
+      "version": 16,
+      "file": "migration-16.json",
+      "statements": 2,
+      "sha256": "408c7594bc54f7dcf599611b89501b0abc89728f999636ecb5c00a54462a86bd"
+    },
+    {
+      "version": 17,
+      "file": "migration-17.json",
+      "statements": 17,
+      "sha256": "2006bb4e07be1a3fc2a57cc07c9978060ec61b1de923ce5876e30cce207536b6"
+    },
+    {
+      "version": 18,
+      "file": "migration-18.json",
+      "statements": 2,
+      "sha256": "7c49a4c3399752022f902cefe918cbefa91ad58f5c957cd2957ef062d4b0547c"
+    },
+    {
+      "version": 19,
+      "file": "migration-19.json",
+      "statements": 1,
+      "sha256": "60d16dde19e8a719edfdcc76aedfe7bb89a925d4eaa6d56725c161fc631b483f"
+    },
+    {
+      "version": 20,
+      "file": "migration-20.json",
+      "statements": 3,
+      "sha256": "b521a653020901bc11526afbb37c6a3ab97fc281cd4c37f49a13d58489bdf25f"
+    },
+    {
+      "version": 21,
+      "file": "migration-21.json",
+      "statements": 2,
+      "sha256": "f811fc52521316a12a939d3a2e814bf7098f27ae14dd12dc9e156d84ef93550e"
+    },
+    {
+      "version": 22,
+      "file": "migration-22.json",
+      "statements": 1,
+      "sha256": "ae50a0c14053558df964d86b41007f601188b114aa3d5b351058c9ae87fca412"
+    },
+    {
+      "version": 23,
+      "file": "migration-23.json",
+      "statements": 2,
+      "sha256": "600cc83e8d02ffb744c8dd2681c0dc3860e56008cafae3e354c124f0b75923f1"
+    },
+    {
+      "version": 24,
+      "file": "migration-24.json",
+      "statements": 1,
+      "sha256": "1c38a89e7fc496e795d4bfb67df7e619674d1ae19c5c49fe9fcd750cef103f21"
+    },
+    {
+      "version": 25,
+      "file": "migration-25.json",
+      "statements": 2,
+      "sha256": "fcc9748048718e72f5c09b38ff84f92a274dba8af3695ea4f3e3fa204a47dd8b"
+    },
+    {
+      "version": 26,
+      "file": "migration-26.json",
+      "statements": 4,
+      "sha256": "150fd8983efd9c8e07f06495baa3f0fcf26b8b2092cedb030acd51b92bb6d613"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+[
+  "CREATE TABLE playlist_entry (\n    id             INTEGER PRIMARY KEY AUTOINCREMENT,\n    track_id       INTEGER REFERENCES track(id) ON DELETE SET NULL,\n    title          TEXT NOT NULL,\n    work_title     TEXT NOT NULL,\n    start_ms       INTEGER,\n    end_ms         INTEGER,\n    clip_filename  TEXT UNIQUE,\n    created_at     INTEGER NOT NULL,\n    CHECK ((clip_filename IS NULL AND start_ms IS NULL AND end_ms IS NULL) OR\n           (clip_filename IS NOT NULL AND start_ms IS NOT NULL AND end_ms IS NOT NULL\n            AND start_ms >= 0 AND end_ms > start_ms))\n);",
+  "CREATE UNIQUE INDEX playlist_whole_track ON playlist_entry(track_id) WHERE clip_filename IS NULL;",
+  "CREATE UNIQUE INDEX playlist_clip_range ON playlist_entry(track_id, start_ms, end_ms) WHERE clip_filename IS NOT NULL;"
+]

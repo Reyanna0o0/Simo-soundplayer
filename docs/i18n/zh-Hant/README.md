@@ -6,22 +6,29 @@
 <p align="center"><strong>把喜歡的聲音，整理成一座屬於自己的媒體庫。</strong></p>
 <p align="center">個人獨立開發 · 全部功能免費 · 原始碼公開</p>
 
+<p align="center">iOS / iPadOS 18 或更新版本 · Android 10+ Beta 1</p>
+
 | 穩定版 · v0.1.4（build 42） | 測試版 · v0.1.5（build 41） |
 | --- | --- |
 | 修正通常版／SEなし 等內容版本漏匯，以及重新關聯返回後選擇被覆蓋。 | 包含相同修正，以及既有 NAS 存取與整庫備份、還原；NAS 尚未真機實測。 |
 | **[下載穩定版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-unsigned.ipa)** | **[下載測試版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.3/simo-0.1.5-build41-unsigned.ipa)** |
 | [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD42.md) | [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.3/simo-0.1.5-build41-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD41.md) |
 
-兩個版本均為未簽名 IPA，需要自行簽名安裝；這是同一 App 的兩個版本選項。
+### Android 0.1.5 Beta 1
 
-**0.1.5 為測試版。還原備份會替換目前整個媒體庫，不會合併。完整真機還原與家庭 NAS 使用仍未完成驗收。** 請保留重要原始檔案與現有 App。[測試版範圍與限制（簡中）](../../RELEASE_BUILD41.md)
+適用 Android 10 以上 ARM64 / ARMv7 手機的測試版。**[下載 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/Simo-0.1.5-android.5-dev.apk)** · [對應原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/simo-0.1.5-android-beta.1-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/SHA256SUMS.txt) · [發佈頁](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.1)。APK 使用開發除錯簽章，可直接安裝，不需要 iOS 自簽；Android 實機驗收仍未完成。
+
+[安裝與更新](../../../Android/docs/i18n/zh-Hant/INSTALL.md) · [建置與驗證紀錄](../../../Android/docs/BUILD_REPORT.md) · [Android 原始碼說明](../../../Android/README.md)。iOS 穩定版繼續保留 Latest，上方兩個 iOS 下載入口不變。
+
+上方兩個 iOS 版本均為未簽名 IPA，需要自行簽名安裝；這是同一 App 的兩個版本選項。
+
+**iOS 0.1.5 為測試版。還原備份會替換目前整個媒體庫，不會合併。完整真機還原與家庭 NAS 使用仍未完成驗收。** 請保留重要原始檔案與現有 App。[測試版範圍與限制（簡中）](../../RELEASE_BUILD41.md)
 
 [安裝教學](INSTALL.md) · [版本更新](https://github.com/Reyanna0o0/Simo-soundplayer/releases)
 
-<p align="center">iOS / iPadOS 18 或更新版本</p>
 <p align="center"><a href="../../../README.md">简体中文</a> · <strong>繁體中文</strong> · <a href="../en/README.md">English</a> · <a href="../ja/README.md">日本語</a> · <a href="../ko/README.md">한국어</a></p>
 
-廝磨是一款以作品整理與沉浸式播放為核心的 iOS 音聲播放器。個人音聲與社團作品分庫管理，音訊、影片、封面、台本與聆聽紀錄集中在同一個地方。無需註冊帳號，匯入自己的收藏，就能開始聆聽。
+廝磨是一款以作品整理與沉浸式播放為核心的音聲播放器，提供 iOS 版與 Android 測試版。個人音聲與社團作品分庫管理，音訊、影片、封面、台本與聆聽紀錄集中在同一個地方。無需註冊帳號，匯入自己的收藏，就能開始聆聽。
 
 > **v0.1.4 · build 42：修正資料夾漏匯與重新關聯。** 不同內容版本分別保留，選取替代檔案後返回配對頁不再恢復舊路徑。沿用原簽名身分覆蓋更新。[更新說明（簡中）](../../RELEASE_BUILD42.md)
 
@@ -47,13 +54,13 @@
     <td align="center"><a href="../../images/showcase/subtitles-sample.png"><img src="../../images/showcase/subtitles-sample.png" width="250" alt="全螢幕字幕範例：原創示範文字跟隨播放"></a></td>
   </tr>
   <tr>
-    <td valign="top">播放速度、音調、等化器、循環、睡眠計時與佇列，也能在背景和鎖定畫面控制播放。</td>
+    <td valign="top">播放速度、循環、睡眠計時與佇列，也能在背景和鎖定畫面控制播放。</td>
     <td valign="top">依作品設定角色、頭像與背景，切換語音或視訊通話外觀，讓畫面更貼合作品。</td>
     <td valign="top">邊聽邊讀，調整原文與譯文的顯示；也能編輯字幕、手動設定時間軸或開啟字幕浮窗。</td>
   </tr>
 </table>
 
-三張範例均為模擬器中的 App 實拍，使用虛構作品與原創示範內容，不引用實際音聲作品。子母畫面的可用性取決於裝置；通話圖保留了模擬器的系統提示。通話外觀用於本機媒體播放，不會發起真實通話；此模式不提供播放速度等一般播放器調整功能。[播放與通話說明（簡中）](../../USAGE.md#播放与通话)
+本頁現有介面圖均為 iOS 模擬器中的 App 實拍；三張範例使用虛構作品與原創示範內容，不引用實際音聲作品。子母畫面的可用性取決於裝置；通話圖保留了模擬器的系統提示。通話外觀用於本機媒體播放，不會發起真實通話；此模式不提供播放速度等一般播放器調整功能。[播放與通話說明（簡中）](../../USAGE.md#播放与通话)
 
 ## 讓收藏有條理，讓習慣看得見
 
@@ -141,7 +148,13 @@ App 在背景或非活動狀態時，中斷結束後保持暫停，需主動播�
 
 ## 安裝與更新
 
-目前透過自行簽名的方式安裝，並非從 App Store 下載。
+### Android
+
+Android APK 可直接安裝，無需 iOS 自行簽名；下載與覆蓋更新步驟見 [Android 安裝說明](../../../Android/docs/i18n/zh-Hant/INSTALL.md)。
+
+### iOS
+
+iOS 版目前透過自行簽名的方式安裝，並非從 App Store 下載。
 
 1. 在電腦上[下載 IPA](DOWNLOAD.md)，準備 Sideloadly 等簽名工具與自己的 Apple 帳號。
 2. 使用傳輸線連接 iPhone / iPad，依照[安裝教學（簡中）](../../INSTALL.md)完成簽名與安裝。

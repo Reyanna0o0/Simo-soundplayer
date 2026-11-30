@@ -1,0 +1,4 @@
+[
+  "ALTER TABLE playlist_entry ADD COLUMN attachment_id INTEGER REFERENCES work_attachment(id) ON DELETE CASCADE\n    CHECK (attachment_id IS NULL OR (track_id IS NULL AND clip_filename IS NULL));",
+  "CREATE UNIQUE INDEX playlist_whole_video ON playlist_entry(group_id, attachment_id) WHERE attachment_id IS NOT NULL;"
+]

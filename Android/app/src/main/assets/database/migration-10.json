@@ -1,0 +1,4 @@
+[
+  "ALTER TABLE work ADD COLUMN title_override TEXT;",
+  "ALTER TABLE work ADD COLUMN category_title_overrides TEXT;"
+]

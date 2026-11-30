@@ -1,0 +1,12 @@
+[
+  "CREATE TABLE IF NOT EXISTS source (\n    id            INTEGER PRIMARY KEY AUTOINCREMENT,\n    name          TEXT    NOT NULL,\n    type          TEXT    NOT NULL DEFAULT 'local',\n    root_path     TEXT,\n    bookmark      BLOB,\n    enabled       INTEGER NOT NULL DEFAULT 1,\n    created_at    INTEGER NOT NULL\n);",
+  "CREATE TABLE IF NOT EXISTS work (\n    id                     INTEGER PRIMARY KEY AUTOINCREMENT,\n    rj_code                TEXT,\n    title                  TEXT    NOT NULL,\n    circle_name            TEXT,\n    seiyuu_name            TEXT,\n    cover_path             TEXT,\n    folder_path            TEXT    NOT NULL,\n    source_id              INTEGER NOT NULL REFERENCES source(id) ON DELETE CASCADE,\n    rating                 INTEGER NOT NULL DEFAULT 0,\n    favorite               INTEGER NOT NULL DEFAULT 0,\n    listened               INTEGER NOT NULL DEFAULT 0,\n    play_count             INTEGER NOT NULL DEFAULT 0,\n    last_played_track_id   INTEGER,\n    last_played_position   INTEGER NOT NULL DEFAULT 0,\n    last_played_at         INTEGER,\n    script_path            TEXT,\n    created_at             INTEGER NOT NULL,\n    updated_at             INTEGER NOT NULL,\n    UNIQUE(source_id, folder_path)\n);",
+  "CREATE INDEX IF NOT EXISTS idx_work_source  ON work(source_id);",
+  "CREATE INDEX IF NOT EXISTS idx_work_rj      ON work(rj_code);",
+  "CREATE INDEX IF NOT EXISTS idx_work_title   ON work(title);",
+  "CREATE INDEX IF NOT EXISTS idx_work_played  ON work(last_played_track_id);",
+  "CREATE TABLE IF NOT EXISTS track (\n    id            INTEGER PRIMARY KEY AUTOINCREMENT,\n    work_id       INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,\n    file_name     TEXT    NOT NULL,\n    file_path     TEXT    NOT NULL,\n    relative_path TEXT,\n    file_type     TEXT    NOT NULL,\n    is_video      INTEGER NOT NULL DEFAULT 0,\n    track_index   INTEGER NOT NULL DEFAULT 0,\n    title         TEXT,\n    duration_ms   INTEGER,\n    file_size     INTEGER,\n    file_mtime    INTEGER,\n    created_at    INTEGER NOT NULL\n);",
+  "CREATE UNIQUE INDEX IF NOT EXISTS idx_track_path ON track(file_path);",
+  "CREATE INDEX IF NOT EXISTS idx_track_work ON track(work_id, track_index);",
+  "CREATE TABLE IF NOT EXISTS app_setting (\n    key        TEXT PRIMARY KEY,\n    value      TEXT NOT NULL,\n    updated_at INTEGER NOT NULL\n);"
+]

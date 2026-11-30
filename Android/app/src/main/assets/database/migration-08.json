@@ -1,0 +1,10 @@
+[
+  "CREATE TABLE playlist_group (\n    id       INTEGER PRIMARY KEY AUTOINCREMENT,\n    name     TEXT NOT NULL,\n    is_clips INTEGER NOT NULL CHECK (is_clips IN (0, 1)),\n    UNIQUE (is_clips, name)\n);",
+  "INSERT INTO playlist_group (id, name, is_clips) VALUES (1, '默认整曲', 0), (2, '默认摘选', 1);",
+  "ALTER TABLE playlist_entry RENAME TO playlist_entry_v7;",
+  "CREATE TABLE playlist_entry (\n    id             INTEGER PRIMARY KEY AUTOINCREMENT,\n    group_id       INTEGER NOT NULL REFERENCES playlist_group(id),\n    track_id       INTEGER REFERENCES track(id) ON DELETE SET NULL,\n    title          TEXT NOT NULL,\n    work_title     TEXT NOT NULL,\n    start_ms       INTEGER,\n    end_ms         INTEGER,\n    clip_filename  TEXT UNIQUE,\n    merged_ms      INTEGER,\n    cover_work_id  INTEGER REFERENCES work(id) ON DELETE SET NULL,\n    created_at     INTEGER NOT NULL,\n    CHECK (\n        (clip_filename IS NULL AND start_ms IS NULL AND end_ms IS NULL AND merged_ms IS NULL)\n     OR (clip_filename IS NOT NULL AND start_ms IS NOT NULL AND end_ms IS NOT NULL\n         AND start_ms >= 0 AND end_ms > start_ms AND merged_ms IS NULL)\n     OR (clip_filename IS NOT NULL AND track_id IS NULL AND start_ms IS NULL AND end_ms IS NULL\n         AND merged_ms IS NOT NULL AND merged_ms > 0)\n    )\n);",
+  "INSERT INTO playlist_entry (id, group_id, track_id, title, work_title, start_ms, end_ms, clip_filename, created_at)\nSELECT id, CASE WHEN clip_filename IS NULL THEN 1 ELSE 2 END,\n       track_id, title, work_title, start_ms, end_ms, clip_filename, created_at FROM playlist_entry_v7;",
+  "DROP TABLE playlist_entry_v7;",
+  "CREATE UNIQUE INDEX playlist_whole_track ON playlist_entry(group_id, track_id) WHERE clip_filename IS NULL;",
+  "CREATE UNIQUE INDEX playlist_clip_range ON playlist_entry(group_id, track_id, start_ms, end_ms)\n    WHERE clip_filename IS NOT NULL;"
+]

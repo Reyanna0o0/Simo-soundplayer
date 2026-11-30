@@ -1,0 +1,21 @@
+# 厮磨 Android · 0.1.5 Beta 1
+
+> Android 10+ ARM64 / ARMv7 测试版 · `0.1.5-android.5-dev`（versionCode 5）· GitHub tag `v0.1.5-android-beta.1`
+
+**[下载 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/Simo-0.1.5-android.5-dev.apk)** · [对应源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/simo-0.1.5-android-beta.1-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/SHA256SUMS.txt) · [发布页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.1)
+
+[简体中文安装说明](docs/INSTALL.md) · [繁體中文](docs/i18n/zh-Hant/INSTALL.md) · [English](docs/i18n/en/INSTALL.md) · [日本語](docs/i18n/ja/INSTALL.md) · [한국어](docs/i18n/ko/INSTALL.md)
+
+支持 Android 10 及以上 ARM64 / ARMv7 手机。以完整功能 iOS build 41 为基线，包含两条版本线共享的 build 42 修复；个人音声、社团作品、字幕、摘选、NAS 和 Android 整库备份保留。具体发布范围与已接受的平台差异见 [发布说明](docs/RELEASE_NOTES.md)。
+
+本测试 APK 使用开发调试签名，可直接安装，不需要 Apple 账户或 IPA 自签。已有同签名开发版应覆盖更新，保留数据；不要先卸载。Android 备份仅供 Android 使用，不能直接恢复 iOS `.simobackup`。
+
+[构建与验证记录](docs/BUILD_REPORT.md)列明自动检查范围、APK 校验与签名信息。Android 真机播放、后台/锁屏、蓝牙/NAS、系统 PiP 和空间效果仍待集中验收；宿主测试及 iOS 页面截图不代替 Android 真机结果。
+
+PDF 保留缩放与页内阅读位置，不提供选字；RTF 正文、基本样式与常见 PNG/JPEG 在 App 内显示，特殊 Office 对象或 Windows 图元明确提示后可用本机兼容应用打开完整原文件，不上传。
+
+## 源码与构建
+
+[构建说明](docs/BUILD.md)单独说明工具链、模型和 native 组件重建。应用使用本仓库的[非商业源码许可](LICENSE)，不是 MIT / GPL 应用；第三方库和模型分别遵循其原有许可。对应说明与上游源码保留在 [third_party](third_party)、[运行组件清单](docs/THIRD_PARTY.md)和 [素材说明](docs/ASSETS.md)。
+
+`.toolchain`、开发签名、设备资料、工作缓存和历史 APK 均不进入此源码副本。该副本中的测试使用合成数据；源码与设备实测结果分开记录。

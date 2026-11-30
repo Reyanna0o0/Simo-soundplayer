@@ -1,0 +1,4 @@
+[
+  "CREATE TABLE subtitle_reading_position (\n    subtitle_track_id INTEGER PRIMARY KEY REFERENCES subtitle_track(id) ON DELETE CASCADE,\n    payload TEXT NOT NULL,\n    updated_at INTEGER NOT NULL\n);",
+  "CREATE TABLE attachment_reading_position (\n    attachment_id INTEGER NOT NULL REFERENCES work_attachment(id) ON DELETE CASCADE,\n    kind TEXT NOT NULL CHECK (kind IN ('pdf', 'text')),\n    payload TEXT NOT NULL,\n    updated_at INTEGER NOT NULL,\n    PRIMARY KEY (attachment_id, kind)\n);"
+]

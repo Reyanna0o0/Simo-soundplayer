@@ -1,0 +1,6 @@
+[
+  "CREATE TABLE play_history (\n    session_id TEXT PRIMARY KEY NOT NULL,\n    started_at INTEGER NOT NULL,\n    start_date_key TEXT NOT NULL,\n    start_time_zone_id TEXT NOT NULL,\n    work_id INTEGER NOT NULL CHECK (work_id >= 0),\n    track_id INTEGER NOT NULL,\n    work_title TEXT NOT NULL,\n    track_title TEXT NOT NULL,\n    is_saved_clip INTEGER NOT NULL CHECK (is_saved_clip IN (0, 1)),\n    seconds INTEGER NOT NULL CHECK (seconds > 0)\n);",
+  "CREATE INDEX play_history_recent ON play_history(started_at DESC, session_id);",
+  "CREATE INDEX play_history_period ON play_history(start_date_key, started_at DESC);",
+  "CREATE TRIGGER count_listening_session AFTER INSERT ON play_history WHEN NEW.work_id > 0 BEGIN\n    UPDATE work SET play_count = play_count + 1 WHERE id = NEW.work_id;\nEND;"
+]

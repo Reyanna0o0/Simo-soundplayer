@@ -1,0 +1,9 @@
+Depth Anything V2 Small
+Original model authors: Lihe Yang et al.
+Original model: https://github.com/DepthAnything/Depth-Anything-V2
+ONNX conversion: ONNX Community
+https://huggingface.co/onnx-community/depth-anything-v2-small-ONNX
+Revision: c3b67641fd837b2368757101311e5d21e511441e
+Unmodified Float32 ONNX model and external weights, Apache License 2.0.
+Images and depth inference remain entirely on device.
+Android conversion differs from the Apple Core ML representation; it is not a bit-exact claim.

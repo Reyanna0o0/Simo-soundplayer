@@ -1,0 +1,6 @@
+[
+  "ALTER TABLE playlist_entry ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0;",
+  "UPDATE playlist_entry SET sort_order = id;",
+  "CREATE INDEX playlist_entry_order ON playlist_entry(group_id, sort_order, id);",
+  "CREATE TRIGGER playlist_entry_append AFTER INSERT ON playlist_entry BEGIN\n    UPDATE playlist_entry SET sort_order = (\n        SELECT COALESCE(MAX(sort_order), -1) + 1 FROM playlist_entry\n        WHERE group_id = NEW.group_id AND id <> NEW.id\n    ) WHERE id = NEW.id;\nEND;"
+]

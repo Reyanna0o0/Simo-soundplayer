@@ -6,22 +6,29 @@
 <p align="center"><strong>好きな声を、自分だけのライブラリに。</strong></p>
 <p align="center">個人開発 · 個人の非商用利用は全機能無料 · ソース公開</p>
 
+<p align="center">iOS / iPadOS 18 以降 · Android 10+ Beta 1</p>
+
 | 安定版 · v0.1.4（build 42） | ベータ版 · v0.1.5（build 41） |
 | --- | --- |
 | 通常版・SEなし などの取り込み漏れと、再関連付けで選んだファイルが元に戻る問題を修正。 | 同じ修正に加え、既存の NAS 接続とライブラリ全体のバックアップ・復元。NAS は実機未検証です。 |
 | **[安定版 IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-unsigned.ipa)** | **[ベータ版 IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.3/simo-0.1.5-build41-unsigned.ipa)** |
 | [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-source.zip) · [更新内容（簡体字中国語）](../../RELEASE_BUILD42.md) | [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.3/simo-0.1.5-build41-source.zip) · [更新内容（簡体字中国語）](../../RELEASE_BUILD41.md) |
 
-どちらも未署名の IPA で、自分の Apple Account による署名が必要です。同じアプリの二つのリリースから選べます。
+### Android 0.1.5 Beta 1
 
-**ベータ版はテスト用です。バックアップの復元は現在のライブラリ全体を置き換え、統合はしません。実機での全体復元と家庭用 NAS での受け入れ確認は未完了です。** 重要な元ファイルと既存のアプリを残してください。[ベータ版の対応範囲と制限（簡体字中国語）](../../RELEASE_BUILD41.md)
+Android 10 以降の ARM64 / ARMv7 スマートフォン向けベータ版。**[APK をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/Simo-0.1.5-android.5-dev.apk)** · [対応ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/simo-0.1.5-android-beta.1-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/SHA256SUMS.txt) · [リリースページ](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.1)。APK は開発用デバッグ署名で、そのままインストールできます。iOS の自己署名は不要です。Android 実機での受け入れ確認は未完了です。
+
+[インストールと更新](../../../Android/docs/i18n/ja/INSTALL.md) · [ビルドと検証の記録](../../../Android/docs/BUILD_REPORT.md) · [Android ソース案内](../../../Android/README.md)。iOS 安定版は引き続き Latest とし、上記の iOS 2 種類のダウンロードを保持します。
+
+上記の iOS 2 種類はいずれも未署名の IPA で、自分の Apple Account による署名が必要です。同じアプリの二つのリリースから選べます。
+
+**iOS ベータ版はテスト用です。バックアップの復元は現在のライブラリ全体を置き換え、統合はしません。実機での全体復元と家庭用 NAS での受け入れ確認は未完了です。** 重要な元ファイルと既存のアプリを残してください。[ベータ版の対応範囲と制限（簡体字中国語）](../../RELEASE_BUILD41.md)
 
 [インストール方法](INSTALL.md) · [リリース情報](https://github.com/Reyanna0o0/Simo-soundplayer/releases)
 
-<p align="center">iOS / iPadOS 18 以降</p>
 <p align="center"><a href="../../../README.md">简体中文</a> · <a href="../zh-Hant/README.md">繁體中文</a> · <a href="../en/README.md">English</a> · <strong>日本語</strong> · <a href="../ko/README.md">한국어</a></p>
 
-厮磨は、作品の整理と没入感のある再生を大切にした iOS 向け音声プレイヤーです。個人の音声作品とサークル作品を別々のライブラリで管理し、音声・動画・カバー・台本・再生履歴をひとつにまとめます。アカウント登録は不要。自分のコレクションを取り込んですぐに聴けます。簡体字中国語、繁体字中国語、英語、日本語、韓国語に対応しています。
+厮磨は、作品の整理と没入感のある再生を大切にした iOS および Android（ベータ版）向け音声プレイヤーです。個人の音声作品とサークル作品を別々のライブラリで管理し、音声・動画・カバー・台本・再生履歴をひとつにまとめます。アカウント登録は不要。自分のコレクションを取り込んですぐに聴けます。簡体字中国語、繁体字中国語、英語、日本語、韓国語に対応しています。
 
 > **v0.1.4 · build 42：フォルダ取り込みと再関連付けを修正。** 内容の異なる版を別々に取り込み、対応一覧へ戻った際にも選択したファイルを保持します。同じ署名 ID で上書き更新してください。[更新内容（簡体字中国語）](../../RELEASE_BUILD42.md)
 
@@ -47,13 +54,13 @@
     <td align="center"><a href="../../images/showcase/subtitles-sample.png"><img src="../../images/showcase/subtitles-sample.png" width="250" alt="再生に合わせてオリジナルのデモ文を表示する全画面字幕。中国語表示"></a></td>
   </tr>
   <tr>
-    <td valign="top">速度・音程・イコライザー・リピート・スリープタイマー・キューを調整。バックグラウンドやロック画面からも操作できます。</td>
+    <td valign="top">速度・リピート・スリープタイマー・キューを調整。バックグラウンドやロック画面からも操作できます。</td>
     <td valign="top">作品ごとにキャラクター・アバター・背景を設定し、音声通話風とビデオ通話風の画面を切り替えられます。</td>
     <td valign="top">聴きながら読み、原文と訳文の表示を調整。字幕の編集、手動のタイミング設定、字幕のフローティング表示にも対応します。</td>
   </tr>
 </table>
 
-上の 3 枚は、シミュレータ上で動作するアプリを実際に撮影したものです。架空の作品とオリジナルのデモ内容を使用し、実在する音声作品は使っていません。**このページのスクリーンショットは中国語表示ですが、アプリは日本語にも対応しています。** ピクチャ・イン・ピクチャの利用可否は端末によって異なり、通話の画像にはシミュレータのシステムメッセージをそのまま残しています。通話画面はローカルメディアの再生用で、実際の通話は発信しません。この画面では倍速などの通常プレイヤーの調整はできません。[再生と通話画面の説明（簡体字中国語）](../../USAGE.md#播放与通话)
+このページの既存の画面画像は、iOS シミュレータ上で動作する iOS アプリを実際に撮影したものです。架空の作品とオリジナルのデモ内容を使用し、実在する音声作品は使っていません。**このページのスクリーンショットは中国語表示ですが、アプリは日本語にも対応しています。** ピクチャ・イン・ピクチャの利用可否は端末によって異なり、通話の画像にはシミュレータのシステムメッセージをそのまま残しています。通話画面はローカルメディアの再生用で、実際の通話は発信しません。この画面では倍速などの通常プレイヤーの調整はできません。[再生と通話画面の説明（簡体字中国語）](../../USAGE.md#播放与通话)
 
 ## コレクションを整えて、聴いた時間を振り返る
 
@@ -141,7 +148,13 @@
 
 ## インストールと更新
 
-現在は App Store ではなく、自分のアカウントで署名してインストールする方式です。
+### Android
+
+Android APK はそのままインストールでき、iOS の自己署名は不要です。ダウンロードと上書き更新は [Android のインストール手順](../../../Android/docs/i18n/ja/INSTALL.md)をご覧ください。
+
+### iOS
+
+iOS 版は App Store ではなく、自分のアカウントで署名してインストールする方式です。
 
 1. コンピュータで [IPA をダウンロード](DOWNLOAD.md)し、Sideloadly などの署名ツールと自分の Apple Account を用意します。
 2. iPhone / iPad をケーブルで接続し、[インストール手順](INSTALL.md)に沿って署名・インストールします。

@@ -1,0 +1,4 @@
+[
+  "ALTER TABLE subtitle_version ADD COLUMN is_pinned INTEGER NOT NULL DEFAULT 0\n    CHECK (is_pinned IN (0, 1));",
+  "CREATE INDEX idx_subtitle_version_number ON subtitle_version(subtitle_track_id, version_no);"
+]

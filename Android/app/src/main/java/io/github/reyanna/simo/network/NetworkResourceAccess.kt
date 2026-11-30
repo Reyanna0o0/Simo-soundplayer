@@ -1,0 +1,184 @@
+@file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+
+package io.github.reyanna.simo.network
+
+import android.content.Context
+import android.net.Uri
+import androidx.media3.common.C
+import androidx.media3.datasource.BaseDataSource
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.DefaultDataSource
+import io.github.reyanna.simo.data.NetworkSource
+import io.github.reyanna.simo.data.NetworkTrackResource
+import io.github.reyanna.simo.data.SimoRepository
+import io.github.reyanna.simo.data.SourceKind
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+
+class NetworkResourceAccess(private val credentials: CredentialProvider) {
+    suspend fun list(source: NetworkSource, path: String = ""): List<NetworkEntry> = cancellable { token ->
+        validateNetworkSource(source)
+        when (source.kind) {
+            SourceKind.WEBDAV -> HttpResourceAccess(source, credentials, token).list(path)
+            SourceKind.SMB -> SmbResourceAccess(source, credentials, token).use { it.list(path) }
+            SourceKind.HTTP -> {
+                if (path.isNotEmpty()) throw NetworkAccessException(NetworkFailure.INVALID_PATH)
+                val file = source.directHttpPath ?: throw NetworkAccessException(NetworkFailure.INVALID_ADDRESS)
+                val metadata = HttpResourceAccess(source, credentials, token).inspect(file)
+                listOf(NetworkEntry(file, file.substringAfterLast('/'), false, metadata.revision, metadata.mimeType))
+            }
+            else -> throw NetworkAccessException(NetworkFailure.INVALID_ADDRESS)
+        }
+    }
+
+    suspend fun inspect(source: NetworkSource, path: String): NetworkMetadata = cancellable { token ->
+        when (source.kind) {
+            SourceKind.SMB -> SmbResourceAccess(source, credentials, token).use { it.inspect(path) }
+            SourceKind.HTTP, SourceKind.WEBDAV -> HttpResourceAccess(source, credentials, token).inspect(path)
+            else -> throw NetworkAccessException(NetworkFailure.INVALID_ADDRESS)
+        }
+    }
+
+    internal fun open(source: NetworkSource, resource: NetworkTrackResource, token: NetworkCancellation): NetworkReadSession {
+        if (resource.sourceId != source.id) throw NetworkAccessException(NetworkFailure.INVALID_PATH)
+        return when (source.kind) {
+            SourceKind.SMB -> {
+                val smb = SmbResourceAccess(source, credentials, token)
+                try { smb.open(resource.relativePath, resource.expectedRevision) } catch (failure: Exception) { smb.close(); throw failure }
+            }
+            SourceKind.HTTP, SourceKind.WEBDAV -> {
+                val http = HttpResourceAccess(source, credentials, token)
+                val initial = http.inspect(resource.relativePath)
+                requireUnchanged(resource.expectedRevision, initial.revision)
+                object : NetworkReadSession {
+                    override val metadata = initial
+                    override fun readRange(offset: Long, length: Int) = http.readRange(resource.relativePath, offset, length, initial.revision)
+                    override fun close() { token.cancel() }
+                }
+            }
+            else -> throw NetworkAccessException(NetworkFailure.INVALID_ADDRESS)
+        }
+    }
+
+    private suspend fun <T> cancellable(block: (NetworkCancellation) -> T): T = withContext(Dispatchers.IO) {
+        suspendCancellableCoroutine { continuation ->
+            val token = NetworkCancellation()
+            continuation.invokeOnCancellation { token.cancel() }
+            try { val value = block(token); if (continuation.isActive) continuation.resume(value) }
+            catch (failure: Exception) { if (continuation.isActive) continuation.resumeWithException(failure) }
+            finally { token.cancel() }
+        }
+    }
+}
+
+/** Network locators contain only a database ID; no endpoint or credential is in the media URI. */
+fun createSimoDataSourceFactory(
+    context: Context,
+    repository: SimoRepository,
+    credentials: CredentialProvider = CredentialStore(context),
+): DataSource.Factory {
+    val access = NetworkResourceAccess(credentials)
+    return DataSource.Factory {
+        val network = NetworkTrackDataSource(access,
+            resolve = { trackId ->
+                val resource = runBlocking { repository.networkTrackResource(trackId) } ?: throw NetworkAccessException(NetworkFailure.NOT_FOUND)
+                val source = repository.state.value.networkSources.firstOrNull { it.id == resource.sourceId && it.enabled }
+                    ?: throw NetworkAccessException(NetworkFailure.UNAVAILABLE)
+                source to resource
+            },
+            isCurrent = { source -> repository.state.value.networkSources.any { it.id == source.id && it.enabled && it.revision == source.revision } })
+        val local = DefaultDataSource.Factory(context).createDataSource()
+        object : DataSource {
+            private var selected: DataSource? = null
+            override fun addTransferListener(transferListener: androidx.media3.datasource.TransferListener) { network.addTransferListener(transferListener); local.addTransferListener(transferListener) }
+            override fun open(dataSpec: DataSpec): Long {
+                // HTTP resources must be registered so their per-source cleartext and
+                // credential policy cannot be bypassed through a raw playback URI.
+                if (dataSpec.uri.scheme in setOf("http", "https", "smb")) throw NetworkAccessException(NetworkFailure.INVALID_ADDRESS)
+                selected = if (dataSpec.uri.scheme == "simo-network") network else local
+                return selected!!.open(dataSpec)
+            }
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int = checkNotNull(selected).read(buffer, offset, length)
+            override fun getUri(): Uri? = selected?.uri
+            override fun getResponseHeaders(): Map<String, List<String>> = selected?.responseHeaders.orEmpty()
+            override fun close() { try { selected?.close() } finally { selected = null } }
+        }
+    }
+}
+
+private class NetworkTrackDataSource(
+    private val access: NetworkResourceAccess,
+    private val resolve: (Long) -> Pair<NetworkSource, NetworkTrackResource>,
+    private val isCurrent: (NetworkSource) -> Boolean,
+) : BaseDataSource(true) {
+    @Volatile private var token = NetworkCancellation()
+    @Volatile private var session: NetworkReadSession? = null
+    private var source: NetworkSource? = null
+    private var currentUri: Uri? = null
+    private var offset = 0L
+    private var remaining = 0L
+    private var chunk = ByteArray(0)
+    private var chunkOffset = 0
+    private var started = false
+
+    override fun open(dataSpec: DataSpec): Long {
+        close()
+        token = NetworkCancellation()
+        val operation = token
+        transferInitializing(dataSpec)
+        val uri = dataSpec.uri
+        if (uri.host != "track" || uri.pathSegments.size != 1 || uri.query != null || uri.fragment != null) throw NetworkAccessException(NetworkFailure.INVALID_PATH)
+        val id = uri.lastPathSegment?.toLongOrNull()?.takeIf { it > 0 } ?: throw NetworkAccessException(NetworkFailure.INVALID_PATH)
+        val resolved = resolve(id)
+        operation.check()
+        val opened = access.open(resolved.first, resolved.second, operation)
+        try {
+            operation.check()
+            val total = opened.metadata.revision.size ?: throw NetworkAccessException(NetworkFailure.RANGE_UNSUPPORTED)
+            if (dataSpec.position < 0 || dataSpec.position > total) throw NetworkAccessException(NetworkFailure.INVALID_RESPONSE)
+            if (resolved.second.byteCount != null && resolved.second.byteCount != total) throw NetworkAccessException(NetworkFailure.CHANGED)
+            val available = total - dataSpec.position
+            remaining = if (dataSpec.length == C.LENGTH_UNSET.toLong()) available else minOf(available, dataSpec.length)
+            source = resolved.first; session = opened; currentUri = uri; offset = dataSpec.position
+            started = true; transferStarted(dataSpec)
+            return remaining
+        } catch (failure: Exception) { opened.close(); throw failure }
+    }
+
+    override fun read(buffer: ByteArray, targetOffset: Int, length: Int): Int {
+        require(targetOffset >= 0 && length >= 0 && targetOffset <= buffer.size - length)
+        if (length == 0) return 0
+        token.check()
+        if (remaining == 0L) return C.RESULT_END_OF_INPUT
+        val currentSource = source ?: throw NetworkAccessException(NetworkFailure.UNAVAILABLE)
+        if (!isCurrent(currentSource)) throw NetworkAccessException(NetworkFailure.CHANGED)
+        if (chunkOffset == chunk.size) {
+            val size = minOf(remaining, HttpResourceAccess.MAX_RANGE_BYTES.toLong()).toInt()
+            chunk = (session ?: throw NetworkAccessException(NetworkFailure.CANCELLED)).readRange(offset, size)
+            if (chunk.size != size) throw NetworkAccessException(NetworkFailure.INVALID_RESPONSE)
+            chunkOffset = 0
+        }
+        token.check()
+        if (!isCurrent(currentSource)) throw NetworkAccessException(NetworkFailure.CHANGED)
+        val copied = minOf(length, chunk.size - chunkOffset, remaining.toInt().takeIf { remaining <= Int.MAX_VALUE } ?: Int.MAX_VALUE)
+        chunk.copyInto(buffer, targetOffset, chunkOffset, chunkOffset + copied)
+        chunkOffset += copied; offset += copied; remaining -= copied
+        bytesTransferred(copied)
+        return copied
+    }
+
+    override fun getUri(): Uri? = currentUri
+    override fun close() {
+        token.cancel()
+        val opened = session; session = null
+        try { opened?.close() } finally {
+            source = null; currentUri = null; remaining = 0; chunk = ByteArray(0); chunkOffset = 0
+            if (started) { started = false; transferEnded() }
+        }
+    }
+}

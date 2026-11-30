@@ -1,0 +1,6 @@
+[
+  "ALTER TABLE work  ADD COLUMN folder_rel TEXT;",
+  "ALTER TABLE track ADD COLUMN file_rel   TEXT;",
+  "CREATE UNIQUE INDEX IF NOT EXISTS idx_work_unique_rel ON work(source_id, folder_rel);",
+  "CREATE INDEX IF NOT EXISTS idx_track_rel ON track(file_rel);"
+]

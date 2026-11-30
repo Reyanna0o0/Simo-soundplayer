@@ -1,0 +1,6 @@
+{
+  "version": "1.32.0",
+  "source": "https://files.pythonhosted.org/packages/bd/ff/e14181a5315745007f06612d963c6f739b371452b089b5b8109c2379bd32/onnxruntime-1.32.0-cp311-cp311-win_arm64.whl",
+  "sha256": "23361cdf98afac352d10aa7d9e0a10ceaeb02d38430fb693c6eff370196db62d",
+  "note": "License texts from the same official Microsoft ONNX Runtime release; the Android AAR only bundles the separate 1DS notice."
+}

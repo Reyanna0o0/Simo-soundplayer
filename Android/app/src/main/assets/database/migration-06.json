@@ -1,0 +1,8 @@
+[
+  "CREATE TABLE IF NOT EXISTS subtitle_track (\n    id         INTEGER PRIMARY KEY AUTOINCREMENT,\n    track_id   INTEGER NOT NULL REFERENCES track(id) ON DELETE CASCADE,\n    kind       TEXT    NOT NULL DEFAULT 'sidecar',\n    language   TEXT,\n    label      TEXT,\n    is_active  INTEGER NOT NULL DEFAULT 0,\n    created_at INTEGER NOT NULL\n);",
+  "CREATE INDEX IF NOT EXISTS idx_subtitle_track ON subtitle_track(track_id);",
+  "CREATE TABLE IF NOT EXISTS subtitle_version (\n    id                INTEGER PRIMARY KEY AUTOINCREMENT,\n    subtitle_track_id INTEGER NOT NULL REFERENCES subtitle_track(id) ON DELETE CASCADE,\n    version_no        INTEGER NOT NULL DEFAULT 1,\n    note              TEXT,\n    is_baseline       INTEGER NOT NULL DEFAULT 0,\n    cue_count         INTEGER NOT NULL DEFAULT 0,\n    created_at        INTEGER NOT NULL\n);",
+  "CREATE INDEX IF NOT EXISTS idx_subtitle_version ON subtitle_version(subtitle_track_id);",
+  "CREATE TABLE IF NOT EXISTS subtitle_cue (\n    id              INTEGER PRIMARY KEY AUTOINCREMENT,\n    version_id      INTEGER NOT NULL REFERENCES subtitle_version(id) ON DELETE CASCADE,\n    cue_index       INTEGER NOT NULL,\n    start_ms        INTEGER NOT NULL,\n    end_ms          INTEGER NOT NULL,\n    source_text     TEXT    NOT NULL,\n    translated_text TEXT,\n    speaker         TEXT,\n    status          TEXT    NOT NULL DEFAULT 'ok'\n);",
+  "CREATE INDEX IF NOT EXISTS idx_subtitle_cue ON subtitle_cue(version_id, start_ms);"
+]

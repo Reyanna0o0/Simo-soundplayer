@@ -1,0 +1,1014 @@
+{
+  "generatedAtUtc": "2026-11-30T06:08:17.212927+00:00",
+  "command": "scripts/check.sh",
+  "groups": {
+    "core": {
+      "counts": {
+        "tests": 200,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "suites": [
+        {
+          "name": "io.github.reyanna.simo.backup.BackupSchemaTest",
+          "seconds": 0.008,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.backup.RestoreSwapTest",
+          "seconds": 0.05,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.core.ListeningStatisticsTest",
+          "seconds": 0.008,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.core.ScriptDocumentTest",
+          "seconds": 0.023,
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.core.SubtitleCoreTest",
+          "seconds": 0.014,
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.core.SubtitleTextEditTest",
+          "seconds": 0.0,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.data.CallProfileInheritanceTest",
+          "seconds": 1.966,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.data.CollectionOrderingAndroidTest",
+          "seconds": 0.071,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.data.ImportReceiptAndroidTest",
+          "seconds": 0.127,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.data.SharedExportPathsAndroidTest",
+          "seconds": 0.031,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.data.SubtitleClearAndroidTest",
+          "seconds": 0.03,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.data.WorkDetailMutationAndroidTest",
+          "seconds": 0.141,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.importing.AutomaticImportAndroidTest",
+          "seconds": 0.39,
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.importing.AutomaticImportRulesTest",
+          "seconds": 0.021,
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.importing.ImportBoundaryTest",
+          "seconds": 0.001,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.importing.MediaImportRulesTest",
+          "seconds": 0.004,
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.importing.PdfScriptExtractorTest",
+          "seconds": 0.017,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.importing.PersonalAudioRelinkCoordinatorTest",
+          "seconds": 0.106,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.importing.RelinkSessionTest",
+          "seconds": 0.001,
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.importing.SourceRescanAndroidTest",
+          "seconds": 0.142,
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.mediaexport.PcmToolsTest",
+          "seconds": 0.008,
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.network.NetworkProtocolTest",
+          "seconds": 4.118,
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.playback.AudioSourceReplacementTest",
+          "seconds": 0.002,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.playback.NetworkRecoveryStateTest",
+          "seconds": 0.001,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.playback.PlaybackBackupBarrierTest",
+          "seconds": 0.011,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.playback.PlaybackPoliciesTest",
+          "seconds": 0.003,
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.playback.TenBandEqualizerTest",
+          "seconds": 0.063,
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.StartupSmokeTest",
+          "seconds": 3.995,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.spatial.SpatialCacheTest",
+          "seconds": 0.008,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.ui.AttachmentDocumentTest",
+          "seconds": 0.246,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.ui.AttachmentVideoControllerTest",
+          "seconds": 0.034,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.ui.LocalizerTest",
+          "seconds": 0.016,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.ui.MediaSelectionSessionTest",
+          "seconds": 0.001,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.ui.PdfResourceHandoffTest",
+          "seconds": 0.014,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.ui.SimoPageNavigationTest",
+          "seconds": 0.005,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.ui.SpatialDepthFieldTest",
+          "seconds": 0.0,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.ui.SubtitleDocumentExportTest",
+          "seconds": 0.02,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.ui.SubtitleLandscapeLayoutTest",
+          "seconds": 0.001,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.ui.WorkCollectionReorderTest",
+          "seconds": 0.0,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.ui.WorkDetailReorderTest",
+          "seconds": 0.002,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.ui.WorkMediaCatalogTest",
+          "seconds": 0.001,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.ui.screens.SubtitlePipLayoutTest",
+          "seconds": 1.496,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    "backup": {
+      "counts": {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "suites": [
+        {
+          "name": "io.github.reyanna.simo.backup.BackupAndroidTest",
+          "seconds": 4.529,
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    "ui": {
+      "counts": {
+        "tests": 90,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "suites": [
+        {
+          "name": "io.github.reyanna.simo.playback.UiHostNowPlayingMetadataTest",
+          "seconds": 2.104,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostAccessibilityTest",
+          "seconds": 1.738,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostApplicationRenderTest",
+          "seconds": 0.525,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostAttachmentVideoTest",
+          "seconds": 0.303,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostCallProfileTest",
+          "seconds": 1.027,
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostEmbeddedCallDraftTest",
+          "seconds": 0.353,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostFavoriteNavigationTest",
+          "seconds": 0.306,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostFeatureSheetsTest",
+          "seconds": 0.804,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostLocalImportTest",
+          "seconds": 0.591,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostPdfReadingTest",
+          "seconds": 0.177,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostRenderTest",
+          "seconds": 0.254,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostReportLoadFailureTest",
+          "seconds": 0.112,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostReportReplayTest",
+          "seconds": 0.335,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostReportTest",
+          "seconds": 0.438,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostScriptImportTest",
+          "seconds": 0.32,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostSheetTest",
+          "seconds": 0.581,
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostSubtitleEditorTest",
+          "seconds": 0.384,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostSubtitleLayoutTest",
+          "seconds": 0.69,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostSubtitleOperationsTest",
+          "seconds": 0.428,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostSubtitlePipTest",
+          "seconds": 0.406,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostWorkCollectionReorderTest",
+          "seconds": 0.079,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostWorkDetailParityTest",
+          "seconds": 0.369,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostWorkOrganizerTest",
+          "seconds": 0.221,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.ui.UiHostAttachmentImageAndRtfTest",
+          "seconds": 0.051,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    "ui36": {
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "suites": [
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostApplicationRenderTest",
+          "seconds": 3.914,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostImeTest",
+          "seconds": 0.384,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    }
+  },
+  "total": {
+    "tests": 301,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "severity": {
+      "Warning": 93
+    },
+    "categories": {
+      "PictureInPictureIssue": 1,
+      "GradleDependency": 12,
+      "NewerVersionAvailable": 10,
+      "ComposableNaming": 1,
+      "ConfigurationScreenWidthHeight": 2,
+      "ModifierParameter": 2,
+      "ChromeOsAbiSupport": 1,
+      "TrustAllX509TrustManager": 1,
+      "ExportedService": 1,
+      "DataExtractionRules": 1,
+      "UsableSpace": 14,
+      "IconLauncherShape": 1,
+      "IconLocation": 1,
+      "ViewConstructor": 2,
+      "UseKtx": 43
+    }
+  },
+  "apk": {
+    "apk": "app/build/outputs/apk/debug/app-debug.apk",
+    "bytes": 251375612,
+    "sha256": "8541288d4ecd881086eb0ce611e765190dc5d6847caa04da3922084ad4300666",
+    "applicationId": "io.github.reyanna.simo.android",
+    "versionCode": 5,
+    "versionName": "0.1.5-android.5-dev",
+    "minSdk": 29,
+    "targetSdk": 36,
+    "signature": [
+      "Verifies",
+      "Verified using v1 scheme (JAR signing): false",
+      "Verified using v2 scheme (APK Signature Scheme v2): true",
+      "Verified using v3 scheme (APK Signature Scheme v3): false",
+      "Verified using v3.1 scheme (APK Signature Scheme v3.1): false",
+      "Verified using v4 scheme (APK Signature Scheme v4): false",
+      "Verified for SourceStamp: false",
+      "Number of signers: 1",
+      "Signer #1 certificate DN: C=US, O=Android, CN=Android Debug",
+      "Signer #1 certificate SHA-256 digest: f41e9575ae399a14ad21c450ace4dee6a1ce3b302a257d5d15ae16dde20fef3c",
+      "Signer #1 certificate SHA-1 digest: 415999451c3398723882e761a2297eaca09f0c40",
+      "Signer #1 certificate MD5 digest: 14b19aae127a70d1816c242bff98d481",
+      "Signer #1 key algorithm: RSA",
+      "Signer #1 key size (bits): 2048",
+      "Signer #1 public key SHA-256 digest: 87e3a8e8eeade94cf413f196cc4d4093b647c04ac4ee8eb3c33a61d4febf21c6",
+      "Signer #1 public key SHA-1 digest: 40da206125d977ca3293d3e52a6461459ac2b95d",
+      "Signer #1 public key MD5 digest: 0adaae6e60ba29d15f365c06ca67b7fe"
+    ],
+    "zipAlignment16KiB": true,
+    "nativeLibraries": [
+      {
+        "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+        "bytes": 10096,
+        "sha256": "41e9a793c43a0f4fddb19e33f346bace464f30f888ba7b9eaf96294ea115bfb6",
+        "elfLoadAlignments": [
+          16384,
+          16384,
+          16384
+        ],
+        "zipDataOffset": 86163456
+      },
+      {
+        "name": "lib/arm64-v8a/libavcodec.so",
+        "bytes": 1346464,
+        "sha256": "e95a5ce21bdb95a3c2a39c8c824ab653fd5ad8b7af1d15f9caa29b122bac3762",
+        "elfLoadAlignments": [
+          16384,
+          16384,
+          16384,
+          16384
+        ],
+        "zipDataOffset": 86179840
+      },
+      {
+        "name": "lib/arm64-v8a/libavformat.so",
+        "bytes": 598584,
+        "sha256": "7bad3e2198f367254d8bbb2778c736cf26a31317da264f82e540f5244f345ca4",
+        "elfLoadAlignments": [
+          16384,
+          16384,
+          16384,
+          16384
+        ],
+        "zipDataOffset": 87539712
+      },
+      {
+        "name": "lib/arm64-v8a/libavutil.so",
+        "bytes": 462192,
+        "sha256": "5e0b4672ee692e414a1ee577e222d4cd374d5d546f0540fec3ef9d400de2ce4d",
+        "elfLoadAlignments": [
+          16384,
+          16384,
+          16384,
+          16384
+        ],
+        "zipDataOffset": 88145920
+      },
+      {
+        "name": "lib/arm64-v8a/libonnxruntime.so",
+        "bytes": 36307784,
+        "sha256": "cdb41e8b7d0e3cb5e000c705e9904979c3b11de6e4614d2e4398e04ae8dcb1bb",
+        "elfLoadAlignments": [
+          16384,
+          16384,
+          16384
+        ],
+        "zipDataOffset": 88621056
+      },
+      {
+        "name": "lib/arm64-v8a/libonnxruntime4j_jni.so",
+        "bytes": 122192,
+        "sha256": "9fcb6da1a9f6e76949a3a4e5902010d67c3db359b6b3e319b7c3b92c5db2e86e",
+        "elfLoadAlignments": [
+          16384,
+          16384
+        ],
+        "zipDataOffset": 124944384
+      },
+      {
+        "name": "lib/arm64-v8a/libsimo_lame.so",
+        "bytes": 222296,
+        "sha256": "d668c257e53a8eb30d09cf80cd393cd3566f2d18d5f03aaf5e3c175f876ec81a",
+        "elfLoadAlignments": [
+          16384,
+          16384,
+          16384,
+          16384
+        ],
+        "zipDataOffset": 125075456
+      },
+      {
+        "name": "lib/arm64-v8a/libsimo_media.so",
+        "bytes": 14896,
+        "sha256": "1271ebcd16674129ab135fe1694c6c544b3c422eabf054e8d3390147e995d35a",
+        "elfLoadAlignments": [
+          16384,
+          16384,
+          16384
+        ],
+        "zipDataOffset": 125304832
+      },
+      {
+        "name": "lib/arm64-v8a/libswresample.so",
+        "bytes": 65584,
+        "sha256": "0bf29ea88eae9e0fceaf0cd841b50601661dc03c65b0480c3b27e2408c62bb14",
+        "elfLoadAlignments": [
+          16384,
+          16384,
+          16384
+        ],
+        "zipDataOffset": 125321216
+      },
+      {
+        "name": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+        "bytes": 7252,
+        "sha256": "41399eba6fc2a60f6f14642375c1824f3cf25eb8fec7397d753730a3ceda3e2b",
+        "elfLoadAlignments": [
+          16384,
+          16384,
+          16384
+        ],
+        "zipDataOffset": 125403136
+      },
+      {
+        "name": "lib/armeabi-v7a/libavcodec.so",
+        "bytes": 1329380,
+        "sha256": "a9118737c1f0278a928e290083aa6bea9f0fad832d763a912d5f720380bc8aa0",
+        "elfLoadAlignments": [
+          16384,
+          16384,
+          16384,
+          16384
+        ],
+        "zipDataOffset": 125419520
+      },
+      {
+        "name": "lib/armeabi-v7a/libavformat.so",
+        "bytes": 597756,
+        "sha256": "267c8594b544ed6c8d88a87715f64cb424b94bf941f097d092b43e7d2cf2750d",
+        "elfLoadAlignments": [
+          16384,
+          16384,
+          16384,
+          16384
+        ],
+        "zipDataOffset": 126763008
+      },
+      {
+        "name": "lib/armeabi-v7a/libavutil.so",
+        "bytes": 434444,
+        "sha256": "81d2e2a6fab30a9478caaf935e60680c493717a816a7838de2b0ae208bd3cb48",
+        "elfLoadAlignments": [
+          16384,
+          16384,
+          16384,
+          16384
+        ],
+        "zipDataOffset": 127369216
+      },
+      {
+        "name": "lib/armeabi-v7a/libonnxruntime.so",
+        "bytes": 25791836,
+        "sha256": "082422326f55cf41b97818a319175489cff44aadbc745d629ad30098079c8b55",
+        "elfLoadAlignments": [
+          16384,
+          16384,
+          16384
+        ],
+        "zipDataOffset": 127811584
+      },
+      {
+        "name": "lib/armeabi-v7a/libonnxruntime4j_jni.so",
+        "bytes": 89588,
+        "sha256": "62d0904ed2d3f8e3875542a71ead1018c3f82471ac3ae60eaf5d14162bde61f1",
+        "elfLoadAlignments": [
+          16384,
+          16384
+        ],
+        "zipDataOffset": 153616384
+      },
+      {
+        "name": "lib/armeabi-v7a/libsimo_lame.so",
+        "bytes": 206044,
+        "sha256": "be8cab2721d9517380dfb4c407a2e97bccd9b3015834b72c849f21c2504e17b0",
+        "elfLoadAlignments": [
+          16384,
+          16384,
+          16384,
+          16384
+        ],
+        "zipDataOffset": 153714688
+      },
+      {
+        "name": "lib/armeabi-v7a/libsimo_media.so",
+        "bytes": 12856,
+        "sha256": "0e1e200716582d89746db1438f476cd9f15588cdca5214a8ff62695ba5b70dd0",
+        "elfLoadAlignments": [
+          16384,
+          16384,
+          16384
+        ],
+        "zipDataOffset": 153927680
+      },
+      {
+        "name": "lib/armeabi-v7a/libswresample.so",
+        "bytes": 68036,
+        "sha256": "031c592c0e97360833cf0ca2c83bb48894a428b1f2fa433f96d0991795ae6d74",
+        "elfLoadAlignments": [
+          16384,
+          16384,
+          16384
+        ],
+        "zipDataOffset": 153944064
+      }
+    ],
+    "commonmark": {
+      "coordinate": "org.commonmark:commonmark:0.33.0",
+      "sha256": "9f92ba931b9318d091f3491291858eb61b518b0b554cb79520cf645d55c3b533",
+      "licenses": [
+        {
+          "name": "BSD-2-Clause",
+          "url": "https://opensource.org/licenses/BSD-2-Clause"
+        }
+      ]
+    },
+    "spatialModel": {
+      "revision": "c3b67641fd837b2368757101311e5d21e511441e",
+      "files": [
+        {
+          "name": "model.onnx",
+          "sha256": "345f249eda90f33e0548890f2fe1e89662c1dbb5a8b7c10a50492558f65e85a3",
+          "bytes": 127382,
+          "url": "https://huggingface.co/onnx-community/depth-anything-v2-small-ONNX/resolve/c3b67641fd837b2368757101311e5d21e511441e/onnx/model.onnx"
+        },
+        {
+          "name": "model.onnx_data",
+          "sha256": "c4fba31e921953367d8c5348b92296b2bf41f9cef9745ffaca01e2b1653e6d08",
+          "bytes": 98798080,
+          "url": "https://huggingface.co/onnx-community/depth-anything-v2-small-ONNX/resolve/c3b67641fd837b2368757101311e5d21e511441e/onnx/model.onnx_data"
+        }
+      ]
+    },
+    "deviceValidation": "Not performed; APK and host checks do not establish physical-device behavior."
+  },
+  "sourceManifest": "BUILD_INPUTS.json",
+  "screenshots": [
+    "adaptive-mini-320-max.png",
+    "adaptive-mini-411-large.png",
+    "adaptive-mini-411-max.png",
+    "adaptive-mini-411-regular.png",
+    "adaptive-mini-landscape-max.png",
+    "adaptive-player-320-max.png",
+    "adaptive-player-411-large.png",
+    "adaptive-player-411-max.png",
+    "adaptive-player-411-regular.png",
+    "adaptive-player-initial-320-max.png",
+    "adaptive-player-initial-411-large.png",
+    "adaptive-player-initial-411-max.png",
+    "adaptive-player-initial-411-regular.png",
+    "adaptive-player-initial-landscape-max.png",
+    "adaptive-player-landscape-max.png",
+    "adaptive-statistics-320-max.png",
+    "adaptive-statistics-411-large.png",
+    "adaptive-statistics-411-max.png",
+    "adaptive-statistics-411-regular.png",
+    "adaptive-statistics-landscape-max.png",
+    "attachment-video-320-max-retry.png",
+    "call-framing-avatar-before.png",
+    "call-framing-avatar-preset.png",
+    "call-framing-background-before.png",
+    "call-framing-background-preset.png",
+    "call-framing-landscape-before.png",
+    "call-framing-landscape-preset.png",
+    "call-framing-local-before.png",
+    "call-framing-local-preset.png",
+    "call-framing-narrow-before.png",
+    "call-framing-narrow-preset.png",
+    "call-profile-320-max-draft.png",
+    "call-profile-regular-draft.png",
+    "clip-subtitle-export-320-max.png",
+    "creator-work-parent-navigation-411.png",
+    "detail-direct-item-drop.png",
+    "embedded-creator-call-draft-320-max.png",
+    "embedded-work-call-draft-320-max.png",
+    "favorites-320-max-new-group.png",
+    "feature-network-320-max.png",
+    "feature-playlist-name-320-max.png",
+    "feature-queue-320-max.png",
+    "feature-queue-411-normal.png",
+    "feature-sleep-320-max.png",
+    "feature-subtitle-time-320-max.png",
+    "library-api29.png",
+    "library-api36.png",
+    "local-import-320-max-cancel-initial.png",
+    "local-import-320-max-cancel-preview.png",
+    "local-import-320-max-creator-return.png",
+    "local-import-320-max-initial.png",
+    "local-import-320-max-invalid-initial.png",
+    "local-import-320-max-preview.png",
+    "local-import-411-normal-initial.png",
+    "local-import-411-normal-preview.png",
+    "pdf-zoom-position-320-max.png",
+    "personal-api29.png",
+    "personal-api36.png",
+    "personal-work-flat-320-max.png",
+    "player-native-api29.png",
+    "player-purple-api29.png",
+    "report-browser-all-rankings.png",
+    "report-browser-circle-320-max.png",
+    "report-browser-replayed-320-max.png",
+    "report-period-320-max.png",
+    "report-period-after-touch-320-max.png",
+    "report-period-after-touch-landscape-max.png",
+    "report-period-landscape-max.png",
+    "report-ranking-320-max.png",
+    "report-ranking-landscape-max.png",
+    "script-import-preview-320-max.png",
+    "script-import-preview-landscape-max.png",
+    "sheet-editor-320-max.png",
+    "sheet-editor-411-large.png",
+    "sheet-editor-411-max.png",
+    "sheet-editor-411-regular.png",
+    "sheet-editor-landscape-max.png",
+    "sheet-expanded.png",
+    "sheet-half-320-max-ime.png",
+    "sheet-half.png",
+    "sheet-large-320-max-ime.png",
+    "subtitle-editor-320-max-draft.png",
+    "subtitle-landscape-560-max-left.png",
+    "subtitle-landscape-560-max-right.png",
+    "subtitle-landscape-560-max.png",
+    "subtitle-landscape-560-normal-left.png",
+    "subtitle-landscape-560-normal-right.png",
+    "subtitle-landscape-560-normal.png",
+    "subtitle-landscape-816-max-left.png",
+    "subtitle-landscape-816-max-right.png",
+    "subtitle-landscape-816-max.png",
+    "subtitle-landscape-816-normal-left.png",
+    "subtitle-landscape-816-normal-right.png",
+    "subtitle-landscape-816-normal.png",
+    "subtitle-pip-320-max-configured.png",
+    "subtitle-pip-320-max-initial.png",
+    "subtitle-pip-320-max-start.png",
+    "subtitle-pip-411-normal-configured.png",
+    "subtitle-pip-411-normal-initial.png",
+    "subtitle-pip-411-normal-start.png",
+    "subtitle-pip-landscape-max-configured.png",
+    "subtitle-pip-landscape-max-initial.png",
+    "subtitle-pip-landscape-max-start.png",
+    "subtitle-pip-status-empty.png",
+    "subtitle-pip-status-error.png",
+    "subtitle-pip-status-loading.png",
+    "subtitle-reader-api29.png",
+    "work-import-source-and-path.png"
+  ],
+  "limits": [
+    "Host Robolectric tests and Canvas renders; no emulator or physical Android device tested.",
+    "Call-profile geometry uses predecoded original artwork after a host native image I/O crash; file decoding is not established by these tests.",
+    "Native wheel values use accessibility actions with explicit framework computeScroll frame pumping; no physical touchscreen evidence.",
+    "Backup directory fsync uses a test-only host FileChannel.force shadow. The APK uses Android Os.open/fsync/close.",
+    "Startup fixtures verify the declared/requested signature receiver permission before granting it, modeling Android install-time behavior absent in the API 29 host.",
+    "TrustAllX509TrustManager lint warning is in transitive bcpkix-jdk18on 1.79; not the application network client.",
+    "The exported Media3 service filters sessions to same-package or trusted controllers in onGetSession.",
+    "Local import UI tests deliver real fixture files through ActivityResult callbacks; they do not operate the system file picker.",
+    "Subtitle PiP tests cover in-app settings, Canvas preview and requested parameters; they do not establish real system PiP behavior.",
+    "Real media output, Bluetooth/wired routing, NAS credentials, interruptions, PiP, thermal and memory behavior still need physical-device acceptance."
+  ],
+  "sourceAggregateSha256": "4656cdc99cb214a9806a5b583dd0cab46ea5ac979364f7ef3ba28c0f0c3e1942"
+}

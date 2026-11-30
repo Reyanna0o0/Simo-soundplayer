@@ -1,0 +1,4 @@
+[
+  "ALTER TABLE track ADD COLUMN category TEXT NOT NULL DEFAULT 'main';",
+  "CREATE INDEX IF NOT EXISTS idx_track_category ON track(work_id, category);"
+]

@@ -1,0 +1,3 @@
+[
+  "ALTER TABLE subtitle_track ADD COLUMN prefers_timed_sidecar INTEGER NOT NULL DEFAULT 0;"
+]

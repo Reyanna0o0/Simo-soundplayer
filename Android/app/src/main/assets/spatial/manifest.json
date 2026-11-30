@@ -1,0 +1,40 @@
+{
+  "model": "Depth Anything V2 Small",
+  "conversion": "onnx-community/depth-anything-v2-small-ONNX",
+  "revision": "c3b67641fd837b2368757101311e5d21e511441e",
+  "input": {
+    "name": "pixel_values",
+    "shape": [
+      1,
+      3,
+      392,
+      518
+    ],
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "output": "predicted_depth",
+  "license": "Apache-2.0",
+  "files": [
+    {
+      "name": "model.onnx",
+      "sha256": "345f249eda90f33e0548890f2fe1e89662c1dbb5a8b7c10a50492558f65e85a3",
+      "bytes": 127382,
+      "url": "https://huggingface.co/onnx-community/depth-anything-v2-small-ONNX/resolve/c3b67641fd837b2368757101311e5d21e511441e/onnx/model.onnx"
+    },
+    {
+      "name": "model.onnx_data",
+      "sha256": "c4fba31e921953367d8c5348b92296b2bf41f9cef9745ffaca01e2b1653e6d08",
+      "bytes": 98798080,
+      "url": "https://huggingface.co/onnx-community/depth-anything-v2-small-ONNX/resolve/c3b67641fd837b2368757101311e5d21e511441e/onnx/model.onnx_data"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+[
+  "CREATE TABLE play_statistic (\n    date_key TEXT NOT NULL,\n    hour_slot INTEGER NOT NULL CHECK (hour_slot BETWEEN 0 AND 23),\n    work_id INTEGER NOT NULL CHECK (work_id >= 0),\n    seconds INTEGER NOT NULL CHECK (seconds > 0),\n    title TEXT,\n    circle_name TEXT,\n    seiyuu_names TEXT,\n    scanned_seiyuu TEXT,\n    PRIMARY KEY (date_key, hour_slot, work_id)\n);",
+  "CREATE INDEX play_statistic_work ON play_statistic(work_id);",
+  "CREATE TRIGGER preserve_listening_metadata BEFORE DELETE ON work BEGIN\n    UPDATE play_statistic\n    SET title = COALESCE(OLD.title_override, OLD.title),\n        circle_name = COALESCE(OLD.circle_name_override, OLD.circle_name),\n        seiyuu_names = OLD.seiyuu_names_override, scanned_seiyuu = OLD.seiyuu_name\n    WHERE work_id = OLD.id;\nEND;"
+]

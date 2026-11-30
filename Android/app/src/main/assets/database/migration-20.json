@@ -1,0 +1,5 @@
+[
+  "CREATE TABLE call_profile (\n    owner_kind TEXT NOT NULL CHECK (owner_kind IN ('work', 'creator', 'localUser')),\n    owner_id INTEGER NOT NULL,\n    profile_json TEXT NOT NULL,\n    updated_at INTEGER NOT NULL,\n    PRIMARY KEY (owner_kind, owner_id),\n    CHECK ((owner_kind = 'localUser' AND owner_id = 0)\n        OR (owner_kind IN ('work', 'creator') AND owner_id > 0))\n);",
+  "CREATE TRIGGER delete_work_call_profile AFTER DELETE ON work BEGIN\n    DELETE FROM call_profile WHERE owner_kind = 'work' AND owner_id = OLD.id;\nEND;",
+  "CREATE TRIGGER delete_creator_call_profile AFTER DELETE ON creator BEGIN\n    DELETE FROM call_profile WHERE owner_kind = 'creator' AND owner_id = OLD.id;\nEND;"
+]

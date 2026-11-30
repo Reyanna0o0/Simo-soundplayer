@@ -1,0 +1,8 @@
+.toolchain/
+.gradle/
+build/
+**/build/
+local.properties
+*.jks
+*.keystore
+captures/
