@@ -1,0 +1,1857 @@
+{
+  "asset_copies": [
+    {
+      "bytes": 4768,
+      "path": "app/src/main/assets/database/manifest.json",
+      "sha256": "6f0d3be648615530fb8bf051b55ba1965e3dff70df9f375405c0574d48389a01"
+    },
+    {
+      "bytes": 2392,
+      "path": "app/src/main/assets/database/migration-01.json",
+      "sha256": "52f3ba930643624bd10381955ec714266165374f5e2d45ef361f4539498a925e"
+    },
+    {
+      "bytes": 156,
+      "path": "app/src/main/assets/database/migration-02.json",
+      "sha256": "9c7dd83819f38e51a8213052a9759b9617561469a526429cf87d6d449ca39a7d"
+    },
+    {
+      "bytes": 262,
+      "path": "app/src/main/assets/database/migration-03.json",
+      "sha256": "938335d246cd6429f628a6be7bb38e9c6154cd6f716e6cde7dd2ea94365aeba1"
+    },
+    {
+      "bytes": 192,
+      "path": "app/src/main/assets/database/migration-04.json",
+      "sha256": "d416e017b6580d52fc3126570d419d1e25cd13ae3961ab4d6c9163681876e82b"
+    },
+    {
+      "bytes": 82,
+      "path": "app/src/main/assets/database/migration-05.json",
+      "sha256": "fb41740421c5df980891afa460ba25fa63283968c12a2320b628f581dbca8e32"
+    },
+    {
+      "bytes": 1495,
+      "path": "app/src/main/assets/database/migration-06.json",
+      "sha256": "4d1ae10f98afefa1ce75c2311064c473ed4adaf564c0dede82ce012cbf3e8264"
+    },
+    {
+      "bytes": 813,
+      "path": "app/src/main/assets/database/migration-07.json",
+      "sha256": "752a660e04eab923c579af35de28b36bd9ef737abcd4cbe321981d6a04972fe9"
+    },
+    {
+      "bytes": 1904,
+      "path": "app/src/main/assets/database/migration-08.json",
+      "sha256": "d1f2b1eb1e1ebd1e841693fa958c5520c82b0032a3ad28d5c662307ed6ac6745"
+    },
+    {
+      "bytes": 355,
+      "path": "app/src/main/assets/database/migration-09.json",
+      "sha256": "0c15775a324e6713f34207981043e742b70d2adfd8dbce0cd167190aa1a10a3f"
+    },
+    {
+      "bytes": 121,
+      "path": "app/src/main/assets/database/migration-10.json",
+      "sha256": "2d47c54678f77eaecc2337314abf29956e8bb255a94d496b440e88d634d6365b"
+    },
+    {
+      "bytes": 1387,
+      "path": "app/src/main/assets/database/migration-11.json",
+      "sha256": "8acc1d51b72df292db7c51e794f1601c03a5ba9dfc2780b7053fc6ecff73376e"
+    },
+    {
+      "bytes": 96,
+      "path": "app/src/main/assets/database/migration-12.json",
+      "sha256": "1494e8cb6a86cf338552e8865c3894a417b97448158314839268b14ce2cdb54c"
+    },
+    {
+      "bytes": 1032,
+      "path": "app/src/main/assets/database/migration-13.json",
+      "sha256": "b0ec200d29f26d19619dfbf3124efbc013cbeeaf4b161516e71d92397407e797"
+    },
+    {
+      "bytes": 802,
+      "path": "app/src/main/assets/database/migration-14.json",
+      "sha256": "d281c167fcf90cd04bba751b1df55e39743c37cdb3712a938ccb20a3c0b1d3bf"
+    },
+    {
+      "bytes": 808,
+      "path": "app/src/main/assets/database/migration-15.json",
+      "sha256": "b8523b073779eee96124d0293062c80b04a2520e2ecc09829e2b79a169dc5f28"
+    },
+    {
+      "bytes": 502,
+      "path": "app/src/main/assets/database/migration-16.json",
+      "sha256": "408c7594bc54f7dcf599611b89501b0abc89728f999636ecb5c00a54462a86bd"
+    },
+    {
+      "bytes": 2341,
+      "path": "app/src/main/assets/database/migration-17.json",
+      "sha256": "2006bb4e07be1a3fc2a57cc07c9978060ec61b1de923ce5876e30cce207536b6"
+    },
+    {
+      "bytes": 396,
+      "path": "app/src/main/assets/database/migration-18.json",
+      "sha256": "7c49a4c3399752022f902cefe918cbefa91ad58f5c957cd2957ef062d4b0547c"
+    },
+    {
+      "bytes": 233,
+      "path": "app/src/main/assets/database/migration-19.json",
+      "sha256": "60d16dde19e8a719edfdcc76aedfe7bb89a925d4eaa6d56725c161fc631b483f"
+    },
+    {
+      "bytes": 711,
+      "path": "app/src/main/assets/database/migration-20.json",
+      "sha256": "b521a653020901bc11526afbb37c6a3ab97fc281cd4c37f49a13d58489bdf25f"
+    },
+    {
+      "bytes": 584,
+      "path": "app/src/main/assets/database/migration-21.json",
+      "sha256": "f811fc52521316a12a939d3a2e814bf7098f27ae14dd12dc9e156d84ef93550e"
+    },
+    {
+      "bytes": 166,
+      "path": "app/src/main/assets/database/migration-22.json",
+      "sha256": "ae50a0c14053558df964d86b41007f601188b114aa3d5b351058c9ae87fca412"
+    },
+    {
+      "bytes": 323,
+      "path": "app/src/main/assets/database/migration-23.json",
+      "sha256": "600cc83e8d02ffb744c8dd2681c0dc3860e56008cafae3e354c124f0b75923f1"
+    },
+    {
+      "bytes": 156,
+      "path": "app/src/main/assets/database/migration-24.json",
+      "sha256": "1c38a89e7fc496e795d4bfb67df7e619674d1ae19c5c49fe9fcd750cef103f21"
+    },
+    {
+      "bytes": 217,
+      "path": "app/src/main/assets/database/migration-25.json",
+      "sha256": "fcc9748048718e72f5c09b38ff84f92a274dba8af3695ea4f3e3fa204a47dd8b"
+    },
+    {
+      "bytes": 500,
+      "path": "app/src/main/assets/database/migration-26.json",
+      "sha256": "150fd8983efd9c8e07f06495baa3f0fcf26b8b2092cedb030acd51b92bb6d613"
+    },
+    {
+      "bytes": 146,
+      "path": "app/src/main/assets/database/migration-27.json",
+      "sha256": "fc1c83f9d9b59129ddddc29b174a1020b6b1de8dc2dfe9dd88f341c2f3e0531a"
+    },
+    {
+      "bytes": 629,
+      "path": "app/src/main/assets/database/migration-28.json",
+      "sha256": "a76e71f8e1c9653ba1bb41fd0fa88659763381f93707d1b39d47ce7eed1ae630"
+    },
+    {
+      "bytes": 3439,
+      "path": "app/src/main/assets/licenses/ASSETS.md",
+      "sha256": "8c473db08d10e7f306ddaf8a20402b531034d9479befda2bbbfbcd4f82bd1c7e"
+    },
+    {
+      "bytes": 11358,
+      "path": "app/src/main/assets/licenses/Apache-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "bytes": 1119,
+      "path": "app/src/main/assets/licenses/BouncyCastle-1.79-LICENSE.txt",
+      "sha256": "5ec67b8958609634669eb2936ae063910d74856fa067ae22396b2724b34e7634"
+    },
+    {
+      "bytes": 1300,
+      "path": "app/src/main/assets/licenses/CommonMark-0.33.0-LICENSE.txt",
+      "sha256": "11cfcf6da0142fb1971c1f40f5924ddded14454e2793d7f1dd87c9f4abe42dfd"
+    },
+    {
+      "bytes": 11358,
+      "path": "app/src/main/assets/licenses/DepthAnythingV2-LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "bytes": 503,
+      "path": "app/src/main/assets/licenses/DepthAnythingV2-NOTICE.txt",
+      "sha256": "aa2d12ecbaba8457b783ca2948461481e017e5c04a1bed0cbb02e508a97f7ecb"
+    },
+    {
+      "bytes": 6441,
+      "path": "app/src/main/assets/licenses/LICENSE.txt",
+      "sha256": "e0f5143c01498eef853dbc81a674d2cf97afe2e76b5982477ee609030d864082"
+    },
+    {
+      "bytes": 1077,
+      "path": "app/src/main/assets/licenses/MBassador-1.3.0-LICENSE.txt",
+      "sha256": "ab2654d8c44f6816b82afa9c45bd79a5b203b7b08634a67a95d02b26aa9a7fec"
+    },
+    {
+      "bytes": 57810,
+      "path": "app/src/main/assets/licenses/NATIVE_AUDIO.txt",
+      "sha256": "dad2966d77bef88ef71cfa3f8dbf0cf63345614dc51592f3db8a44eccd026071"
+    },
+    {
+      "bytes": 1094,
+      "path": "app/src/main/assets/licenses/ONNXRuntime-1.32.0-LICENSE.txt",
+      "sha256": "c250d6278f0b47a6439fb7592b08b58a55eb9f535aa49a1db63211c3f982b674"
+    },
+    {
+      "bytes": 341120,
+      "path": "app/src/main/assets/licenses/ONNXRuntime-1.32.0-ThirdPartyNotices.txt",
+      "sha256": "bf8073fd6a112ac2a656bb60799652127e881689e51d37ad20df446cd5188b2d"
+    },
+    {
+      "bytes": 409,
+      "path": "app/src/main/assets/licenses/ONNXRuntime-provenance.json",
+      "sha256": "26516015b52987005b4aac44e21a93ba1689bb77b9ab971b63ffceffb942c769"
+    },
+    {
+      "bytes": 652,
+      "path": "app/src/main/assets/licenses/PdfBox-Android-NOTICE.txt",
+      "sha256": "8191c60848b9e5666a1ee50a65a7f6eab7339dc1ea20b52092f3eac5ef10d0cd"
+    },
+    {
+      "bytes": 391647,
+      "path": "app/src/main/assets/licenses/THIRD_PARTY.txt",
+      "sha256": "8c1988a8bd127236d180ef591f223ba0f7208086d2d6f5f670aa0eec8a7db48b"
+    },
+    {
+      "bytes": 35966,
+      "path": "app/src/main/assets/licenses/runtime-components.json",
+      "sha256": "e1839083bc8ed9b463732d0e92cefa88f836130c5757f42738e1d56c917a6626"
+    },
+    {
+      "bytes": 30577,
+      "path": "app/src/main/assets/localization/android-en.json",
+      "sha256": "029498252f12d125d5a532673ecbfe45e25734a79ee74c723c54dcb666b2bb1a"
+    },
+    {
+      "bytes": 38345,
+      "path": "app/src/main/assets/localization/android-ja.json",
+      "sha256": "c8662f049ec909c1fec2bd94e3fecb881bf2bbe0f6d52ad9c2137f990d3c4aac"
+    },
+    {
+      "bytes": 35648,
+      "path": "app/src/main/assets/localization/android-ko.json",
+      "sha256": "85d7387dedce9b67f96d7041815b297f21dc9b66a4f2c306396cff7ff8652b0e"
+    },
+    {
+      "bytes": 28617,
+      "path": "app/src/main/assets/localization/android-zh-Hans.json",
+      "sha256": "13f012b68d5451ece3e35c51a31cc1b4c6ea5cd0f302f84f59be69d2af3d3c69"
+    },
+    {
+      "bytes": 28797,
+      "path": "app/src/main/assets/localization/android-zh-Hant.json",
+      "sha256": "f18bf7d695d4a3bc82d98b297bf659e57581fd9cf7801ec979e43589497ba9bc"
+    },
+    {
+      "bytes": 128331,
+      "path": "app/src/main/assets/localization/en.json",
+      "sha256": "95f093b9db90ecc869d2b427051e03e698e599e8dcf3c7b128159923f263b672"
+    },
+    {
+      "bytes": 156446,
+      "path": "app/src/main/assets/localization/ja.json",
+      "sha256": "3f3f2859f925ec4c013b393f16b88e8ae24add3ea1b1fb350619b0935533b10a"
+    },
+    {
+      "bytes": 148376,
+      "path": "app/src/main/assets/localization/ko.json",
+      "sha256": "0647a1ca3e1bbeb9133d59ac3358bbc620a603b273494561de2332f8d75fc1a8"
+    },
+    {
+      "bytes": 121073,
+      "path": "app/src/main/assets/localization/zh-Hans.json",
+      "sha256": "c5afaa540a18b5a9d399b1278128a87f5eda426ba8991a69d3004b7acbcaaf5b"
+    },
+    {
+      "bytes": 122005,
+      "path": "app/src/main/assets/localization/zh-Hant.json",
+      "sha256": "bd45c30f3c856a4326c2abc4db92999397bd6d3c14e1618c4ff3ad3a56cb0157"
+    },
+    {
+      "bytes": 116309,
+      "path": "app/src/main/assets/original/app-icon-1024.png",
+      "sha256": "158ae859cb059f5b85d75ed25c2210cf612fe0f776a7666f344dc615c8b7a5c1"
+    },
+    {
+      "bytes": 4386,
+      "path": "app/src/main/assets/original/palettes.json",
+      "sha256": "277052ca9ff83c497f6faf17f6d20a8cb82b6b84be8c3c35a64f468f230abc85"
+    },
+    {
+      "bytes": 3735,
+      "path": "app/src/main/assets/original/splash-motion.json",
+      "sha256": "ae4d20b8d9768bf2fe4e354340d3ba8b5979063011caa2a005db82bde8261ea2"
+    },
+    {
+      "bytes": 169247,
+      "path": "app/src/main/assets/original/splash-original.png",
+      "sha256": "ea0bb2626b76857b8b3bd3b7e24fe1f6a8877ac57e95503b5dcf7c336ed8d30c"
+    },
+    {
+      "bytes": 1062,
+      "path": "app/src/main/assets/spatial/manifest.json",
+      "sha256": "f790d6c218ce4e98a33c15c821974bcfed7e2ed0dbf94a6e65e100197019f47d"
+    },
+    {
+      "bytes": 127382,
+      "path": "app/src/main/assets/spatial/model.onnx",
+      "sha256": "345f249eda90f33e0548890f2fe1e89662c1dbb5a8b7c10a50492558f65e85a3"
+    },
+    {
+      "bytes": 98798080,
+      "path": "app/src/main/assets/spatial/model.onnx_data",
+      "sha256": "c4fba31e921953367d8c5348b92296b2bf41f9cef9745ffaca01e2b1653e6d08"
+    }
+  ],
+  "build": 44,
+  "files": [
+    {
+      "bytes": 4821,
+      "path": "Prototypes/ResourceAccess/Fixtures/README.md",
+      "sha256": "e50b661d81eb861ca764f4fd498295f496cb12cea99a9d9614185d7977fbb1ef"
+    },
+    {
+      "bytes": 5448,
+      "path": "Prototypes/ResourceAccess/Fixtures/protocol_server.py",
+      "sha256": "05ef5d624a84d00a08a1f447ef2636f827c8b65fff907dda48752f1c9d9de6f4"
+    },
+    {
+      "bytes": 1018,
+      "path": "Prototypes/ResourceAccess/Package.swift",
+      "sha256": "dbb19f5998a2434a3586150dcbecea6ad18b142de2522903f8fc146418365957"
+    },
+    {
+      "bytes": 10018,
+      "path": "Prototypes/ResourceAccess/README.md",
+      "sha256": "4fd4cab1b45fe8df0a8f220724b4974a31961f987eb7a32ab3d5a3c636c4792b"
+    },
+    {
+      "bytes": 955,
+      "path": "Prototypes/ResourceAccess/Sources/PlaybackCoordination/PlaybackBackend.swift",
+      "sha256": "e390a64b6ac244d25037a09ed8c4eb2cb34a256808b3d351ae6ffc8ded0d448a"
+    },
+    {
+      "bytes": 18039,
+      "path": "Prototypes/ResourceAccess/Sources/PlaybackCoordination/PlaybackCoordinator.swift",
+      "sha256": "d2cfacc76704ba33dfcc9dff65b142eac8e38f9b63aab3664c82f3593a2a19fa"
+    },
+    {
+      "bytes": 2714,
+      "path": "Prototypes/ResourceAccess/Sources/PlaybackCoordination/PlaybackState.swift",
+      "sha256": "04b348b8cc9224d8726cff517d40c157120e6b6186ebb5b86c8d8cab90531e58"
+    },
+    {
+      "bytes": 3109,
+      "path": "Prototypes/ResourceAccess/Sources/ResourceAccessCore/KeychainCredentialStore.swift",
+      "sha256": "748de35d3f6845e8b694d3519f9295f60ae73e0dadb3f67f614b78bf2376e878"
+    },
+    {
+      "bytes": 9673,
+      "path": "Prototypes/ResourceAccess/Sources/ResourceAccessCore/OwnedResourceStore.swift",
+      "sha256": "194efb7d5f335d699f6efecfdfde2495c17b00964aab94f8729bfcb270e2d4fe"
+    },
+    {
+      "bytes": 5722,
+      "path": "Prototypes/ResourceAccess/Sources/ResourceAccessCore/ResourceCatalog.swift",
+      "sha256": "731a59b8ddd35217bc5f4478a01f5a4eaf287bb40748dc3552daeaff33c76b28"
+    },
+    {
+      "bytes": 13302,
+      "path": "Prototypes/ResourceAccess/Sources/ResourceAccessCore/ResourceContracts.swift",
+      "sha256": "90942f9f10b75afeea50466a4cfe69bd3b572c00b821fad7ad632701b514a897"
+    },
+    {
+      "bytes": 8484,
+      "path": "Prototypes/ResourceAccess/Sources/ResourceAccessHTTP/BoundedHTTPTransport.swift",
+      "sha256": "b5d80e8e81a5d1bcd8dbdd7edb1173f63533dabb7fa14ae76c33b4dffdb8d4fe"
+    },
+    {
+      "bytes": 8316,
+      "path": "Prototypes/ResourceAccess/Sources/ResourceAccessHTTP/DAVMultistatusParser.swift",
+      "sha256": "0425a405a51178d26224214142954c315a7efe892e868e7568ca09cde75dfc91"
+    },
+    {
+      "bytes": 5165,
+      "path": "Prototypes/ResourceAccess/Sources/ResourceAccessHTTP/HTTPPathScope.swift",
+      "sha256": "7927ad45f25cc0d310408c517b9f2a943dc3b2d1a961970c1ac69e5f9f6647ae"
+    },
+    {
+      "bytes": 13473,
+      "path": "Prototypes/ResourceAccess/Sources/ResourceAccessHTTP/HTTPResourceAdapter.swift",
+      "sha256": "577371a500c5f8a7b0d9a2abe82e894460973d3c1995e67734f8b118f8050ae5"
+    },
+    {
+      "bytes": 6919,
+      "path": "Prototypes/ResourceAccess/Sources/ResourceAccessSMB/SMBResourceAdapter.swift",
+      "sha256": "7e83680c3d9896372bad1c12db89806839bbed63d0a696782447e7a426b8f2ca"
+    },
+    {
+      "bytes": 6114,
+      "path": "Prototypes/ResourceAccess/Sources/ResourceAccessSMB/SMBTransport.swift",
+      "sha256": "a7a9c974012057d51258a958a9c8354ea93657b4fbd2c25e9dd2655e8bfe76bb"
+    },
+    {
+      "bytes": 17510,
+      "path": "Prototypes/ResourceAccess/Tests/ResourceAccessTests/CoreResourceTests.swift",
+      "sha256": "f450da89a9ed3998fa1b2f3001f8f03c6242b6f9d91eae833ab852b54018929b"
+    },
+    {
+      "bytes": 5420,
+      "path": "Prototypes/ResourceAccess/Tests/ResourceAccessTests/HTTPIntegrationTests.swift",
+      "sha256": "1805488097852b100d8ce540b5b8dc39894f92cdbea0328078ce01f20a329a65"
+    },
+    {
+      "bytes": 3479,
+      "path": "Prototypes/ResourceAccess/Tests/ResourceAccessTests/HTTPMockProtocol.swift",
+      "sha256": "299374086fdbe038dcba0a0d478eae74ec5b3e3ca001b0621acc353c3859792c"
+    },
+    {
+      "bytes": 7998,
+      "path": "Prototypes/ResourceAccess/Tests/ResourceAccessTests/HTTPResourceAdapterTests.swift",
+      "sha256": "6f71830a3a9e4df457d5edc1e967804b8f9fd2b9bfe98b0e5676117679b8d3d1"
+    },
+    {
+      "bytes": 11475,
+      "path": "Prototypes/ResourceAccess/Tests/ResourceAccessTests/PlaybackCoordinatorTests.swift",
+      "sha256": "3323c7986d676f307698fe9f7ffdeb3b87021bb0074a68ea7d1994cf5595c8b7"
+    },
+    {
+      "bytes": 11677,
+      "path": "Prototypes/ResourceAccess/Tests/ResourceAccessTests/PlaybackReconnectTests.swift",
+      "sha256": "cdfeedfc4b1f29e414d1782f25f58aef93fb573c36ebda88cf29a1b937eaf84b"
+    },
+    {
+      "bytes": 6690,
+      "path": "Prototypes/ResourceAccess/Tests/ResourceAccessTests/PlaybackTestDoubles.swift",
+      "sha256": "a65020c6ca82168f839bbf17ad92fda39b38d649d9244580806ce7cf69bef75d"
+    },
+    {
+      "bytes": 13825,
+      "path": "Prototypes/ResourceAccess/Tests/ResourceAccessTests/SMBResourceAdapterTests.swift",
+      "sha256": "558b0b76d7fec986d317b09c0d117c5ed095f63ea454a36e91e0199fbb67c877"
+    },
+    {
+      "bytes": 6663,
+      "path": "Prototypes/ResourceAccess/Tests/ResourceAccessTests/WebDAVResourceAdapterTests.swift",
+      "sha256": "8237ba4cbed55cefc8678e3b784fd82e171089c0e456ffb4ac0f139f8712cc93"
+    },
+    {
+      "bytes": 4700,
+      "path": "Prototypes/ResourceAccess/VALIDATION.md",
+      "sha256": "759859fe9307c8da3df35361101e39ef9eb9c227abb4d3299e715401c69a6ea4"
+    },
+    {
+      "bytes": 46,
+      "path": "Prototypes/ResourceAccessAMSMB2/.gitignore",
+      "sha256": "b7b9d0ff5df74d2d02c1bff391360438e64e4e8e077f4aa8ef0bd251755c4e86"
+    },
+    {
+      "bytes": 8705,
+      "path": "Prototypes/ResourceAccessAMSMB2/DIAGNOSTICS.md",
+      "sha256": "27dd7b0d434b4f8fcaa2e1f7516d7562acca44c1745566e35ea8c0a5307247cc"
+    },
+    {
+      "bytes": 883,
+      "path": "Prototypes/ResourceAccessAMSMB2/Package.swift",
+      "sha256": "401efd5bec4675a98196b1834fa96a85f2706dd5d047b4f7441c469b3f00ffd6"
+    },
+    {
+      "bytes": 9040,
+      "path": "Prototypes/ResourceAccessAMSMB2/README.md",
+      "sha256": "d5dd88d2b3405569f9a657f8ba8a749d8a678505cebb93694dc6bf9750ec4d9f"
+    },
+    {
+      "bytes": 8348,
+      "path": "Prototypes/ResourceAccessAMSMB2/Sources/ResourceAccessAMSMB2/AMSMB2Transport.swift",
+      "sha256": "843dddfd26b984b3ef6c9b9de0d0f36c95a92366c1eaa05181744bcc15df1b9b"
+    },
+    {
+      "bytes": 2955,
+      "path": "Prototypes/ResourceAccessAMSMB2/Sources/ResourceAccessAMSMB2/SMBDiagnosedLifecycle.swift",
+      "sha256": "613c525fe3b41cb17e40eb4ff84d20ef21ccf95483986c799d112f367d9b5e03"
+    },
+    {
+      "bytes": 7262,
+      "path": "Prototypes/ResourceAccessAMSMB2/Sources/ResourceAccessAMSMB2/SMBDiagnostics.swift",
+      "sha256": "44607daf036a9365d2c256a7a5a6ff9a4d1ad11ab07ba2b997ccd7c6ee1dc251"
+    },
+    {
+      "bytes": 13933,
+      "path": "Prototypes/ResourceAccessAMSMB2/Tests/ResourceAccessAMSMB2Tests/AMSMB2TransportTests.swift",
+      "sha256": "9408eb3207bfaa524d0066323cc1fec66174b04bd70e39a0a13c429775d58252"
+    },
+    {
+      "bytes": 11894,
+      "path": "Prototypes/ResourceAccessAMSMB2/Tests/ResourceAccessAMSMB2Tests/SMBDiagnosticsTests.swift",
+      "sha256": "208c8dd6aa7c607fcaedd2737a085efe296fc280fd372e9e7a18b950564c09da"
+    },
+    {
+      "bytes": 6440,
+      "path": "Prototypes/ResourceAccessAMSMB2/Tests/loopback_smb_fixture.py",
+      "sha256": "eb81baab5c16681853229ef11649ac0dc417014aca563f898ab50bb46a416230"
+    },
+    {
+      "bytes": 6444,
+      "path": "Prototypes/ResourceAccessAMSMB2/VALIDATION.json",
+      "sha256": "f4b740cf59bd7cd6315ab84989699612c901070463b8460a59cbc44e6d4f7a54"
+    },
+    {
+      "bytes": 97,
+      "path": "SituationVoicePlayer/Sources/Assets.xcassets/AccentColor.colorset/Contents.json",
+      "sha256": "1443dd4163a91341ca81ccbd1570bb8ef3ebfb70c121cc2e8ab73066b4cc7a20"
+    },
+    {
+      "bytes": 209,
+      "path": "SituationVoicePlayer/Sources/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "sha256": "7c02ec66e009b9f4518ab8b956ee4b50d8f48809c7dfb455dcd084716fdc79b0"
+    },
+    {
+      "bytes": 116309,
+      "path": "SituationVoicePlayer/Sources/Assets.xcassets/AppIcon.appiconset/app-icon-1024.png",
+      "sha256": "158ae859cb059f5b85d75ed25c2210cf612fe0f776a7666f344dc615c8b7a5c1"
+    },
+    {
+      "bytes": 157,
+      "path": "SituationVoicePlayer/Sources/Assets.xcassets/ApprovedAppIcon.imageset/Contents.json",
+      "sha256": "3dac8a470d550244a08749d645656ad54cfa78c1b1a620a938a66f1f67f9b90e"
+    },
+    {
+      "bytes": 116309,
+      "path": "SituationVoicePlayer/Sources/Assets.xcassets/ApprovedAppIcon.imageset/app-icon-1024.png",
+      "sha256": "158ae859cb059f5b85d75ed25c2210cf612fe0f776a7666f344dc615c8b7a5c1"
+    },
+    {
+      "bytes": 51,
+      "path": "SituationVoicePlayer/Sources/Assets.xcassets/Contents.json",
+      "sha256": "80b0b2e5ce5f42d06c9cea0234147e7f2bea58ef205c47ce3a82f0abe4b64465"
+    },
+    {
+      "bytes": 159,
+      "path": "SituationVoicePlayer/Sources/Assets.xcassets/LaunchArtwork.imageset/Contents.json",
+      "sha256": "060ff52bf7cb4f58cae47264aecfbb374b5e985b8b20cd6cbc93ec2a4c1b88a5"
+    },
+    {
+      "bytes": 169247,
+      "path": "SituationVoicePlayer/Sources/Assets.xcassets/LaunchArtwork.imageset/splash-original.png",
+      "sha256": "ea0bb2626b76857b8b3bd3b7e24fe1f6a8877ac57e95503b5dcf7c336ed8d30c"
+    },
+    {
+      "bytes": 314,
+      "path": "SituationVoicePlayer/Sources/Assets.xcassets/LaunchBackground.colorset/Contents.json",
+      "sha256": "b90bcffda35012cf5124011ba09bc3775e4de9057d4fb487e6d53294ade3069c"
+    },
+    {
+      "bytes": 156,
+      "path": "SituationVoicePlayer/Sources/Assets.xcassets/LaunchMotion.dataset/Contents.json",
+      "sha256": "490475e3f25cc9987317f3d6431b32d81e98364b1ce4063a850e021715e1f4fd"
+    },
+    {
+      "bytes": 3735,
+      "path": "SituationVoicePlayer/Sources/Assets.xcassets/LaunchMotion.dataset/splash-motion.json",
+      "sha256": "ae4d20b8d9768bf2fe4e354340d3ba8b5979063011caa2a005db82bde8261ea2"
+    },
+    {
+      "bytes": 8842,
+      "path": "SituationVoicePlayer/Sources/CoreCheckView.swift",
+      "sha256": "a28116a4de1e9ba5425a2581024a4c938f71ebebd6199cc31e828d3c4963e338"
+    },
+    {
+      "bytes": 1603,
+      "path": "SituationVoicePlayer/Sources/HibikiApp.swift",
+      "sha256": "11125d5afab4c80722877736e5986322564f3804cbe7f869e2bdf15f554040f4"
+    },
+    {
+      "bytes": 39624,
+      "path": "SituationVoicePlayer/Sources/LibraryView.swift",
+      "sha256": "d75b66d26e44b94f7b8a8596a04c3b99e46667646d124bf08ed7dd52f78e2beb"
+    },
+    {
+      "bytes": 590,
+      "path": "SituationVoicePlayer/Sources/PrivacyInfo.xcprivacy",
+      "sha256": "ea7cdbe2b205f6b19a89ebd956c70ebd8a2bc2f878082db0538400e4664daca2"
+    },
+    {
+      "bytes": 26526,
+      "path": "SituationVoicePlayer/Sources/Resources/AMSMB2-LICENSE.txt",
+      "sha256": "20c17d8b8c48a600800dfd14f95d5cb9ff47066a9641ddeab48dc54aec96e331"
+    },
+    {
+      "bytes": 11358,
+      "path": "SituationVoicePlayer/Sources/Resources/DepthAnything-LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "bytes": 399433,
+      "path": "SituationVoicePlayer/Sources/Resources/DepthAnythingV2SmallF16.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+      "sha256": "44ac97a3efcfd52113183fb2862ff59cd0368e9ec2e30a90a54980dd11407042"
+    },
+    {
+      "bytes": 49419072,
+      "path": "SituationVoicePlayer/Sources/Resources/DepthAnythingV2SmallF16.mlpackage/Data/com.apple.CoreML/weights/weight.bin",
+      "sha256": "fa60d9b6a155734f59029ebb882fd54e549bfaee3539c1a9cbd2cbbab64a0fed"
+    },
+    {
+      "bytes": 617,
+      "path": "SituationVoicePlayer/Sources/Resources/DepthAnythingV2SmallF16.mlpackage/Manifest.json",
+      "sha256": "2883ae290c48fe916dc5ececac03a7d847fa277165a49ef5652fa1d2b9cb55f7"
+    },
+    {
+      "bytes": 26517,
+      "path": "SituationVoicePlayer/Sources/Resources/FFmpeg-LICENSE.txt",
+      "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+    },
+    {
+      "bytes": 25281,
+      "path": "SituationVoicePlayer/Sources/Resources/LAME-COPYING.txt",
+      "sha256": "e64f9c5a18f56828c10a575df13ade641aa3af4512a7afe6c411256943b57aaf"
+    },
+    {
+      "bytes": 1105,
+      "path": "SituationVoicePlayer/Sources/Resources/ZIPFoundation-LICENSE.txt",
+      "sha256": "93a5b6f4c4fcfbca71aaf17f5758d249cf205d5d1c237becc37f14e43af09f6b"
+    },
+    {
+      "bytes": 486,
+      "path": "SituationVoicePlayer/Sources/Resources/en.lproj/InfoPlist.strings",
+      "sha256": "329953ac0386077a15f6a881a539a361a36726125eb240fbad0852ecfaf35442"
+    },
+    {
+      "bytes": 126864,
+      "path": "SituationVoicePlayer/Sources/Resources/en.lproj/Localizable.strings",
+      "sha256": "d3032b98e85b693329bc04e0b523b4d218f50ba3cca7b50d576f347f4d579e5d"
+    },
+    {
+      "bytes": 592,
+      "path": "SituationVoicePlayer/Sources/Resources/ja.lproj/InfoPlist.strings",
+      "sha256": "ce1f65115fd5e08b706ecf9692950acac0c694876297f711698588dc7d20a90e"
+    },
+    {
+      "bytes": 154979,
+      "path": "SituationVoicePlayer/Sources/Resources/ja.lproj/Localizable.strings",
+      "sha256": "5936eb5393ba51e74e8fee430e36baa233ed4e66bf3275a5aa5ca4bc504ce608"
+    },
+    {
+      "bytes": 570,
+      "path": "SituationVoicePlayer/Sources/Resources/ko.lproj/InfoPlist.strings",
+      "sha256": "2bc82a206f7fb181755722d27d256fe34375314202ab1b169da63579dca5ebbd"
+    },
+    {
+      "bytes": 146909,
+      "path": "SituationVoicePlayer/Sources/Resources/ko.lproj/Localizable.strings",
+      "sha256": "f85ed65e64668c2dff282ee2f11dc18800fe581437dc4e31f582da3519b7eaf5"
+    },
+    {
+      "bytes": 895,
+      "path": "SituationVoicePlayer/Sources/Resources/libsmb2-COPYING.txt",
+      "sha256": "749c710c2b3d5c95906c785f28af9abbe4ce909311e72eb72eee5c6873e2fa6f"
+    },
+    {
+      "bytes": 438,
+      "path": "SituationVoicePlayer/Sources/Resources/zh-Hans.lproj/InfoPlist.strings",
+      "sha256": "edfe9fffced862337fddb0d3de7a70bb8e6413044f60b7071287a0d085380074"
+    },
+    {
+      "bytes": 119606,
+      "path": "SituationVoicePlayer/Sources/Resources/zh-Hans.lproj/Localizable.strings",
+      "sha256": "4ae3929675aa0eeb018a08795b45dc36c9028a91f9239d2823f8f7ed176d1da8"
+    },
+    {
+      "bytes": 438,
+      "path": "SituationVoicePlayer/Sources/Resources/zh-Hant.lproj/InfoPlist.strings",
+      "sha256": "270c8495aaba5f794363a0c3b06ad68349824fca2ed406a1d371a891c26b92cb"
+    },
+    {
+      "bytes": 120538,
+      "path": "SituationVoicePlayer/Sources/Resources/zh-Hant.lproj/Localizable.strings",
+      "sha256": "f5b729af291998725886d737546cc2df0acf97caefc0b6e570334e6294b13d1b"
+    },
+    {
+      "bytes": 10325,
+      "path": "SituationVoicePlayer/Sources/RootView.swift",
+      "sha256": "435a7f38375f3343dbedf9c1b4e49bdeca8b60b231a1c9611735b3578bb42adc"
+    },
+    {
+      "bytes": 2733,
+      "path": "SituationVoicePlayer/Sources/Services/AppLanguage.swift",
+      "sha256": "453680b246865e8461154c523fbc019ef24a9c065e2c0aaf570efc67f1d2f8ae"
+    },
+    {
+      "bytes": 23699,
+      "path": "SituationVoicePlayer/Sources/Services/AppPictureInPictureCoordinator.swift",
+      "sha256": "25fab370ac677bf305b27bccb6007b466b1ada8a4bbed204b2e66a61b1c0e296"
+    },
+    {
+      "bytes": 3478,
+      "path": "SituationVoicePlayer/Sources/Services/AudioClipExporter.swift",
+      "sha256": "53af1cbf26b22be8b72686c55a09568c8263cb2b27d69f4eb9985be15c72ad76"
+    },
+    {
+      "bytes": 4680,
+      "path": "SituationVoicePlayer/Sources/Services/AudioClipMerger.swift",
+      "sha256": "84c8862dbfbbefea63a3e65887ae07b3aa6180bbd4f409854bfa475b76023a98"
+    },
+    {
+      "bytes": 13164,
+      "path": "SituationVoicePlayer/Sources/Services/AudioPlaybackEngine.swift",
+      "sha256": "df26cb7da6cd173ffc756cceca9c7449182afbf74c8785fdef893cf5ca7ffdf6"
+    },
+    {
+      "bytes": 1050,
+      "path": "SituationVoicePlayer/Sources/Services/AudioRemoteCommandGate.swift",
+      "sha256": "2d48b80bee98c2a7e493f5d45373f3b90cfb2afde598ec1f2f4ce9aa9c242181"
+    },
+    {
+      "bytes": 12741,
+      "path": "SituationVoicePlayer/Sources/Services/AutomaticPDFScripts.swift",
+      "sha256": "76eb4545be2bf50d81a8e2b62979ca39d8bd49fa09590de5c12390d43b63b9b2"
+    },
+    {
+      "bytes": 126,
+      "path": "SituationVoicePlayer/Sources/Services/CallInterfacePreferences.swift",
+      "sha256": "4ccbc208f31089dc18bbbd75437cd4fafd18dcc60e8e089af5c6bab1b8cc275c"
+    },
+    {
+      "bytes": 7904,
+      "path": "SituationVoicePlayer/Sources/Services/CallOrientationPolicy.swift",
+      "sha256": "470abfdd5d91a1b0018cf45bdd9a463830c87c7356e85a4c70c63bfe87edbef2"
+    },
+    {
+      "bytes": 27111,
+      "path": "SituationVoicePlayer/Sources/Services/CallPictureInPictureRenderer.swift",
+      "sha256": "8267c1a4d81f69a8151909ccdd9e2f84c37a8377c1dde2be8ebee5e5f33a672b"
+    },
+    {
+      "bytes": 10606,
+      "path": "SituationVoicePlayer/Sources/Services/CallSpatialDepth.swift",
+      "sha256": "42fe96f240576fe88e923a9e60a5843b43f99402f4eb49cfe06bbfc61c3bdb6b"
+    },
+    {
+      "bytes": 3796,
+      "path": "SituationVoicePlayer/Sources/Services/CallSpatialMotion.swift",
+      "sha256": "621f90b7a0e23be7eef35d405e2be9d49efb3ddd8954b270d6599ea329c04abb"
+    },
+    {
+      "bytes": 6240,
+      "path": "SituationVoicePlayer/Sources/Services/CallSpatialRenderer.swift",
+      "sha256": "7b0b426f8c9417ebd1d4170923c50faffef9174339ad01781591a51daea3e71e"
+    },
+    {
+      "bytes": 1746,
+      "path": "SituationVoicePlayer/Sources/Services/CoverCache.swift",
+      "sha256": "67763bf494065de8df9e05dfceb1ea7d6e9baff62894295f27f8ffbad0dea55f"
+    },
+    {
+      "bytes": 1134,
+      "path": "SituationVoicePlayer/Sources/Services/DebugLog.swift",
+      "sha256": "ebd7c197d6d9905bb2cb20946a1290402d9872c622a7f0fe1df3b313fe62fbc9"
+    },
+    {
+      "bytes": 14855,
+      "path": "SituationVoicePlayer/Sources/Services/DebugSeed.swift",
+      "sha256": "fc4e49de2d253ae886cfc144fead0a86ac216f9bc94e586b59f231f850252fa6"
+    },
+    {
+      "bytes": 7404,
+      "path": "SituationVoicePlayer/Sources/Services/DirectLinkDownloader.swift",
+      "sha256": "62e32d9e04b7fc345987ce80d204617ba2f75f4e73a0a01c7b8008ed3761e38d"
+    },
+    {
+      "bytes": 3895,
+      "path": "SituationVoicePlayer/Sources/Services/FolderImporter.swift",
+      "sha256": "1fd7b55bc8f8b577630cc2a6f8e40f376b06354e1fb04dae5a004cc878b45b73"
+    },
+    {
+      "bytes": 3937,
+      "path": "SituationVoicePlayer/Sources/Services/IndividualFileRelinking.swift",
+      "sha256": "ffb3a51698b20c9785e70d2bd41135ebccba0085fd1f6f4f950a5f41bc93fc8d"
+    },
+    {
+      "bytes": 7242,
+      "path": "SituationVoicePlayer/Sources/Services/LaunchArtworkSpecification.swift",
+      "sha256": "d5fe155345da90a7a9d9229217ade9b46c93ba0b4a6b516e168b6ec1551af58b"
+    },
+    {
+      "bytes": 6476,
+      "path": "SituationVoicePlayer/Sources/Services/LibraryAudioRelinking.swift",
+      "sha256": "4f498f847f0a11376ab5efb5a91b09903255bf88e51638d6d4d8a0d73427af25"
+    },
+    {
+      "bytes": 7420,
+      "path": "SituationVoicePlayer/Sources/Services/LibraryBackupCoordinator.swift",
+      "sha256": "f7cc61f07b887ed3530bca0106a5c9461985e061d7a67eb841c14a73d398fe8b"
+    },
+    {
+      "bytes": 45671,
+      "path": "SituationVoicePlayer/Sources/Services/LibraryBackupCore.swift",
+      "sha256": "176484f373a7f45b6271d089622bf9ab83fff368096b22ba13b5de7e6c1a9937"
+    },
+    {
+      "bytes": 13248,
+      "path": "SituationVoicePlayer/Sources/Services/LibraryBackupLaunchGate.swift",
+      "sha256": "9a549978a913ab473983132eaa607e6a19d5847f7e757d02a5d656746cc59c1c"
+    },
+    {
+      "bytes": 8109,
+      "path": "SituationVoicePlayer/Sources/Services/LibraryCallProfiles.swift",
+      "sha256": "fa76883039ba28b0b97675aebef63cd2135787c8a8bfa31a5eb9411d7257db1b"
+    },
+    {
+      "bytes": 3747,
+      "path": "SituationVoicePlayer/Sources/Services/LibraryDirectLinks.swift",
+      "sha256": "8285b9b2b6ffa5da7f0220040d8fca7c9fffdeb69e6b54bd8e1f1c69d90f8009"
+    },
+    {
+      "bytes": 19542,
+      "path": "SituationVoicePlayer/Sources/Services/LibraryFileImport.swift",
+      "sha256": "f748b918060c1f11aa2506381ec2532d3722ec109fa2703a317c92ec27be39fa"
+    },
+    {
+      "bytes": 84510,
+      "path": "SituationVoicePlayer/Sources/Services/LibraryStore.swift",
+      "sha256": "d0b908fa302b2bc297416edf1aea2dd1daefdcb89074a85b7879ae12c18eba31"
+    },
+    {
+      "bytes": 4996,
+      "path": "SituationVoicePlayer/Sources/Services/LibraryVideoImport.swift",
+      "sha256": "5a0dbe909347fef4f96a30d424e57c8e433b2c06e1caeb20b03f189bbe35ad61"
+    },
+    {
+      "bytes": 2946,
+      "path": "SituationVoicePlayer/Sources/Services/LockScreenCover.swift",
+      "sha256": "bd4f2b2dd6814d396e7c4b8aaafa993fc17b7c7460a4ba8fe45204778e752e43"
+    },
+    {
+      "bytes": 4190,
+      "path": "SituationVoicePlayer/Sources/Services/MediaPickerSession.swift",
+      "sha256": "f2946db105b354a753831bd5745ffe1ad2e7d80202c6a60a51c553ec05cd802e"
+    },
+    {
+      "bytes": 12441,
+      "path": "SituationVoicePlayer/Sources/Services/NetworkAudioPlaybackEngine.swift",
+      "sha256": "0ec0b41992f2b9340adfb3add96a2c439b28df5a7f31207a766a150b95c175cb"
+    },
+    {
+      "bytes": 1279,
+      "path": "SituationVoicePlayer/Sources/Services/NetworkByteRangePlan.swift",
+      "sha256": "f3ac3a2a73ea83601f8020435104efb5029b684db93835368e61ac4eadba1576"
+    },
+    {
+      "bytes": 2776,
+      "path": "SituationVoicePlayer/Sources/Services/NetworkLibraryCredentials.swift",
+      "sha256": "33066cc36e5e194d414adf1144fc438d0673a45cad32a3c2449f0acbcdccfa4a"
+    },
+    {
+      "bytes": 18835,
+      "path": "SituationVoicePlayer/Sources/Services/NetworkLibraryService.swift",
+      "sha256": "acbe8eb21c2e8c248ab4f211c0c2098b8375f7a63696cfd17feb81a207a760b9"
+    },
+    {
+      "bytes": 2112,
+      "path": "SituationVoicePlayer/Sources/Services/NetworkPlaybackEvidence.swift",
+      "sha256": "0ca4cf7dc5d5152b9588fb163bf0fc97e46dddf7629a77a143239b36e8716924"
+    },
+    {
+      "bytes": 21523,
+      "path": "SituationVoicePlayer/Sources/Services/NetworkPlaybackRuntimeChecks.swift",
+      "sha256": "2264814c7f76e9cef03a82e8a86a00987500430dd10700316bf6519e51baeea3"
+    },
+    {
+      "bytes": 8501,
+      "path": "SituationVoicePlayer/Sources/Services/NetworkResourceLoader.swift",
+      "sha256": "9198f080b9cb4df040cb5f2f60d0e030068f34776dd2d942f05b37a31dd15df1"
+    },
+    {
+      "bytes": 7578,
+      "path": "SituationVoicePlayer/Sources/Services/OpeningVoicePlayer.swift",
+      "sha256": "fee522be5cffbcc61ab3852d4b9d397c79bfebd888a342fa564599078c0a6fa5"
+    },
+    {
+      "bytes": 11798,
+      "path": "SituationVoicePlayer/Sources/Services/OrganizedWorkMedia.swift",
+      "sha256": "b2228cec54aa3557682528442d25b5b595f91dafe783e36243a0d6413cd26a98"
+    },
+    {
+      "bytes": 13429,
+      "path": "SituationVoicePlayer/Sources/Services/PDFScriptTextOrder.swift",
+      "sha256": "3b55d118c309b5e4bd036d161f2edcec2549742792f05598ebde2505ab0b4425"
+    },
+    {
+      "bytes": 1598,
+      "path": "SituationVoicePlayer/Sources/Services/PlaybackInterruptionState.swift",
+      "sha256": "a4868a48c8968a2ac55cf1fec34381f1c2230786cd24a18d28fab196b92cacc1"
+    },
+    {
+      "bytes": 67934,
+      "path": "SituationVoicePlayer/Sources/Services/PlayerController.swift",
+      "sha256": "14f3a2578c83884b0fb8a1455139aedb54a0763a655cb071adf8639b52ad0d9c"
+    },
+    {
+      "bytes": 2327,
+      "path": "SituationVoicePlayer/Sources/Services/PreparedWorkVideo.swift",
+      "sha256": "3c8a6e0e7e3135727b78563c761b8f54da396c1a7dcb6758e3761616c2dd6cab"
+    },
+    {
+      "bytes": 9564,
+      "path": "SituationVoicePlayer/Sources/Services/SavedClipAudioTranscoder.swift",
+      "sha256": "f35fe77e7dca328c4bd00052f6fb2b5c8cbdf14d79f86644fe9ef51b727c7bc9"
+    },
+    {
+      "bytes": 7912,
+      "path": "SituationVoicePlayer/Sources/Services/SavedClipFileExport.swift",
+      "sha256": "94d74b9e253d8dffbcb0ad5770ca397181c45d02b4b03c5830fba478f6566437"
+    },
+    {
+      "bytes": 7918,
+      "path": "SituationVoicePlayer/Sources/Services/ScriptExtractor.swift",
+      "sha256": "289db1a20748aac6549acbb82ff0e2e063849ea3dbe51e132e4dcac19e4a483a"
+    },
+    {
+      "bytes": 6176,
+      "path": "SituationVoicePlayer/Sources/Services/ScriptbinBrowser.swift",
+      "sha256": "293ae0d719ae4410dc5f108aa2a6e67d6c5bb61b0d6500791a00ce5ece61e52a"
+    },
+    {
+      "bytes": 4636,
+      "path": "SituationVoicePlayer/Sources/Services/SpeakerProtection.swift",
+      "sha256": "9aa6bfb683ff9c415167985ce092834b8fd51434ce9a949758d27a069a4fd53d"
+    },
+    {
+      "bytes": 2376,
+      "path": "SituationVoicePlayer/Sources/Services/SpeakerProtectionPolicy.swift",
+      "sha256": "65bd60f9f9948c6cc45f551e22a593ad8b80e4ff6c6790bb2fbfc6da70e14d9d"
+    },
+    {
+      "bytes": 11772,
+      "path": "SituationVoicePlayer/Sources/Services/StatisticsPreferences.swift",
+      "sha256": "646587934a675a37a0ea75d3cfeff56456574bcdba483f8cb4159b68760d4910"
+    },
+    {
+      "bytes": 12097,
+      "path": "SituationVoicePlayer/Sources/Services/SubtitleController.swift",
+      "sha256": "44c8ab7bdc893ac76b73451e80914dadeb855240905784ba15397d85cf8c17c7"
+    },
+    {
+      "bytes": 16778,
+      "path": "SituationVoicePlayer/Sources/Services/SubtitleEditorController.swift",
+      "sha256": "0a394d251a85d62a6824129678b497b01f868323b9f8387ebd833ee207156915"
+    },
+    {
+      "bytes": 19540,
+      "path": "SituationVoicePlayer/Sources/Services/SubtitlePictureInPictureRenderer.swift",
+      "sha256": "3d7cf07b6994717ffd5c6e86b52bca296172f7f4c75ac3baacc60798667fe115"
+    },
+    {
+      "bytes": 29837,
+      "path": "SituationVoicePlayer/Sources/Services/SystemPictureInPictureController.swift",
+      "sha256": "a97c15b5016994aa1033b45c35e3450dbce31f3acd670f277721d924df5dabe2"
+    },
+    {
+      "bytes": 5912,
+      "path": "SituationVoicePlayer/Sources/Services/VideoPlaybackEngine.swift",
+      "sha256": "b13da1d61cf3358f21cfa62938838907eff6a482ed6498b8b2f17d738b144f2f"
+    },
+    {
+      "bytes": 9564,
+      "path": "SituationVoicePlayer/Sources/Services/WorkAssetImporter.swift",
+      "sha256": "edbc971c04c390001aac0cf3bf92dc232b1a7bb64fdb44ebcec95f884e4f92a3"
+    },
+    {
+      "bytes": 4423,
+      "path": "SituationVoicePlayer/Sources/Services/WorkAttachmentAccess.swift",
+      "sha256": "f3ab4f90d34cb9c2e3f8de6d975cb52a8db53798d8cb050d58dcb154367b167d"
+    },
+    {
+      "bytes": 349,
+      "path": "SituationVoicePlayer/Sources/Services/WorkAttachmentSource.swift",
+      "sha256": "f1e618c007699aa52959cd7e61ff5ab0cf7f7c34661f55385ed3974dc0136f25"
+    },
+    {
+      "bytes": 8866,
+      "path": "SituationVoicePlayer/Sources/Services/WorkFileLinkProbe.swift",
+      "sha256": "2edd6eaf7524c43d1bd78b7a5bb8ea44eb0e307fa01a71a3d5443d95e6fd5cbb"
+    },
+    {
+      "bytes": 4047,
+      "path": "SituationVoicePlayer/Sources/Services/WorkFileLinkStatus.swift",
+      "sha256": "fa139bd704e3de910bc15790acebd8394dba1106497a237757217aea51f97e20"
+    },
+    {
+      "bytes": 7445,
+      "path": "SituationVoicePlayer/Sources/Services/WorkMediaSelection.swift",
+      "sha256": "8fe717161f390feb3401446fa31841b8ffbad5b4e06d88e6c0f24e663b41d171"
+    },
+    {
+      "bytes": 3835,
+      "path": "SituationVoicePlayer/Sources/Services/WorkOrderPreferences.swift",
+      "sha256": "eeba3bc236bc0e5d293eb5ce4bd16d4ff4fcd30c80cc5e5cda3d2ce188352609"
+    },
+    {
+      "bytes": 829,
+      "path": "SituationVoicePlayer/Sources/Services/WorkRelinkLoadSession.swift",
+      "sha256": "31f00ed1e8d5439f13cb0a8c9abbd60e43c5a8c5f9bff5fd4739df374c03cbb0"
+    },
+    {
+      "bytes": 10841,
+      "path": "SituationVoicePlayer/Sources/Services/WorkRelinking.swift",
+      "sha256": "dca60bf1eea16e05af5aaa76eed25b86d4785ef6e4bcd6e6c8ae29be49c0d781"
+    },
+    {
+      "bytes": 8812,
+      "path": "SituationVoicePlayer/Sources/Services/WorkVideoPreviewController.swift",
+      "sha256": "2015d39f43d8f5b4cf5d0632d3bb02b8c5e2bec755b91bfeddebebf98233a710"
+    },
+    {
+      "bytes": 16215,
+      "path": "SituationVoicePlayer/Sources/Services/ZIPArchiveStager.swift",
+      "sha256": "1b1e99bef9734b85840174688b58ec879cdd9fb2d0a44065355e39338d9ab1a0"
+    },
+    {
+      "bytes": 22647,
+      "path": "SituationVoicePlayer/Sources/SettingsView.swift",
+      "sha256": "de2c27c96d4c75d49a874cf833688c906d52cc33cda2b1fd7ad32438462e5e13"
+    },
+    {
+      "bytes": 22489,
+      "path": "SituationVoicePlayer/Sources/StatisticsView.swift",
+      "sha256": "7d5f9db572abab3c3b03e30bc5f7e6a732f35139b109a207451182081e7b3f9c"
+    },
+    {
+      "bytes": 24268,
+      "path": "SituationVoicePlayer/Sources/Views/AnnualListeningView.swift",
+      "sha256": "f4335aba26b6c2d730834f0551086af8b2a9b35affbbbe725cdd14eb48ae07a7"
+    },
+    {
+      "bytes": 1276,
+      "path": "SituationVoicePlayer/Sources/Views/AppTheme+Styles.swift",
+      "sha256": "31e1985ff2fbda09efe908d1bde3d591138f65c5d73f3ca94776feeed04b0b59"
+    },
+    {
+      "bytes": 15591,
+      "path": "SituationVoicePlayer/Sources/Views/AppTheme.swift",
+      "sha256": "e26ddce7950eda6c59af609d648d1d37010b2a7a8a1d451edb46348ef119e40f"
+    },
+    {
+      "bytes": 3925,
+      "path": "SituationVoicePlayer/Sources/Views/AppearancePalettePicker.swift",
+      "sha256": "2634e42799826e50008ce2fb7e432b8a9b9ab3eff8be170ac6f3ba6f63e16446"
+    },
+    {
+      "bytes": 2263,
+      "path": "SituationVoicePlayer/Sources/Views/AudioOutputRouteButton.swift",
+      "sha256": "d132de9901781b064251adede492f17f853708c6422407afb282677b6dbf58b8"
+    },
+    {
+      "bytes": 22410,
+      "path": "SituationVoicePlayer/Sources/Views/CallFramingView.swift",
+      "sha256": "005f0ccfa1c4447be1d104d66f1c97481e1360af1eee596561b63d877af4fb65"
+    },
+    {
+      "bytes": 14415,
+      "path": "SituationVoicePlayer/Sources/Views/CallImageEdgeBlend.swift",
+      "sha256": "083c044ec662a707606ab4e38e87d639025b4cd599b03dafb28fcf04863fa996"
+    },
+    {
+      "bytes": 5379,
+      "path": "SituationVoicePlayer/Sources/Views/CallOverlayLayout.swift",
+      "sha256": "617afa77085a664fe7e8bca9c5d6b09ff3f9fce6af708acd8a160739b22067a7"
+    },
+    {
+      "bytes": 24793,
+      "path": "SituationVoicePlayer/Sources/Views/CallProfileFields.swift",
+      "sha256": "0ebb986cc09de6a6a88468da533f155038745bf6576eddcf66a9aaa3dfccffd8"
+    },
+    {
+      "bytes": 752,
+      "path": "SituationVoicePlayer/Sources/Views/CallScreenLayout.swift",
+      "sha256": "b09f2c88dc9918dd78e23a46277f6708618a58042b8998b316f723f85ddea04a"
+    },
+    {
+      "bytes": 5146,
+      "path": "SituationVoicePlayer/Sources/Views/CallSubtitleText.swift",
+      "sha256": "7e58453a038a4d6c5e701485b1ce6db4b97d2ce77e494f5721ce5e36a8e23dc0"
+    },
+    {
+      "bytes": 2918,
+      "path": "SituationVoicePlayer/Sources/Views/CategoryEditorSheet.swift",
+      "sha256": "e5a7123cadd06dc3f918bc24b5ec1b1ff844e2528da05c60af098f8a98677684"
+    },
+    {
+      "bytes": 1415,
+      "path": "SituationVoicePlayer/Sources/Views/ClipFileDestination.swift",
+      "sha256": "157bf47a28aaa8e04b3022be102cf72ba218614a6cc42f17928988a23312433a"
+    },
+    {
+      "bytes": 4809,
+      "path": "SituationVoicePlayer/Sources/Views/CollectionManagerView.swift",
+      "sha256": "0a7795b6bf7f9660d5c2b39ef430495a9039b95086602ae22789da37be632f28"
+    },
+    {
+      "bytes": 18360,
+      "path": "SituationVoicePlayer/Sources/Views/CollectionWorkArrangement.swift",
+      "sha256": "bb8ff50ff088d2a3298c69939a94a9a60f5a5a9e0fed5a2d8a13dd9ce601da07"
+    },
+    {
+      "bytes": 1791,
+      "path": "SituationVoicePlayer/Sources/Views/CollectionWorkDisplay.swift",
+      "sha256": "1ef22aec44bdd3fcd550f074dba7a9023d8d9696f4f4889e6ffa8c7391876bfc"
+    },
+    {
+      "bytes": 7710,
+      "path": "SituationVoicePlayer/Sources/Views/CoverCropSheet.swift",
+      "sha256": "838d6f2d4ad08686de5da0dd334feddb01e96eb426c2169375694866409e05f0"
+    },
+    {
+      "bytes": 3793,
+      "path": "SituationVoicePlayer/Sources/Views/CoverImageView.swift",
+      "sha256": "6e6d4b9a9bae1fe4904357f178d0ad69c03554af5ebb338e7e76473b1460e626"
+    },
+    {
+      "bytes": 10826,
+      "path": "SituationVoicePlayer/Sources/Views/CreatorEditorSheet.swift",
+      "sha256": "b811290f9ae97712d1ce06839c7dd8c95d5e7a7ebed399937fe61b0e5153ab39"
+    },
+    {
+      "bytes": 1969,
+      "path": "SituationVoicePlayer/Sources/Views/DiagnosticsView.swift",
+      "sha256": "a5b7e17dc97611af96b464f64ca505fe44312ca13b59a140fc241a8aa8510c7c"
+    },
+    {
+      "bytes": 8905,
+      "path": "SituationVoicePlayer/Sources/Views/FormalVideoPlayerView.swift",
+      "sha256": "9e3e285cba0bb689b47c8577fbb367e35b3483479fe07d2e60b8dada6a9a77ae"
+    },
+    {
+      "bytes": 6661,
+      "path": "SituationVoicePlayer/Sources/Views/ImportOptionsSheet.swift",
+      "sha256": "173bd9d4748b5e236bbb61271aaf81aaf9dcc4556d5e54cbe85177a079ffc026"
+    },
+    {
+      "bytes": 3525,
+      "path": "SituationVoicePlayer/Sources/Views/ImportSuccessToast.swift",
+      "sha256": "f2fac64d4990d57714424faa628371e21948a670c7cd295252d2153d3040a1dc"
+    },
+    {
+      "bytes": 3506,
+      "path": "SituationVoicePlayer/Sources/Views/IndividualFileRelinkSheet.swift",
+      "sha256": "53f5ad0446adaf7c5967ce7047cacd27c561d1160f0614ec4e07a62b6d6d815e"
+    },
+    {
+      "bytes": 5950,
+      "path": "SituationVoicePlayer/Sources/Views/LaunchArtworkView.swift",
+      "sha256": "9ca01d814f9e74745e8b66928c08c46974585eb4cfd07053d65168be500c6181"
+    },
+    {
+      "bytes": 6626,
+      "path": "SituationVoicePlayer/Sources/Views/LaunchSettingsView.swift",
+      "sha256": "9545e76e2c61e34558f44d57e84d785052ca9cfefc85165014ea54b9db7f3ad1"
+    },
+    {
+      "bytes": 7923,
+      "path": "SituationVoicePlayer/Sources/Views/LibraryBackupSettingsView.swift",
+      "sha256": "7798d932889ea45c0f57c4cebcb8c379c2f16181eaf0c1d61e1836c66ae0412b"
+    },
+    {
+      "bytes": 21070,
+      "path": "SituationVoicePlayer/Sources/Views/LibraryImportSheet.swift",
+      "sha256": "6af5ea67d35e2c77cf31c6fbc621ba83ea7a9e32541754bbabf26ddd2155fb6f"
+    },
+    {
+      "bytes": 4205,
+      "path": "SituationVoicePlayer/Sources/Views/LibraryScrollEdges.swift",
+      "sha256": "627626f3593f6e9185ebf5c045238cdd938b42b8fe802ffaa3302f959142fb8a"
+    },
+    {
+      "bytes": 4619,
+      "path": "SituationVoicePlayer/Sources/Views/LibraryTagView.swift",
+      "sha256": "ec6f7da646bc581f89b828e6bd74a91fb7d26627d1051504b96590061de2fadb"
+    },
+    {
+      "bytes": 3315,
+      "path": "SituationVoicePlayer/Sources/Views/ListeningHistoryView.swift",
+      "sha256": "7f4a4bfc08d6a90c08eaa3eb82928eb6ebd6b3cd5e383aec362bab9780242cc0"
+    },
+    {
+      "bytes": 8176,
+      "path": "SituationVoicePlayer/Sources/Views/ListeningRankings.swift",
+      "sha256": "1bcd7dd34b9ed7d31a68c39cb382e5d3ceb5490a95c63c21e7c362fea0b8a67f"
+    },
+    {
+      "bytes": 8562,
+      "path": "SituationVoicePlayer/Sources/Views/ListeningReportImageExport.swift",
+      "sha256": "453e9574d05283d14028ea234491bc283f3ad72678f22eadedbd26c702d5e497"
+    },
+    {
+      "bytes": 32316,
+      "path": "SituationVoicePlayer/Sources/Views/ListeningReportStory.swift",
+      "sha256": "4d7d04a85d89a9502cd09a21a314f1759ff3cd4eceb52c28f5fc217f3d63c4c3"
+    },
+    {
+      "bytes": 5302,
+      "path": "SituationVoicePlayer/Sources/Views/ListeningStoryRankings.swift",
+      "sha256": "008ee5f0a1bc0434761d0fa19f09c03c37b01ed81dedc19d66044d6640a48fcb"
+    },
+    {
+      "bytes": 4407,
+      "path": "SituationVoicePlayer/Sources/Views/MediaPickerPresentation.swift",
+      "sha256": "8e2ba53452f1bc6a4c6257ef911cd48393c9741bf1e1b05a1065080b7db18621"
+    },
+    {
+      "bytes": 8496,
+      "path": "SituationVoicePlayer/Sources/Views/MediaWorkDragDrop.swift",
+      "sha256": "5f0f8d3116bddea9b9ed7bf72a7813986c7fb78f2992689bb442d5392a46189b"
+    },
+    {
+      "bytes": 6480,
+      "path": "SituationVoicePlayer/Sources/Views/MiniPlayerView.swift",
+      "sha256": "ce242c4f159d4595f611489a78f8a8983e2055606df04636dbce2bc3df712d52"
+    },
+    {
+      "bytes": 12769,
+      "path": "SituationVoicePlayer/Sources/Views/NetworkImportView.swift",
+      "sha256": "0a91628df3b9022580ac5a5c2359558380ca9a7b83e50e9356b7a8e3df39dba0"
+    },
+    {
+      "bytes": 11630,
+      "path": "SituationVoicePlayer/Sources/Views/NetworkSourcesView.swift",
+      "sha256": "249d9009ee3c4a6b3fe33cf455742ac54e71dc849d49fecede76f78c32d74869"
+    },
+    {
+      "bytes": 6507,
+      "path": "SituationVoicePlayer/Sources/Views/OrderedScriptTracksView.swift",
+      "sha256": "8cc178f2adbddd0bec6cfd3d98df24a1131333dc97a77a558f0b32e6a5597b04"
+    },
+    {
+      "bytes": 9619,
+      "path": "SituationVoicePlayer/Sources/Views/PersonalAudioRelinkSheet.swift",
+      "sha256": "e4b588b5c73a57cd368cb39ac13dc00f346ceb3d70a17c597d162d94a20b8719"
+    },
+    {
+      "bytes": 7514,
+      "path": "SituationVoicePlayer/Sources/Views/PersonalLibraryViews.swift",
+      "sha256": "8c4e54c039e2d0036fb1fcbe95ab8bd6db156fd312eba2ed2c8bcbad6f9f3bc9"
+    },
+    {
+      "bytes": 5341,
+      "path": "SituationVoicePlayer/Sources/Views/PersonalWorkCardView.swift",
+      "sha256": "21298a771f0260cf0761e9f874b38f2bafa21c4814e946d1bb84ec1f5a9ac3bd"
+    },
+    {
+      "bytes": 1703,
+      "path": "SituationVoicePlayer/Sources/Views/PersonalWorkEditorPresentation.swift",
+      "sha256": "08951d44fe264725caeb8f854a132b4bfb68b375f5615043a8e2d4a4a97579f4"
+    },
+    {
+      "bytes": 386,
+      "path": "SituationVoicePlayer/Sources/Views/PersonalWorkInfoView.swift",
+      "sha256": "639d51381c9a42a0b161f22508319ef31a018b1cb2ad697d34f2de2e5d32a998"
+    },
+    {
+      "bytes": 4262,
+      "path": "SituationVoicePlayer/Sources/Views/PlaybackQueueSheet.swift",
+      "sha256": "faba8479e3d82564094d05a005b6a1284236e6f1b46277609ec31cec23d204bc"
+    },
+    {
+      "bytes": 29253,
+      "path": "SituationVoicePlayer/Sources/Views/PlayerView.swift",
+      "sha256": "418d4435074133d0f803e02b0acd9ae9288a7c4df4f0ab76a1c0f33ad513d305"
+    },
+    {
+      "bytes": 3154,
+      "path": "SituationVoicePlayer/Sources/Views/PlaylistCaptureControls.swift",
+      "sha256": "2fac331a33853f6aff664193c7126c739329143e5df3ae70792243771bc34250"
+    },
+    {
+      "bytes": 2957,
+      "path": "SituationVoicePlayer/Sources/Views/PorcelainChoicePanel.swift",
+      "sha256": "7d76aa2e726d5869f7e38575d16b9969652af94d5b34873d5062430dd66a997f"
+    },
+    {
+      "bytes": 3216,
+      "path": "SituationVoicePlayer/Sources/Views/SavedClipExportSheet.swift",
+      "sha256": "4e89e62d42895d387f71774151aad16fe8f99e8ae7e8153e39f1f5237ed50153"
+    },
+    {
+      "bytes": 28386,
+      "path": "SituationVoicePlayer/Sources/Views/SavedPlaylistView.swift",
+      "sha256": "5851da3ce8dda4df1c782c1a14a1375d221cf6ab6482f8f71b13263a6ed40096"
+    },
+    {
+      "bytes": 7000,
+      "path": "SituationVoicePlayer/Sources/Views/ScriptAttachmentSelection.swift",
+      "sha256": "af46c88a3ef79977d25f41ebd06c19fbef022b589503c217b14f3f328e5949c8"
+    },
+    {
+      "bytes": 19114,
+      "path": "SituationVoicePlayer/Sources/Views/ScriptMappingReview.swift",
+      "sha256": "0a44f78157d2e17bd24f5cf7e45d381db84d3c4ad391bff7dd08c9da64b6e298"
+    },
+    {
+      "bytes": 10538,
+      "path": "SituationVoicePlayer/Sources/Views/ScriptbinImportSheet.swift",
+      "sha256": "21d77b31b95bde0c9a3952c72f3243171b3b79bb83b4e09a0ad8cf24249edc25"
+    },
+    {
+      "bytes": 6820,
+      "path": "SituationVoicePlayer/Sources/Views/SevenDayListeningTrendView.swift",
+      "sha256": "fa70f8c1c342bfb5731fa62e29688b3179a4571e96de9070b001bb3cb1385102"
+    },
+    {
+      "bytes": 21978,
+      "path": "SituationVoicePlayer/Sources/Views/SimulatedCallView.swift",
+      "sha256": "c597a7c2f70d7d9b3b062829d8d4462c6f883aac32de9a07bc6a68df480eb1f4"
+    },
+    {
+      "bytes": 7068,
+      "path": "SituationVoicePlayer/Sources/Views/SleepTimerSheet.swift",
+      "sha256": "c3741219541165ea98ffa31383f08817200496616793b88ca1b0014f5c65811f"
+    },
+    {
+      "bytes": 5595,
+      "path": "SituationVoicePlayer/Sources/Views/SoundgasmImportSheet.swift",
+      "sha256": "0a8c69ad56553f30ace59b0b7538a8709392ddbd5aa6f01d1f5746e722158165"
+    },
+    {
+      "bytes": 1963,
+      "path": "SituationVoicePlayer/Sources/Views/SpeakerProtectionNotice.swift",
+      "sha256": "435ef4be5bb9098b993af7f016f3211710996488b78a778ca6a7d2e884f9b756"
+    },
+    {
+      "bytes": 15495,
+      "path": "SituationVoicePlayer/Sources/Views/StatisticsArrangement.swift",
+      "sha256": "ded6204dc6dea2dce9e0820a63e06ae995256393c3cdab1ee428c72da2b78f23"
+    },
+    {
+      "bytes": 5710,
+      "path": "SituationVoicePlayer/Sources/Views/StatisticsSettingsView.swift",
+      "sha256": "2c305ab0ffbe10fe47efe78cdb0ee6a208e2e68a5610de6cd3cee9f22cf5ae53"
+    },
+    {
+      "bytes": 23271,
+      "path": "SituationVoicePlayer/Sources/Views/SubtitleClipReader.swift",
+      "sha256": "de588d628c3f8947f6e094f85836b60bdbb4f0f637dbbca6d0db9b74f3015ff6"
+    },
+    {
+      "bytes": 10676,
+      "path": "SituationVoicePlayer/Sources/Views/SubtitleClipSheet.swift",
+      "sha256": "e52dfcb0578a7e01206c1f94a91fbaff812963f9ef8ae2878de84845c19d1b9b"
+    },
+    {
+      "bytes": 7797,
+      "path": "SituationVoicePlayer/Sources/Views/SubtitleCoverFields.swift",
+      "sha256": "501aa6b550ed197ff0301d91b533bf8f6dd38e43b62324eba427ba5044f92748"
+    },
+    {
+      "bytes": 11023,
+      "path": "SituationVoicePlayer/Sources/Views/SubtitleEditSheet.swift",
+      "sha256": "ba2154c492717bfa2ad829d3ed354125c0d89a87fdc99a19423f082ab6901d09"
+    },
+    {
+      "bytes": 12963,
+      "path": "SituationVoicePlayer/Sources/Views/SubtitleInlineKeyboard.swift",
+      "sha256": "92662af2f526354a37d1f94fbfa6ee5ea2c1af14a690da4b02e452b78744058f"
+    },
+    {
+      "bytes": 78366,
+      "path": "SituationVoicePlayer/Sources/Views/SubtitlePageView.swift",
+      "sha256": "88dd0a0561d3758177340bbc22ecbebc7f1e4d56540acc3c679b552ba53664b3"
+    },
+    {
+      "bytes": 9367,
+      "path": "SituationVoicePlayer/Sources/Views/SubtitlePictureInPictureSheet.swift",
+      "sha256": "7f52892a1309535fe1f4f3e0b978d3ff0e62e2db19f6046d6c17f6a7a4336dd5"
+    },
+    {
+      "bytes": 2522,
+      "path": "SituationVoicePlayer/Sources/Views/SubtitleReaderLayout.swift",
+      "sha256": "3aea4fea59bd118727e35777d42add15661cb70f9032fed82200ad09d50f0640"
+    },
+    {
+      "bytes": 6691,
+      "path": "SituationVoicePlayer/Sources/Views/SubtitleRowAnchor.swift",
+      "sha256": "b08c59d6671f32b2513b0eb8338b24a5177f36033f3c94afae8d293e84fb7bb6"
+    },
+    {
+      "bytes": 7953,
+      "path": "SituationVoicePlayer/Sources/Views/SubtitleVersionSheet.swift",
+      "sha256": "5180d71834a045a41397c1c1cbe4e0984d22a77059219b0e89978990928cf3b8"
+    },
+    {
+      "bytes": 10050,
+      "path": "SituationVoicePlayer/Sources/Views/TrackOrganizerSheet.swift",
+      "sha256": "2e2e50e1f15721a6486ccbafcf53031ebefb1ea528a0c33ac20b24eae7a986a0"
+    },
+    {
+      "bytes": 9877,
+      "path": "SituationVoicePlayer/Sources/Views/UntimedScriptReader.swift",
+      "sha256": "262bdb0d1739a8d86bb5887b56501e65fe9fee3de266b3899c352a7d99d095d8"
+    },
+    {
+      "bytes": 5445,
+      "path": "SituationVoicePlayer/Sources/Views/WaveformView.swift",
+      "sha256": "484db5f6c039bfa614ed592860e7f17d6fee8e6bafdd77784ed788c925c53ae1"
+    },
+    {
+      "bytes": 10146,
+      "path": "SituationVoicePlayer/Sources/Views/WorkAttachmentPDFReader.swift",
+      "sha256": "1aabd4b86a0b400dd5e73d2b8165d59315ae6f234abf6733c4992a7d933af794"
+    },
+    {
+      "bytes": 7794,
+      "path": "SituationVoicePlayer/Sources/Views/WorkAttachmentPreviewSheet.swift",
+      "sha256": "a72fcaf9fc9c4b7d72997fd94794e61bd8324d25232747f58ad6c1f0ffb70692"
+    },
+    {
+      "bytes": 10947,
+      "path": "SituationVoicePlayer/Sources/Views/WorkAttachmentTextReaderView.swift",
+      "sha256": "bb600a5d73ddbe58ee856191de2b3a8fbbbea1cb69b09a00af9b6a1fa3439986"
+    },
+    {
+      "bytes": 4937,
+      "path": "SituationVoicePlayer/Sources/Views/WorkAttachmentsSection.swift",
+      "sha256": "1df890db1452d5ff1462d4f9333466859c7dd97440913976565e6d0df504ae46"
+    },
+    {
+      "bytes": 3219,
+      "path": "SituationVoicePlayer/Sources/Views/WorkCardView.swift",
+      "sha256": "3593c1e879b3a8a06c736685ad056b4e61d85e2aa7167bc117c5db85fd96b807"
+    },
+    {
+      "bytes": 33437,
+      "path": "SituationVoicePlayer/Sources/Views/WorkDetailView.swift",
+      "sha256": "d5fc3dcdb97e749627622198080faad588ad9e6466e9c3d86c1f271e549990bd"
+    },
+    {
+      "bytes": 10337,
+      "path": "SituationVoicePlayer/Sources/Views/WorkFavoritesView.swift",
+      "sha256": "e0c94707e76d0bfe41e526d2e96c1a8213c3fca9a88359af8465f145b0275945"
+    },
+    {
+      "bytes": 4954,
+      "path": "SituationVoicePlayer/Sources/Views/WorkFileLinkFeedback.swift",
+      "sha256": "c08b7eb9e9c8bceadd9de9c80bb1917dc07dfd43385c4e6b3ef676e3135bcb3b"
+    },
+    {
+      "bytes": 12176,
+      "path": "SituationVoicePlayer/Sources/Views/WorkMediaDragDrop.swift",
+      "sha256": "640f25c6f312ac7f6658823faa90edeaa894377ffa9b5fa6e003a589500a79dd"
+    },
+    {
+      "bytes": 7776,
+      "path": "SituationVoicePlayer/Sources/Views/WorkMediaPickerSheet.swift",
+      "sha256": "f0d09ce034c8d40f5dd3d3b7fe5284ad1c89c0364cd811f0789ad17e2c4ad984"
+    },
+    {
+      "bytes": 20440,
+      "path": "SituationVoicePlayer/Sources/Views/WorkMetadataEditorSheet.swift",
+      "sha256": "933a3ea1cc4b4a562fed4071877dc07c6165dd1638548e35dc656bb4ec983df7"
+    },
+    {
+      "bytes": 8759,
+      "path": "SituationVoicePlayer/Sources/Views/WorkRelinkSheet.swift",
+      "sha256": "0c46f8f9747ea0cae873db5d45a82a0868fe51c1abfcd7980e9638d2ff189a18"
+    },
+    {
+      "bytes": 9744,
+      "path": "SituationVoicePlayer/Sources/Views/WorkScriptImportSheet.swift",
+      "sha256": "a8db52ea6e30be033152b15a3e4d7f988bd7ec02920f70f882623f40582c69e9"
+    },
+    {
+      "bytes": 9802,
+      "path": "hibiki/Sources/HibikiCore/Alignment/CrossLanguageAligner.swift",
+      "sha256": "579deae3bfc84b21edc020351331caa97fbf91861175d712b3ff2795b72b808f"
+    },
+    {
+      "bytes": 3389,
+      "path": "hibiki/Sources/HibikiCore/Alignment/OrderedScriptMapping.swift",
+      "sha256": "afd73538a767cf5516ec1163958f5e97ee8468aa957bc926280d71ec3d4e8ba3"
+    },
+    {
+      "bytes": 16108,
+      "path": "hibiki/Sources/HibikiCore/Alignment/ScriptAligner.swift",
+      "sha256": "db571dbf607323044d8ad4014c1292f8b87978cad6857a5a7029a3d9cbcc0caf"
+    },
+    {
+      "bytes": 4829,
+      "path": "hibiki/Sources/HibikiCore/Alignment/ScriptDocument.swift",
+      "sha256": "0514f63b8a182d41972ece62e24ff37344e3f87be459c1b84f8f4a32a8cda0b9"
+    },
+    {
+      "bytes": 3631,
+      "path": "hibiki/Sources/HibikiCore/Alignment/ScriptEdition.swift",
+      "sha256": "87fca16ce0165bcb61781fa83d71ad391a79227c50ba6f9cfb0cb6a9e64094cb"
+    },
+    {
+      "bytes": 5465,
+      "path": "hibiki/Sources/HibikiCore/Alignment/ScriptImportPlan.swift",
+      "sha256": "18715508a5c16cab3e24edb81e2fcd207fee92efd246192fb6b171685f93fe9e"
+    },
+    {
+      "bytes": 12411,
+      "path": "hibiki/Sources/HibikiCore/Alignment/ScriptLayoutBilingual.swift",
+      "sha256": "547d7d99f14235788eb9612c0adb4af704dd119763c5175e929ccf2424308da7"
+    },
+    {
+      "bytes": 24337,
+      "path": "hibiki/Sources/HibikiCore/Alignment/ScriptParser.swift",
+      "sha256": "9822958581d0c59aa15a5c929cb6f3a6d08b96932bb7b04bf26f66a17b053173"
+    },
+    {
+      "bytes": 6591,
+      "path": "hibiki/Sources/HibikiCore/Alignment/ScriptSectioner.swift",
+      "sha256": "9bb732f816fa32a747036272d1445ca3cd036b73558ca38a5b0f91c725e32d77"
+    },
+    {
+      "bytes": 4784,
+      "path": "hibiki/Sources/HibikiCore/Alignment/ScriptToCues.swift",
+      "sha256": "4f3a13742d36240acd4c5dad9e3c9f8e7fc9656451572c06cbb3d881392c889c"
+    },
+    {
+      "bytes": 3907,
+      "path": "hibiki/Sources/HibikiCore/Alignment/TokenCueBuilder.swift",
+      "sha256": "9988980e7c46a266b194be7a83c9d7892f95c7d7d4ea65e13a502e221788528a"
+    },
+    {
+      "bytes": 2842,
+      "path": "hibiki/Sources/HibikiCore/Alignment/WhisperJSONParser.swift",
+      "sha256": "76ad26a9c0316ecd9dca2347894dbcdac41ac1e5e2f636fd8373930888e642e9"
+    },
+    {
+      "bytes": 7348,
+      "path": "hibiki/Sources/HibikiCore/Alignment/WorkScriptMatching.swift",
+      "sha256": "bafaf86ca62a6c7dfe66fffda3f1c6e25511d19cd89e4272f3add1e1f34246dd"
+    },
+    {
+      "bytes": 1945,
+      "path": "hibiki/Sources/HibikiCore/Database/CallDisplayNamePolicy.swift",
+      "sha256": "ccebcaa9a675f0f224bf3d8c077695f56df21bc6208b2bee4436d4f05543dc1b"
+    },
+    {
+      "bytes": 4628,
+      "path": "hibiki/Sources/HibikiCore/Database/CallProfileModels.swift",
+      "sha256": "f2083fdc3275c1ddc363d3a3ee1e1d853f81616d382651faa66c547c54d13863"
+    },
+    {
+      "bytes": 5479,
+      "path": "hibiki/Sources/HibikiCore/Database/CallProfileRepository.swift",
+      "sha256": "44ae21752d667e79521375ccd1cdfe73b5abb7ac75f249f63fb8287724762427"
+    },
+    {
+      "bytes": 6477,
+      "path": "hibiki/Sources/HibikiCore/Database/CollectionManagement.swift",
+      "sha256": "fa20d44e36d223ea9d195be7e64b5c807f1e28463e7924f90f5437053af17709"
+    },
+    {
+      "bytes": 5858,
+      "path": "hibiki/Sources/HibikiCore/Database/CreatorRepository.swift",
+      "sha256": "f1f2396078c382ce59274df392b0c16316565f3493e1fdf8ad240d26d3e88375"
+    },
+    {
+      "bytes": 1576,
+      "path": "hibiki/Sources/HibikiCore/Database/DirectLinkRepository.swift",
+      "sha256": "530dc64874c1711ba0bce975ed78e8d335f279a0d41cc9ea7c07a0a0aa008e64"
+    },
+    {
+      "bytes": 12252,
+      "path": "hibiki/Sources/HibikiCore/Database/LibraryModels.swift",
+      "sha256": "2bb8ab4dd1d940f90d6b08fdef91fc258da7048a773fa7bd25c7698466ec6c66"
+    },
+    {
+      "bytes": 4391,
+      "path": "hibiki/Sources/HibikiCore/Database/LibraryPathResolver.swift",
+      "sha256": "9d5f6d873c5ffd9930853154526beb6a94ec9443ff23d9eb47c647868a38f3ab"
+    },
+    {
+      "bytes": 19602,
+      "path": "hibiki/Sources/HibikiCore/Database/LibraryRelinking.swift",
+      "sha256": "693d38edefc5d1d5ed6d02bdac28fdfded6a6cbe6f2ab54146c3d36546e260a1"
+    },
+    {
+      "bytes": 41379,
+      "path": "hibiki/Sources/HibikiCore/Database/LibraryRepository.swift",
+      "sha256": "5fb0b3870686a8eab559861d3355a9fb5f6798f406bb9a96c7b56012f792fdc0"
+    },
+    {
+      "bytes": 9261,
+      "path": "hibiki/Sources/HibikiCore/Database/ListeningStatistics.swift",
+      "sha256": "3d7b362edc8c05d9ea62e5b8432e6bf7c59fb6f535aaf158a5418e130b03cdc9"
+    },
+    {
+      "bytes": 5963,
+      "path": "hibiki/Sources/HibikiCore/Database/MediaFileLink.swift",
+      "sha256": "105525e31d1955f4628259623865ed7ff8b4a1a16f3528ffbc654fed2c2c694d"
+    },
+    {
+      "bytes": 3700,
+      "path": "hibiki/Sources/HibikiCore/Database/NetworkLibraryRepository.swift",
+      "sha256": "44da21841ff2091fa1ec2d0746da434be312ad54bab36741d26b322a3457881c"
+    },
+    {
+      "bytes": 8577,
+      "path": "hibiki/Sources/HibikiCore/Database/OwnedAudioRelinking.swift",
+      "sha256": "30dbf0898efbbc3fa04902dc16954754f2584e081b14087de8f5c73125b38e35"
+    },
+    {
+      "bytes": 3714,
+      "path": "hibiki/Sources/HibikiCore/Database/PlaylistEntryOrdering.swift",
+      "sha256": "035feed536446020a316f40f5112ae2c1133d198763013fbdb474d7fc30fb2de"
+    },
+    {
+      "bytes": 10146,
+      "path": "hibiki/Sources/HibikiCore/Database/PlaylistRepository.swift",
+      "sha256": "68a857d5091108f06e1f50210fc078b31e629384874ec1c18181d80f29cec777"
+    },
+    {
+      "bytes": 3326,
+      "path": "hibiki/Sources/HibikiCore/Database/ReadingPositionRepository.swift",
+      "sha256": "528300b63d8ffa3296cf0b84cc8a6240cee0ed0173711921428f61a95bacfc11"
+    },
+    {
+      "bytes": 3750,
+      "path": "hibiki/Sources/HibikiCore/Database/SQLValue.swift",
+      "sha256": "94159ed1a91ca4417f0f2143b03acbf85d2c7a232c25c47206e395c3c95e8a2e"
+    },
+    {
+      "bytes": 12282,
+      "path": "hibiki/Sources/HibikiCore/Database/SQLiteDatabase.swift",
+      "sha256": "fbd3f204316b63e96fe64e4a329366a54b2fdde12bc8a4136617abfb04fef3d1"
+    },
+    {
+      "bytes": 24999,
+      "path": "hibiki/Sources/HibikiCore/Database/Schema.swift",
+      "sha256": "16ad0e019b9796498203344e0c1997aeaac24cc32c5a689ea6b85444a75b81d9"
+    },
+    {
+      "bytes": 3960,
+      "path": "hibiki/Sources/HibikiCore/Database/SubtitleCoverProfile.swift",
+      "sha256": "36a2be4e112b6c063bd54ed42b9878c6bcd1d1e2fdd0cb0c42f609300e26da80"
+    },
+    {
+      "bytes": 32691,
+      "path": "hibiki/Sources/HibikiCore/Database/SubtitleRepository.swift",
+      "sha256": "2f8aeafaad70a80aa68ce326a2ded1a08c6a0c49a6bb224db1648f30555a16c1"
+    },
+    {
+      "bytes": 1346,
+      "path": "hibiki/Sources/HibikiCore/Database/VideoPlaybackPosition.swift",
+      "sha256": "dfec13619330031e034988a5e3940e7989be3415f9d31d473b8a40b9daa467c9"
+    },
+    {
+      "bytes": 2851,
+      "path": "hibiki/Sources/HibikiCore/Database/WorkCategory.swift",
+      "sha256": "2f32c97d6989625a1bf80e5adde84e834994776bc00e052fbfe38af712432c20"
+    },
+    {
+      "bytes": 14687,
+      "path": "hibiki/Sources/HibikiCore/Database/WorkMediaManagement.swift",
+      "sha256": "30645bd96672f900b4a20a1734f0de7eb3cd6ac1647116610d1d61f2c18cf06f"
+    },
+    {
+      "bytes": 4806,
+      "path": "hibiki/Sources/HibikiCore/Database/WorkReorderPlanner.swift",
+      "sha256": "5bc1b5250ac7372b5896e87fdce482a932b1255428f0d878c34c98173b6992fe"
+    },
+    {
+      "bytes": 7923,
+      "path": "hibiki/Sources/HibikiCore/Import/DirectLinks.swift",
+      "sha256": "1d94f010882aa4d79f13490acd4db00f62f4b7690391ea4d56dd9a826bedab65"
+    },
+    {
+      "bytes": 17062,
+      "path": "hibiki/Sources/HibikiCore/Import/ZIPArchiveInspector.swift",
+      "sha256": "ceb0ea7ef68592a05f34cdeaa039493372d43dad76a6d50fc23902cf042574a1"
+    },
+    {
+      "bytes": 7095,
+      "path": "hibiki/Sources/HibikiCore/Import/ZIPImportPolicy.swift",
+      "sha256": "6cba6cef568d9f746e44acaed343162a385939aa7f8e5870868747d6dce27642"
+    },
+    {
+      "bytes": 2074,
+      "path": "hibiki/Sources/HibikiCore/Library/DirectoryOrderPreferences.swift",
+      "sha256": "519e74a183cb623e0b92a3042e0fd0a4749499568cdb66338df2619583543bc2"
+    },
+    {
+      "bytes": 34167,
+      "path": "hibiki/Sources/HibikiCore/Library/LibraryScanner.swift",
+      "sha256": "0ea27d39867cd5579b4d9c62ec7e7c07efe2723664bf949c1591504d14b3a686"
+    },
+    {
+      "bytes": 5148,
+      "path": "hibiki/Sources/HibikiCore/Library/TrackCategory.swift",
+      "sha256": "f096d388000d6d019842c0b3757653b9935be78524c98821f11a9aa8a2119ba4"
+    },
+    {
+      "bytes": 7723,
+      "path": "hibiki/Sources/HibikiCore/Library/WorkAttachmentFinder.swift",
+      "sha256": "ffaa77535f6be806d23769b868c0b65ac148c1ea1743e323a9cb1f288ee1d2b1"
+    },
+    {
+      "bytes": 3475,
+      "path": "hibiki/Sources/HibikiCore/Localization/InterfaceLocalization.swift",
+      "sha256": "3d54e80d9328ba7bdb86b49f0884058ac1187d62d40ae39380e1955570edc3b1"
+    },
+    {
+      "bytes": 17492,
+      "path": "hibiki/Sources/HibikiCore/Media/MediaClassification.swift",
+      "sha256": "a37126a4b5789df9ecb1dc3e8a2f26614aeb35b0aaf474d08974e4b48479459d"
+    },
+    {
+      "bytes": 5520,
+      "path": "hibiki/Sources/HibikiCore/Playback/AudioMath.swift",
+      "sha256": "1fac447504e972429aa6d901c56874b675914290f58079519b43b4dfe7e808a8"
+    },
+    {
+      "bytes": 4256,
+      "path": "hibiki/Sources/HibikiCore/Playback/PlaybackClock.swift",
+      "sha256": "91ae96da436375c32545285dfaad8136af9d0597e14aa91fcef2d8df541466e6"
+    },
+    {
+      "bytes": 15457,
+      "path": "hibiki/Sources/HibikiCore/Playback/PlaybackQueue.swift",
+      "sha256": "ca67014e33fbd2e92f4ce8eb3f9295f3f58f02c6f6162f1b8d7a7bd0abd402fd"
+    },
+    {
+      "bytes": 2491,
+      "path": "hibiki/Sources/HibikiCore/Playback/PlaybackSleepTimer.swift",
+      "sha256": "1dcc0e9dc7c8e79e5fe0821c58235f68dc556454a86edfe86bcf653f614eb8fa"
+    },
+    {
+      "bytes": 6475,
+      "path": "hibiki/Sources/HibikiCore/Playback/Waveform.swift",
+      "sha256": "cef5e2286407a7ff9eb004adeea0a9707fc5aa0e3a67d88f5724ca2927f83d24"
+    },
+    {
+      "bytes": 4554,
+      "path": "hibiki/Sources/HibikiCore/Stats/ListeningTimeRecorder.swift",
+      "sha256": "e92b2a1be96ffa9b38fdd8d14b9d3443148393d174db117c3253cf1fa7046cda"
+    },
+    {
+      "bytes": 2160,
+      "path": "hibiki/Sources/HibikiCore/Stats/ListeningTrend.swift",
+      "sha256": "79c005b7c926f8989e3df733c371965b3ae74fcc35c077025170d6e028b51961"
+    },
+    {
+      "bytes": 5508,
+      "path": "hibiki/Sources/HibikiCore/Stats/PlaybackStatSplitter.swift",
+      "sha256": "eeef2a9ba13804efff8439d9b32360f0fc9c9e2ca5b55ddb5a8005d1da1bc52a"
+    },
+    {
+      "bytes": 17027,
+      "path": "hibiki/Sources/HibikiCore/Stats/StatsAggregator.swift",
+      "sha256": "c7054c8c6831b5b77a96091743f8b1db4101c47164d4da5720eea80841c12c4d"
+    },
+    {
+      "bytes": 13616,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/BilingualText.swift",
+      "sha256": "a68552d9117d210a3152fd736902561d43123c2c5cfa7699cb236975db96c885"
+    },
+    {
+      "bytes": 2743,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/ClipSubtitleSnapshot.swift",
+      "sha256": "67f97f5c707d4c21ccd4c34c01b666a765ca214adb57ac3c3ea9bc3fe53f09f4"
+    },
+    {
+      "bytes": 15648,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/CueEditor.swift",
+      "sha256": "708ec9f013229a8ad79abf8a1e954eb1c454292aa881e14378670ba4e14c523b"
+    },
+    {
+      "bytes": 6253,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/Parsers/ASSSubtitleParser.swift",
+      "sha256": "8324fdb4bdfc92b02d0e27e78b987ab11f95ee3c598a54b6eb40ff16f11db940"
+    },
+    {
+      "bytes": 5992,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/Parsers/LRCSubtitleParser.swift",
+      "sha256": "e3028f72ea51bb3727fe151421ed6f150c0b663a152fc2d39fad4cadf90e67c1"
+    },
+    {
+      "bytes": 3625,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/Parsers/SMISubtitleParser.swift",
+      "sha256": "a0a23aa4af3db4d462d471b3569122be6109c851705b57039479e6bd1ca006c9"
+    },
+    {
+      "bytes": 5188,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/Parsers/SRTSubtitleParser.swift",
+      "sha256": "75d1b58cacb6f72ada0f4f9e467b355308cbaa58d6195c30fdbb59c1c932f51f"
+    },
+    {
+      "bytes": 5749,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/Parsers/WebVTTSubtitleParser.swift",
+      "sha256": "b2606b2a5fc5dfdb3c9369631004c9599802d58726706ed07f772d548c400493"
+    },
+    {
+      "bytes": 4440,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/ReadingPosition.swift",
+      "sha256": "257da1d5f11190382b2cac122d02e969d27e2bab8988e3f727514ada2719ad08"
+    },
+    {
+      "bytes": 5902,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/SubtitleCue.swift",
+      "sha256": "a6a7e2f0ea6d1379177a638e296eeda29375032aa5b7df2a9c55a03e2d0bc72e"
+    },
+    {
+      "bytes": 9353,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/SubtitleExporter.swift",
+      "sha256": "48528fdf4d96eea52984673c7e68ff20a7d3de3d8adcebfbe3fdb20be4691b04"
+    },
+    {
+      "bytes": 3617,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/SubtitleLocator.swift",
+      "sha256": "9f4ae3e424e6df1844525c207e8961cbe8f69d6d765491cabad4ba741ae1bf32"
+    },
+    {
+      "bytes": 4891,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/SubtitleParser.swift",
+      "sha256": "98ea047732b5f95d50eed2f2b850d48e25d6672d37b47d692aaca927924866ff"
+    },
+    {
+      "bytes": 16295,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/SubtitleSidecarFinder.swift",
+      "sha256": "c892cd3746c521033281af77c0b5e01b90176b7c42c40d0bb09db5e730d29f53"
+    },
+    {
+      "bytes": 5761,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/SubtitleTime.swift",
+      "sha256": "77815d55b66316284163efc9035837b516f3288788b06079a0bf3243e071cd92"
+    },
+    {
+      "bytes": 4533,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/SubtitleTranslationMerger.swift",
+      "sha256": "852c094662faf3e90574413a60e445459ecaeac132552394c68b21f58e398811"
+    },
+    {
+      "bytes": 12522,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/SubtitleVersion.swift",
+      "sha256": "958de22aba8c9136beeb70d06b184247b627af062b818d8efb19fdd5a43749e7"
+    },
+    {
+      "bytes": 5070,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/Support/SubtitleText.swift",
+      "sha256": "b9d6375464632872918b7a95d9564e99f5e52abe4541dc3f0a3eac1321126d63"
+    },
+    {
+      "bytes": 3050,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/Support/SubtitleTextDecoder.swift",
+      "sha256": "b612cfa68bc574300df6758f20cd444dc58b411bb3a94f5acf50c57129592b7c"
+    },
+    {
+      "bytes": 1783,
+      "path": "hibiki/Sources/HibikiCore/Subtitle/Support/TimelineLine.swift",
+      "sha256": "1349478550706dc57a1356a03d27bba57139257c56aef842d7d1bf087a1346e3"
+    },
+    {
+      "bytes": 1544,
+      "path": "hibiki/Sources/HibikiCore/Support/PDFTextExtractor.swift",
+      "sha256": "211660e1998aa39562d10140dbd2055b2572318fc0b12b24e2267a69c63328b1"
+    }
+  ],
+  "head": "6a017d1cecc23f5797d1e6ee71236d1bd5c6bcb5",
+  "locale_keys_per_language": 1590,
+  "note": "Source/asset inventory only; not Android implementation or validation.",
+  "release": "v0.1.5-beta.4",
+  "version": "0.1.5"
+}
