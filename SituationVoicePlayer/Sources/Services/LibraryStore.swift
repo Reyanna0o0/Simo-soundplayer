@@ -204,6 +204,9 @@ final class LibraryStore: ObservableObject {
 
     // MARK: - 读取
 
+    var individualFileLinks: [WorkMediaID: MediaFileLink] = [:]
+    var individualFileLeases: [WorkMediaID: WorkAttachmentDirectoryLease] = [:]
+
     func reload() {
         guard let repository else { return }
         // Edits/imports may target another library. Its next read must not reuse
@@ -213,6 +216,7 @@ final class LibraryStore: ObservableObject {
             playlistGroups = try playlist?.groups() ?? []
             playlistEntries = try playlist?.entries() ?? []
             sources = try repository.sources(includeDisabled: true)
+            try refreshIndividualFileLinks()
             rebuildRootCache()
             favoriteGroups = try playlist?.collections(.favorites) ?? []
             favoriteMemberships = try playlist?.favoriteMemberships() ?? [:]
@@ -373,16 +377,20 @@ final class LibraryStore: ObservableObject {
     }
 
     func savePersonalMetadata(for work: WorkRecord, title: String, creatorID: Int64?,
-                              callProfile: CallProfile? = nil, playerCoverMode: PlayerCoverMode? = nil) throws {
+                              callProfile: CallProfile? = nil, playerCoverMode: PlayerCoverMode? = nil,
+                              subtitleCover: SubtitleCoverProfile? = nil) throws {
         guard let repository else { throw LibraryEditingError.unavailable }
         let old = try repository.callProfile(ownerKind: .work, id: work.id)
+        let oldSubtitle = try repository.subtitleCover(workID: work.id).assetPath
+        try validateNewSubtitleCover(subtitleCover, previousPath: oldSubtitle)
         let renamedTrackID = try repository.db.transaction {
             let id = try repository.savePersonalWorkMetadata(workID: work.id, title: title, creatorID: creatorID,
                                                             playerCoverMode: playerCoverMode)
             if let callProfile { try repository.saveCallProfile(callProfile, ownerKind: .work, id: work.id) }
+            if let subtitleCover { try repository.saveSubtitleCover(subtitleCover, workID: work.id) }
             return id
         }
-        removeUnreferencedCallAssets([old?.avatarAssetPath, old?.backgroundAssetPath].compactMap { $0 })
+        removeUnreferencedCallAssets([old?.avatarAssetPath, old?.backgroundAssetPath, oldSubtitle].compactMap { $0 })
         reload()
         if let renamedTrackID {
             renamedPersonalAudio.send((work.id, renamedTrackID, title.trimmingCharacters(in: .whitespacesAndNewlines)))
@@ -490,6 +498,7 @@ final class LibraryStore: ObservableObject {
 
     /// 曲目绝对路径：存储源根 → 作品目录 → 曲目（库里存的是相对作品目录）
     func resolveTrackPath(_ track: TrackRecord, work: WorkRecord) -> String? {
+        if let linked = individuallyLinkedPath(.track(track.id)) { return linked }
         if let relative = track.assetRelativePath { return WorkAssetImporter.path(for: relative) }
         guard !track.filePath.hasPrefix("network-track:") else { return nil }
         guard let root = resolvedRoots[work.sourceID] else { return nil }
@@ -610,7 +619,8 @@ final class LibraryStore: ObservableObject {
                 let grouping = sources.first(where: { $0.id == work.sourceID })?.grouping ?? .automatic
                 let directory = resolvedRoots[work.sourceID].map { contentDirectory(for: work, root: $0) }
                     ?? (grouping == .filesAsWorks ? (work.folderPath as NSString).deletingLastPathComponent : work.folderPath)
-                let path = record.assetRelativePath.flatMap(WorkAssetImporter.path)
+                let path = individuallyLinkedPath(.attachment(record.id))
+                    ?? record.assetRelativePath.flatMap(WorkAssetImporter.path)
                     ?? LibraryPathResolver.join(root: directory, relative: record.attachment.relativePath)
                 return PlaybackQueueItem(workID: work.id, trackID: 0, workTitle: work.title,
                     trackTitle: record.attachment.fileName, subtitle: work.libraryKind == .personal ? creator(id: work.creatorID)?.name : work.subtitle,
@@ -896,7 +906,7 @@ final class LibraryStore: ObservableObject {
     /// 图片已由编辑表复制并预览；提交失败时仍由编辑表持有，供重试或取消清理。
     func saveMetadata(for work: WorkRecord, title: String, rjCode: String? = nil, circleName: String,
                       seiyuuNames: [String], cover: WorkCoverUpdate, callProfile: CallProfile? = nil,
-                      playerCoverMode: PlayerCoverMode? = nil) throws {
+                      playerCoverMode: PlayerCoverMode? = nil, subtitleCover: SubtitleCoverProfile? = nil) throws {
         guard let repository else { throw LibraryEditingError.unavailable }
         if case .replace(let relative) = cover {
             guard let path = WorkAssetImporter.path(for: relative), FileManager.default.fileExists(atPath: path) else {
@@ -905,13 +915,23 @@ final class LibraryStore: ObservableObject {
         }
         let old = try repository.work(id: work.id)?.coverAssetPath
         let oldProfile = try repository.callProfile(ownerKind: .work, id: work.id)
+        let oldSubtitle = try repository.subtitleCover(workID: work.id).assetPath
+        try validateNewSubtitleCover(subtitleCover, previousPath: oldSubtitle)
         try repository.db.transaction {
             try repository.updateWorkMetadata(workID: work.id, title: title, rjCode: rjCode, circleName: circleName,
                                               seiyuuNames: seiyuuNames, cover: cover, playerCoverMode: playerCoverMode)
             if let callProfile { try repository.saveCallProfile(callProfile, ownerKind: .work, id: work.id) }
+            if let subtitleCover { try repository.saveSubtitleCover(subtitleCover, workID: work.id) }
         }
-        removeUnreferencedCallAssets([old, oldProfile?.avatarAssetPath, oldProfile?.backgroundAssetPath].compactMap { $0 })
+        removeUnreferencedCallAssets([old, oldProfile?.avatarAssetPath, oldProfile?.backgroundAssetPath, oldSubtitle].compactMap { $0 })
         reload()
+    }
+
+    private func validateNewSubtitleCover(_ profile: SubtitleCoverProfile?, previousPath: String?) throws {
+        guard let relative = profile?.assetPath, relative != previousPath else { return }
+        guard let path = WorkAssetImporter.path(for: relative), FileManager.default.fileExists(atPath: path) else {
+            throw WorkAssetImportError.unreadableImage
+        }
     }
 
     func addAudioFiles(_ urls: [URL], to work: WorkRecord) async throws -> Int {

@@ -103,6 +103,7 @@ extension LibraryRepository {
                   locationColumns.allSatisfy({ current.workRow[$0] == expected.workRow[$0] }) else {
                 throw OwnedAudioRelinkingError.staleSelection
             }
+            try removeMediaFileLink(.track(expected.track.id))
             let historyKey = "audioRelink.history.\(expected.track.id).\(operationID.uuidString)"
             guard try setting(historyKey) == nil else { throw OwnedAudioRelinkingError.alreadyFinished }
 

@@ -397,5 +397,6 @@ runZIPImportSuites(h)
 runDirectLinkSuites(h)
 runFormalVideoSuites(h)
 runCallProfileSuites(h)
+runArtworkAndFileLinkSuites(h)
 
 h.report()

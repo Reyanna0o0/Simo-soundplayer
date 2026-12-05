@@ -11,11 +11,35 @@ import Foundation
 /// - 时间一律存**毫秒整数**，避免时区/浮点问题
 public enum Schema {
 
-    public static let currentVersion = 26
+    public static let currentVersion = 28
 
     public static var migrations: [Migration] {
-        [migration1, migration2, migration3, migration4, migration5, migration6, migration7, migration8, migration9, migration10, migration11, migration12, migration13, migration14, migration15, migration16, migration17, migration18, migration19, migration20, migration21, migration22, migration23, migration24, migration25, migration26]
+        [migration1, migration2, migration3, migration4, migration5, migration6, migration7, migration8, migration9, migration10, migration11, migration12, migration13, migration14, migration15, migration16, migration17, migration18, migration19, migration20, migration21, migration22, migration23, migration24, migration25, migration26, migration27, migration28]
     }
+
+    static let migration28 = Migration(version: 28, sql: """
+    CREATE TABLE media_file_link (
+        kind TEXT NOT NULL CHECK (kind IN ('track', 'attachment')),
+        media_id INTEGER NOT NULL,
+        work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+        file_path TEXT NOT NULL,
+        bookmark BLOB NOT NULL,
+        PRIMARY KEY(kind, media_id)
+    );
+    CREATE TRIGGER delete_track_file_link AFTER DELETE ON track BEGIN
+        DELETE FROM media_file_link WHERE kind = 'track' AND media_id = OLD.id;
+    END;
+    CREATE TRIGGER delete_attachment_file_link AFTER DELETE ON work_attachment BEGIN
+        DELETE FROM media_file_link WHERE kind = 'attachment' AND media_id = OLD.id;
+    END;
+    """)
+
+    static let migration27 = Migration(version: 27, sql: """
+    CREATE TABLE subtitle_cover (
+        work_id INTEGER PRIMARY KEY REFERENCES work(id) ON DELETE CASCADE,
+        profile_json TEXT NOT NULL
+    );
+    """)
 
     /// Keep each collection's existing insertion order; new items append after custom ordering.
     static let migration26 = Migration(version: 26, sql: """

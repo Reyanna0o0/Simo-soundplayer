@@ -317,12 +317,14 @@ public final class LibraryRepository {
         var params: [SQLValue] = [.integer(sourceID)]
         params.append(contentsOf: paths.map { SQLValue.text($0) })
         let absent = "source_id = ?" + (paths.isEmpty ? "" : " AND folder_rel NOT IN (\(placeholders))")
-        let removable = absent + " AND NOT EXISTS (SELECT 1 FROM work_attachment a WHERE a.work_id = work.id AND a.asset_relative_path IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM track t WHERE t.work_id = work.id AND t.asset_relative_path IS NOT NULL)"
+        let linkedWorkGuard = db.userVersion >= 28 ? " AND NOT EXISTS (SELECT 1 FROM media_file_link f WHERE f.work_id = work.id)" : ""
+        let linkedTrackGuard = db.userVersion >= 28 ? " AND NOT EXISTS (SELECT 1 FROM media_file_link f WHERE f.kind = 'track' AND f.media_id = track.id)" : ""
+        let removable = absent + linkedWorkGuard + " AND NOT EXISTS (SELECT 1 FROM work_attachment a WHERE a.work_id = work.id AND a.asset_relative_path IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM track t WHERE t.work_id = work.id AND t.asset_relative_path IS NOT NULL)"
         return try db.transaction {
             let count = try db.queryInt("SELECT COUNT(*) FROM work WHERE \(removable)", params) ?? 0
             try db.execute("DELETE FROM work WHERE \(removable)", params)
             // 原目录消失时，独立添加的曲目保留，旧目录里的失效曲目照常清理。
-            try db.execute("DELETE FROM track WHERE asset_relative_path IS NULL AND work_id IN (SELECT id FROM work WHERE \(absent))", params)
+            try db.execute("DELETE FROM track WHERE asset_relative_path IS NULL\(linkedTrackGuard) AND work_id IN (SELECT id FROM work WHERE \(absent))", params)
             return count
         }
     }
@@ -363,6 +365,7 @@ public final class LibraryRepository {
             let hidden = db.userVersion >= 13 ? try excludedFiles(workID: workID, kind: "track") : []
             let tracks = candidates.filter { !hidden.contains($0.relativePath ?? $0.fileName) }
             let existing = try self.tracks(workID: workID).filter { $0.assetRelativePath == nil }
+            let linked = try mediaFileLinks(workID: workID)
             let folderPath = try db.query("SELECT folder_path FROM work WHERE id = ?", [.integer(workID)])
                 .first?.string("folder_path")
             let folderPrefix = folderPath.map { $0.hasSuffix("/") ? $0 : $0 + "/" }
@@ -390,6 +393,7 @@ public final class LibraryRepository {
                     previous = candidates[0]
                 }
                 let previousID = previous.flatMap { obsolete.remove($0.id) }
+                if let previousID, linked[.track(previousID)] != nil { continue }
                 let params: [SQLValue] = [
                     previousID.map { .integer($0) } ?? .null,
                     .integer(workID),
@@ -427,7 +431,7 @@ public final class LibraryRepository {
                     params
                 )
             }
-            for id in obsolete {
+            for id in obsolete where linked[.track(id)] == nil {
                 try db.execute("DELETE FROM track WHERE id = ?", [.integer(id)])
             }
         }

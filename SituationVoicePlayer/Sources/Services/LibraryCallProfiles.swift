@@ -41,6 +41,7 @@ extension LibraryStore {
         guard !candidates.isEmpty, let repository else { return }
         do {
             var retained = try repository.allCallProfileAssetPaths()
+            retained.formUnion(try repository.allSubtitleCoverAssetPaths())
             let authors = try repository.creators()
             retained.formUnion(authors.flatMap { [$0.avatarAssetPath, $0.coverAssetPath].compactMap { $0 } })
             let works = try repository.works()

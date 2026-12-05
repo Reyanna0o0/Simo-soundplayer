@@ -74,15 +74,16 @@ extension LibraryRepository {
         }
         let excludedWorks = try excludedWorkPaths(sourceID: sourceID)
         for work in try works(sourceID: sourceID) where !excludedWorks.contains(work.folderRelativePath) {
+            let linked = try mediaFileLinks(workID: work.id)
             let allTracks = try tracks(workID: work.id)
             let allAttachments = try attachmentRecords(workID: work.id)
             let hiddenTracks = try excludedFiles(workID: work.id, kind: "track")
             let sourceTracks = allTracks.filter {
-                $0.assetRelativePath == nil && !hiddenTracks.contains(Self.sourceRelativePath($0, work: work))
+                $0.assetRelativePath == nil && linked[.track($0.id)] == nil && !hiddenTracks.contains(Self.sourceRelativePath($0, work: work))
             }
             let hiddenAttachments = try excludedFiles(workID: work.id, kind: "attachment")
             let sourceAttachments = allAttachments.filter {
-                $0.assetRelativePath == nil && !hiddenAttachments.contains($0.attachment.relativePath)
+                $0.assetRelativePath == nil && linked[.attachment($0.id)] == nil && !hiddenAttachments.contains($0.attachment.relativePath)
             }
             guard let scanned = byFolder[work.folderRelativePath]?.first else {
                 // Existing synchronization already preserves works made only
@@ -113,8 +114,9 @@ extension LibraryRepository {
             throw LibraryRelinkingError.duplicateMapping
         }
         let hidden = try excludedFiles(workID: workID, kind: "attachment")
+        let linked = try mediaFileLinks(workID: workID)
         for record in try attachmentRecords(workID: workID)
-        where record.assetRelativePath == nil && !hidden.contains(record.attachment.relativePath) {
+        where record.assetRelativePath == nil && linked[.attachment(record.id)] == nil && !hidden.contains(record.attachment.relativePath) {
             guard let found = byPath[record.attachment.relativePath]?.first,
                   found.kind == record.attachment.kind else {
                 throw LibraryRelinkingError.missingScannedItem(record.attachment.fileName)
@@ -238,6 +240,8 @@ extension LibraryRepository {
                 }
             }
 
+            for mapping in mappings { try removeMediaFileLink(.track(mapping.trackID)) }
+            for mapping in attachmentMappings { try removeMediaFileLink(.attachment(mapping.attachmentID)) }
             let sourceID = try saveSource(destinationSource)
             let occupied = try db.query("""
                 SELECT id FROM work WHERE id != ? AND source_id = ?
