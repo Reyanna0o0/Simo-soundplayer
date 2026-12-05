@@ -1588,5 +1588,9 @@
   "黑色填边": "Black Borders",
   "默认分类": "Default Category",
   "默认分类用于接收其他分类的内容，可改名和排序。": "The default category receives content from other categories. You can rename and reorder it.",
-  "默认无声。可选择媒体库音频或已保存的摘选，从开头播放最多 10 秒；不会计入收听记录。播放作品、进入后台或耳机断开时停止。其他 App 正在播放声音时，冷启动保持无声。": "Silent by default. Choose library audio or a saved clip to play up to 10 seconds from the start, without adding listening history. Playback stops when you play a work, leave the app, or disconnect headphones. A fresh launch stays silent if another app is playing audio."
+  "默认无声。可选择媒体库音频或已保存的摘选，从开头播放最多 10 秒；不会计入收听记录。播放作品、进入后台或耳机断开时停止。其他 App 正在播放声音时，冷启动保持无声。": "Silent by default. Choose library audio or a saved clip to play up to 10 seconds from the start, without adding listening history. Playback stops when you play a work, leave the app, or disconnect headphones. A fresh launch stays silent if another app is playing audio.",
+  "点时间可滚动选择，也可用下方按钮微调。调整时间不会修改原字幕。": "Tap a time to use the wheels, or fine-tune with the buttons below. This does not change the original subtitles.",
+  "从开始位置试听": "Preview from Start",
+  "暂停试听": "Pause Preview",
+  "正在试听": "Previewing"
 }

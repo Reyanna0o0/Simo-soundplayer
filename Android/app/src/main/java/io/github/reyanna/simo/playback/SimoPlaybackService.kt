@@ -112,6 +112,7 @@ class SimoPlaybackService : MediaSessionService() {
     private var priorWasPlaying = false
     private var volume = 0f
     private var hasFocus = false
+    private var reprepareAfterInterruption = false
     private var launchPlayer: ExoPlayer? = null
     private var launchTask: Job? = null
     private var fadeTask: Job? = null
@@ -396,13 +397,25 @@ class SimoPlaybackService : MediaSessionService() {
         hasFocus = audio.requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         if (!hasFocus) { error = "无法取得音频播放权限，请稍后重试。"; protection.endPlayback("media"); publish(); return }
         error = null
-        if (engine.playbackState == Player.STATE_IDLE) engine.prepare()
+        prepareEngineForResume()
         fadeGain = 0f; applyProtection(); engine.play()
         fadeTask = scope.launch {
             repeat(5) { step -> delay(36); fadeGain = (step + 1) / 5f; applyProtection() }
             fadeTask = null
         }
         publish()
+    }
+
+    private fun prepareEngineForResume() {
+        if (engine.mediaItemCount == 0) return
+        if (reprepareAfterInterruption) {
+            val index = engine.currentMediaItemIndex
+            val position = engine.currentPosition
+            engine.stop()
+            engine.seekTo(index, position)
+        }
+        if (engine.playbackState == Player.STATE_IDLE) engine.prepare()
+        reprepareAfterInterruption = false
     }
 
     fun pauseExplicitly(fade: Boolean = true) {
@@ -433,6 +446,7 @@ class SimoPlaybackService : MediaSessionService() {
                 pendingAutoplay = false; networkRecovery.cancelPlaybackIntent()
                 fadeTask?.cancel(); pausePending = false; fadeGain = 1f
                 accountListening(); interruption.begin(current?.occurrenceId, wantedBeforeInterruption)
+                reprepareAfterInterruption = engine.mediaItemCount > 0
                 engine.pause(); protection.interrupt(); hasFocus = false
                 if (change == AudioManager.AUDIOFOCUS_LOSS) interruption.cancelPlaybackIntent()
                 applyProtection(); savePosition()
@@ -440,7 +454,7 @@ class SimoPlaybackService : MediaSessionService() {
             AudioManager.AUDIOFOCUS_GAIN -> {
                 hasFocus = true
                 if (!playbackLocked && interruption.end(current?.occurrenceId, true, PlaybackRuntime.appActive)) {
-                    protection.beginPlayback("media", SystemClock.elapsedRealtime()); applyProtection(); engine.play()
+                    protection.beginPlayback("media", SystemClock.elapsedRealtime()); applyProtection(); prepareEngineForResume(); engine.play()
                 }
             }
         }

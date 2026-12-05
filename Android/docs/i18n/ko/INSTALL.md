@@ -1,14 +1,14 @@
 # Android 설치 및 업데이트
 
-> Simo Android 0.1.5 Beta 2 · `0.1.5-android.6-dev`(versionCode 6) · [릴리스 태그 `v0.1.5-android-beta.2`](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.2)
+> Simo Android 0.1.5 Beta 3 · `0.1.5-android.7-dev`(versionCode 7) · [릴리스 태그 `v0.1.5-android-beta.3`](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.3)
 
-**[APK 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/Simo-0.1.5-android.6-dev.apk)** · [해당 소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/simo-0.1.5-android-beta.2-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/SHA256SUMS.txt)
+**[APK 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/Simo-0.1.5-android.7-dev.apk)** · [해당 소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/simo-0.1.5-android-beta.3-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/SHA256SUMS.txt)
 
 [简体中文](../../INSTALL.md) · [繁體中文](../zh-Hant/INSTALL.md) · [English](../en/INSTALL.md) · [日本語](../ja/INSTALL.md)
 
 Android 10 이상의 ARM64 또는 ARMv7 휴대폰이 필요합니다. 설치 파일은 **APK**입니다. iOS IPA나 소스 ZIP은 Android에 직접 설치할 수 없습니다.
 
-1. [Simo-0.1.5-android.6-dev.apk](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/Simo-0.1.5-android.6-dev.apk)를 다운로드하고 [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/SHA256SUMS.txt)에 있는 같은 파일명의 SHA-256과 대조합니다. 소스 ZIP은 앱 빌드용이며 휴대폰에 직접 설치하는 파일이 아닙니다.
+1. [Simo-0.1.5-android.7-dev.apk](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/Simo-0.1.5-android.7-dev.apk)를 다운로드하고 [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/SHA256SUMS.txt)에 있는 같은 파일명의 SHA-256과 대조합니다. 소스 ZIP은 앱 빌드용이며 휴대폰에 직접 설치하는 파일이 아닙니다.
 2. 휴대폰 파일 관리자나 다운로드 목록에서 APK를 엽니다. 요청이 표시되면 해당 브라우저 또는 파일 관리자에 ‘알 수 없는 앱 설치’를 허용한 뒤 설치로 돌아갑니다.
 3. 같은 서명의 Simo Android 개발 버전이 설치되어 있다면 덮어써서 업데이트합니다. **먼저 삭제하지 마세요.** 앱을 삭제하면 앱 내부 데이터도 삭제됩니다. 서명이 다르거나 업데이트가 거부되면 기존 앱과 오류 메시지 전체를 보존하고 패키지 출처와 서명을 확인하세요.
 4. Simo를 열고 원본을 보관할 수 있는 테스트 오디오로 가져오기, 재생, 자막, 클립을 확인합니다. 파일 접근 권한은 Android 선택 화면에서 부여하고 네트워크 소스는 설정에서 별도로 추가합니다.

@@ -1,10 +1,10 @@
 {
   "date": "2026-12-05",
-  "source": "iOS build 44 full-feature baseline plus Android port additions / android.6-dev",
+  "source": "iOS build 46 full-feature baseline plus Android port additions / android.7-dev",
   "scope": "UI and MainActivity direct literal text() calls; literal labels and error fallbacks inside dynamic text(...) expressions; LocalImportKind, StatisticsModule and SubtitlePipContentStatus enum labels; explicitly reviewed recovery, PiP, image/cache, import, relink, PDF, attachment/document, subtitle export, ordering and backup errors, including the nine allowed runtime audio templates. Arbitrary runtime errors, database values, user content, and Android system UI are outside this lexical audit.",
   "directLiteralKeys": 618,
-  "dynamicLabelKeys": 374,
-  "requiredKeys": 911,
+  "dynamicLabelKeys": 378,
+  "requiredKeys": 913,
   "dynamicLabels": [
     "24 小时时段",
     "HTTP 请填写一个音频文件的直接地址，不支持网页列表。",
@@ -45,6 +45,7 @@
     "今年",
     "从作品移除",
     "从头阅读",
+    "从开始位置试听",
     "从文件选择图片",
     "从文件选择图片或视频",
     "以下 PDF 需要导入后手动核对：",
@@ -133,6 +134,7 @@
     "已有字幕继续显示。首次添加台本的音轨会直接显示新台本。",
     "已有待完成的恢复。",
     "年度报告",
+    "开始",
     "开始须早于音频结尾，结束须晚于开始并位于音频内。",
     "当前安装包无法解码「{#0}」，请检查设备架构与音频格式。",
     "当前无法打开视频预览，请等待资料操作完成后重试。",
@@ -224,6 +226,7 @@
     "暂停",
     "暂停字幕",
     "暂停播放",
+    "暂停试听",
     "更换封面",
     "最近 30 天",
     "最近 7 天",
@@ -301,6 +304,7 @@
     "管理分类",
     "米白",
     "紫色",
+    "结束",
     "统计范围：仅个人音声",
     "统计范围：仅社团作品",
     "统计范围：合并（个人音声 + 社团作品）",
@@ -383,31 +387,31 @@
   ],
   "locales": {
     "zh-Hans": {
-      "originalKeys": 1590,
+      "originalKeys": 1594,
       "androidKeys": 396,
       "missing": [],
       "placeholderMismatches": []
     },
     "zh-Hant": {
-      "originalKeys": 1590,
+      "originalKeys": 1594,
       "androidKeys": 396,
       "missing": [],
       "placeholderMismatches": []
     },
     "en": {
-      "originalKeys": 1590,
+      "originalKeys": 1594,
       "androidKeys": 396,
       "missing": [],
       "placeholderMismatches": []
     },
     "ja": {
-      "originalKeys": 1590,
+      "originalKeys": 1594,
       "androidKeys": 396,
       "missing": [],
       "placeholderMismatches": []
     },
     "ko": {
-      "originalKeys": 1590,
+      "originalKeys": 1594,
       "androidKeys": 396,
       "missing": [],
       "placeholderMismatches": []

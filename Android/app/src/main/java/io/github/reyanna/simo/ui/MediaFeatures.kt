@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -262,21 +263,18 @@ fun ClipScreen(repository: SimoRepository, playback: PlaybackSnapshot, cues: Lis
         }, valueRange = 0f..duration.toFloat(), modifier = Modifier.padding(horizontal = 16.dp), enabled = !formBusy)
         SimoGroupedCard(Modifier.padding(16.dp)) {
             SimoSectionLabel(t.text("摘取时间"))
-            @Composable fun timeButton(label: String, value: Long, endpoint: String, modifier: Modifier) {
-                SimoPillButton("${t.text(label)}  ${SubtitleTime.vtt(value)}", { if (!formBusy) editingTime = endpoint }, modifier, !formBusy)
+            val range = ClipRange(begin ?: 0, finish ?: 0)
+            val valid = begin != null && finish != null && range.valid(duration)
+            ClipTimeControls(range, duration, !formBusy, { editingTime = it }) { adjusted ->
+                start = SubtitleTime.vtt(adjusted.startMs); end = SubtitleTime.vtt(adjusted.endMs)
             }
-            if (SimoDynamicType.isAccessibility) Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                timeButton("开始", begin ?: 0, "start", Modifier.fillMaxWidth())
-                timeButton("结束", finish ?: 0, "end", Modifier.fillMaxWidth())
-            } else Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                timeButton("开始", begin ?: 0, "start", Modifier.weight(1f))
-                timeButton("结束", finish ?: 0, "end", Modifier.weight(1f))
-            }
+            item?.uri?.let { uri -> ClipPreviewButton(uri, range, valid && !formBusy && !item.isNetworkAudio,
+                onError, Modifier.fillMaxWidth().padding(16.dp)) }
             if (begin != null && finish != null && begin >= 0 && finish > begin && finish <= duration)
                 SimoControlText("${t.text("摘取时长")} ${SubtitleTime.vtt(finish - begin)}", Modifier.padding(16.dp))
             else SimoText(t.text("结束时间需晚于开始时间，且不能超过音频结尾。"), Modifier.padding(16.dp), color = Color(0xFFC63535))
         }
-        SimoText(t.text("点开始或结束时间，滚动微调。调整时间不会修改原字幕。"), Modifier.padding(horizontal = 24.dp), style = SimoTheme.typography.footnote, color = SimoTheme.colors.secondary)
+        SimoText(t.text("点时间可滚动选择，也可用下方按钮微调。调整时间不会修改原字幕。"), Modifier.padding(horizontal = 24.dp), style = SimoTheme.typography.footnote, color = SimoTheme.colors.secondary)
         SegmentedChoices(ExportFormat.entries.map { it.name to it.name }, format.name, Modifier.padding(16.dp)) { if (!formBusy) format = ExportFormat.valueOf(it) }
         groups.forEach { entry -> ChoiceRow(entry.name, group == entry.id) { if (!formBusy) group = entry.id } }
         if (SimoDynamicType.isAccessibility) Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -308,7 +306,33 @@ fun ClipScreen(repository: SimoRepository, playback: PlaybackSnapshot, cues: Lis
         }, Modifier.padding(16.dp), (!creatingGroup && begin != null && finish != null && finish > begin && begin >= 0 && finish <= duration && title.isNotBlank() && group > 0) || exporting)
     } } }
     editingTime?.let { endpoint -> SubtitleTimeWheel(t.text(if (endpoint == "start") "选择开始位置" else "选择结束位置"),
-        if (endpoint == "start") begin ?: 0 else finish ?: 0, 0L..duration.coerceAtLeast(0), duration,
+        if (endpoint == "start") begin ?: 0 else finish ?: 0,
+        if (endpoint == "start") 0L..((finish ?: duration) - 1).coerceAtLeast(0) else ((begin ?: 0) + 1).coerceAtMost(duration)..duration, duration,
         onDismiss = { editingTime = null }, onSelect = { value -> if (!formBusy) { if (endpoint == "start") start = SubtitleTime.vtt(value) else end = SubtitleTime.vtt(value) }; editingTime = null }) }
 
+}
+
+@Composable internal fun ClipTimeControls(range: ClipRange, duration: Long, enabled: Boolean,
+    onEdit: (String) -> Unit, onChange: (ClipRange) -> Unit) {
+    val t = LocalStrings.current
+    listOf("start", "end").forEach { endpoint ->
+        val value = if (endpoint == "start") range.startMs else range.endMs
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SimoPillButton("${t.text(if (endpoint == "start") "开始" else "结束")}  ${SubtitleTime.vtt(value)}",
+                { onEdit(endpoint) }, Modifier.fillMaxWidth().testTag("clipTime-$endpoint"), enabled)
+            val steps = listOf(-500L, -100L, 100L, 500L)
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val rows = steps.chunked(if (SimoDynamicType.isAccessibility || maxWidth < 392.dp) 2 else 4)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    rows.forEach { deltas -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        deltas.forEach { delta ->
+                            val next = if (endpoint == "start") range.nudgeStart(delta) else range.nudgeEnd(delta, duration.coerceAtLeast(0))
+                            SimoPillButton(if (delta < 0) "−${-delta / 1000.0}s" else "+${delta / 1000.0}s",
+                                { onChange(next) }, Modifier.weight(1f).testTag("clipNudge-$endpoint-$delta"), enabled && next != range)
+                        }
+                    } }
+                }
+            }
+        }
+    }
 }

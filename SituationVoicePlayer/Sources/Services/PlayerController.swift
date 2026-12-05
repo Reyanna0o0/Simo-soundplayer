@@ -80,6 +80,31 @@ final class PlayerController: ObservableObject {
 
     // 收起播放器仍保留起点；换曲时清除，避免用错原音频。
     @Published private(set) var clipStartMS: Int?
+    struct ClipAudition: Equatable {
+        let id = UUID()
+        let itemID: UUID
+        let endMS: Int
+    }
+    @Published private(set) var clipAudition: ClipAudition?
+
+    /// Schedule only the selected audio frames, so previewing the track's tail
+    /// cannot advance the queue or trigger single-track repeat.
+    func auditionClip(itemID: UUID, startMS: Int, endMS: Int) -> UUID? {
+        guard !libraryBackupLocksPlayback, currentItem?.id == itemID, !isVideo, !isNetworkAudio, videoPreviewToken == nil,
+              startMS >= 0, startMS < endMS, endMS <= durationMS else { return nil }
+        pause(immediately: true)
+        seek(to: startMS)
+        let audition = ClipAudition(itemID: itemID, endMS: endMS)
+        clipAudition = audition
+        resume()
+        guard isPlaying else { clipAudition = nil; return nil }
+        return audition.id
+    }
+
+    func cancelClipAudition(_ id: UUID?) {
+        guard let id, clipAudition?.id == id else { return }
+        pause(immediately: true)
+    }
     func markClipStart() {
         guard let currentItem, !currentItem.isSavedClip, !currentItem.isVideo, !currentItem.isNetworkAudio else { return }
         clipStartMS = capturePositionMS
@@ -444,6 +469,7 @@ final class PlayerController: ObservableObject {
 
     func pause(immediately: Bool = false) {
         guard videoPreviewToken == nil else { return }
+        if clipAudition != nil { clipAudition = nil }
         if callPhase == .connecting { endCall(); return }
         // Pause wins over both interruption recovery and already queued
         // remote/PiP Play callbacks, even if the engine is already stopped.
@@ -520,6 +546,7 @@ final class PlayerController: ObservableObject {
             errorMessage = error.localizedDescription
             return
         }
+        errorMessage = nil
         isPlaying = true
         clock.play()
         startTicker()
@@ -590,6 +617,7 @@ final class PlayerController: ObservableObject {
 
     func seek(to positionMS: Int) {
         guard !libraryBackupLocksPlayback, videoPreviewToken == nil else { return }
+        if clipAudition != nil { clipAudition = nil }
         let target = durationMS > 0 ? min(max(0, positionMS), durationMS) : max(0, positionMS)
         if isNetworkAudio {
             checkpointListening(ending: true)
@@ -927,6 +955,7 @@ final class PlayerController: ObservableObject {
                                     networkPrevious: NetworkAudioPlaybackEngine.IdentityEvidence? = nil) {
         guard !libraryBackupLocksPlayback else { return }
         guard !autoplay || videoPreviewToken == nil else { return }
+        if clipAudition != nil { clipAudition = nil }
         if autoplay { OpeningVoicePlayer.shared.stop() }
         else { SpeakerProtection.shared.endPlayback(owner: "main") }
         checkpointListening(ending: true)
@@ -1073,6 +1102,11 @@ final class PlayerController: ObservableObject {
 
     private func handleTrackFinished() {
         guard videoPreviewToken == nil, isPlaying, isVideo || isNetworkAudio || engine.isEngineRunning else { return }
+        if let audition = clipAudition, audition.itemID == currentItem?.id {
+            pause(immediately: true)
+            seek(to: audition.endMS)
+            return
+        }
         persistPosition(finalPositionReached: true)
         // 拦在推进队列之前，单曲循环也应在此处停住。
         if sleepTimer.shouldStop(at: .now, finishedItemID: currentItem?.id) {
@@ -1242,7 +1276,8 @@ final class PlayerController: ObservableObject {
             try session.setActive(true)
             ownsAudioSession = true
             SpeakerProtection.shared.beginPlayback(owner: "main")
-            try engine.play(fromMilliseconds: position, fadeIn: fadeDuration)
+            try engine.play(fromMilliseconds: position, fadeIn: clipAudition == nil ? fadeDuration : 0,
+                            endingAtMilliseconds: clipAudition?.endMS)
             interruptionState.requestPlayback(itemID: currentItem?.id)
             beginListening()
         } catch {
@@ -1331,6 +1366,7 @@ final class PlayerController: ObservableObject {
             interruptionState.begin(itemID: currentItem?.id, wasPlaying: isPlaying)
             invalidatePendingPlaybackCommands()
             pausePlayback(fadeOut: 0)
+            if !isVideo && !isNetworkAudio { engine.prepareForInterruptionRecovery() }
         case .ended:
             let options = (info[AVAudioSessionInterruptionOptionKey] as? UInt) ?? 0
             let mayResume = interruptionState.end(itemID: currentItem?.id,

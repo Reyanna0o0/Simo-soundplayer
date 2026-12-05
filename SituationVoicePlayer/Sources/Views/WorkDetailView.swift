@@ -6,11 +6,34 @@ struct WorkDetailView: View {
     enum Presentation { case collection, personal }
 
     let work: WorkRecord
-    @ObservedObject var store: LibraryStore
+    let store: LibraryStore
     var presentation: Presentation = .collection
 
     @EnvironmentObject private var player: PlayerController
     @EnvironmentObject private var subtitles: SubtitleController
+
+    var body: some View {
+        WorkDetailContent(work: work, store: store, presentation: presentation,
+                          player: player, subtitles: subtitles)
+            .equatable()
+    }
+}
+
+/// Playback is only used by actions here. Its 100 ms clock must not rebuild
+/// the detail toolbar (including an open system menu) or requery every row.
+private struct WorkDetailContent: View, Equatable {
+    typealias Presentation = WorkDetailView.Presentation
+    let work: WorkRecord
+    @ObservedObject var store: LibraryStore
+    let presentation: Presentation
+    let player: PlayerController
+    let subtitles: SubtitleController
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.work == rhs.work && lhs.store === rhs.store && lhs.presentation == rhs.presentation
+            && lhs.player === rhs.player && lhs.subtitles === rhs.subtitles
+    }
+
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var sections: [WorkMediaSection] = []

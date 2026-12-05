@@ -167,6 +167,10 @@ struct LibraryView: View {
             .task {
                 #if DEBUG
                 await runSeedIfRequested()
+                if CommandLine.arguments.contains("-checkPlaybackRecovery") {
+                    await DebugPlaybackRecoveryChecks.run()
+                    return
+                }
                 // 调试：`-openFirstWork` 直接进入第一个作品，方便截图验证
                 if CommandLine.arguments.contains("-openFirstWork"), let first = store.works.first {
                     selectedWork = first

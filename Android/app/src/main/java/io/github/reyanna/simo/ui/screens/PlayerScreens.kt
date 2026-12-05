@@ -121,7 +121,9 @@ fun PlayerScreen(state: PlaybackSnapshot, work: WorkRecord?, cues: List<Subtitle
                  settings: Map<String, String> = emptyMap(), cueLoading: Boolean = false, cueError: String? = null) {
     val t = LocalStrings.current
     val colors = SimoTheme.colors
-    val currentCue = cues.lastOrNull { it.contains(state.positionMs) }
+    val timedCues = remember(cues) { cues.filter { it.hasTiming }.sortedBy { it.startMs } }
+    val currentCue = timedCues.lastOrNull { it.contains(state.positionMs) }
+        ?: timedCues.lastOrNull { it.startMs <= state.positionMs } ?: timedCues.firstOrNull()
     val offersSubtitles = state.current?.let { !it.isVideo && (!it.isSavedClip || cues.isNotEmpty()) } == true
     val subtitleSize = settings["subtitle.fullScreen.fontSize"]?.toFloatOrNull()?.coerceIn(12f, 30f) ?: 17f
     if (pip) {

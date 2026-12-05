@@ -50,6 +50,8 @@ final class AudioPlaybackEngine {
     private var totalFrames: AVAudioFramePosition = 0
     /// 本次 play 的起点（帧），seek 会改它
     private var seekFrame: AVAudioFramePosition = 0
+    private var segmentEndFrame: AVAudioFramePosition?
+    private var recoveryURL: URL?
     private var scheduledGeneration = 0
     private(set) var durationMS: Int = 0
 
@@ -102,6 +104,12 @@ final class AudioPlaybackEngine {
     // MARK: - 生命周期
 
     var isEngineRunning: Bool { engine.isRunning }
+
+    /// Calls can invalidate the node/decoder configuration even though the file
+    /// and queue still exist. Reopen and reconnect on the next allowed Play.
+    func prepareForInterruptionRecovery() {
+        if let file { recoveryURL = file.url }
+    }
 
     private func startEngineIfNeeded() throws {
         guard !engine.isRunning else { return }
@@ -174,10 +182,23 @@ final class AudioPlaybackEngine {
 
     // MARK: - 播放控制
 
-    func play(fromMilliseconds startMS: Int = 0, fadeIn: Double = 0) throws {
-        guard file != nil else { return }
+    func play(fromMilliseconds startMS: Int = 0, fadeIn: Double = 0, endingAtMilliseconds endMS: Int? = nil) throws {
+        if let url = recoveryURL {
+            do { try load(url: url) }
+            catch {
+                // load() closes the previous file. Keep the retry location if
+                // a provider or session is temporarily unavailable.
+                recoveryURL = url
+                throw error
+            }
+        }
+        guard let file else { return }
         try startEngineIfNeeded()
         seek(toMilliseconds: startMS, playing: false)
+        if let endMS {
+            segmentEndFrame = min(totalFrames, max(seekFrame,
+                AVAudioFramePosition(Double(endMS) * file.processingFormat.sampleRate / 1000)))
+        }
         scheduleFromCurrentPosition()
         player.play()
 
@@ -213,12 +234,15 @@ final class AudioPlaybackEngine {
         file = nil
         totalFrames = 0
         seekFrame = 0
+        segmentEndFrame = nil
+        recoveryURL = nil
         durationMS = 0
     }
 
     /// 跳转到指定毫秒
     func seek(toMilliseconds positionMS: Int, playing: Bool) {
         guard let file else { return }
+        segmentEndFrame = nil
         let sampleRate = file.processingFormat.sampleRate
         let targetFrames = AVAudioFramePosition(Double(max(0, positionMS)) * sampleRate / 1000)
         seekFrame = min(max(0, targetFrames), totalFrames)
@@ -334,7 +358,7 @@ final class AudioPlaybackEngine {
     /// 从 `seekFrame` 开始排一段音频到播放节点
     private func scheduleFromCurrentPosition() {
         guard let file else { return }
-        let remaining = totalFrames - seekFrame
+        let remaining = (segmentEndFrame ?? totalFrames) - seekFrame
         scheduledGeneration += 1
         let generation = scheduledGeneration
         guard remaining > 0 else {

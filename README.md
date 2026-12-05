@@ -12,22 +12,22 @@
   <a href="https://github.com/Reyanna0o0/Simo-soundplayer/releases"><strong>版本更新</strong></a>
 </p>
 
-<p align="center">iOS 正式版 0.1.4 · iOS 测试版 0.1.5 · Android Beta 2 &nbsp; | &nbsp; iOS / iPadOS 18+ · Android 10+</p>
+<p align="center">iOS 正式版 0.1.4 · iOS 测试版 0.1.5 · Android Beta 3 &nbsp; | &nbsp; iOS / iPadOS 18+ · Android 10+</p>
 <p align="center"><strong>简体中文</strong> · <a href="docs/i18n/zh-Hant/README.md">繁體中文</a> · <a href="docs/i18n/en/README.md">English</a> · <a href="docs/i18n/ja/README.md">日本語</a> · <a href="docs/i18n/ko/README.md">한국어</a></p>
 
 厮磨是一款以作品整理与沉浸式播放为核心的音声播放器，提供 iOS 版与 Android 测试版。个人音声与社团作品分库管理，音频、视频、封面、台本和收听记录集中在同一个地方。无需注册账户，导入自己的收藏，就可以开始收听。
 
 ## 下载版本
 
-| **iOS 0.1.4 正式版 · build 43** | **iOS 0.1.5 测试版 · build 44** |
+| **iOS 0.1.4 正式版 · build 45** | **iOS 0.1.5 测试版 · build 46** |
 | --- | --- |
-| **[下载正式版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-unsigned.ipa)** | **[下载测试版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-unsigned.ipa)** |
-| 新增独立字幕封面、长按图片调整与逐文件失联提示／重新关联。 | 包含相同更新，以及既有 NAS 来源与整库备份／恢复；NAS 尚未真机实测。 |
-| [更新说明](docs/RELEASE_BUILD43.md) · [对应源码](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-source.zip) | [更新说明与限制](docs/RELEASE_BUILD44.md) · [对应源码](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-source.zip) |
+| **[下载正式版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build45/simo-0.1.4-build45-unsigned.ipa)** | **[下载测试版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.5/simo-0.1.5-build46-unsigned.ipa)** |
+| 修复续播字幕与电话中断恢复，增加摘取时间微调和整段试听，改善菜单响应。 | 包含相同更新，以及既有 NAS 来源与整库备份／恢复；NAS 尚未真机实测。 |
+| [更新说明](docs/RELEASE_BUILD45.md) · [对应源码](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build45/simo-0.1.4-build45-source.zip) | [更新说明与限制](docs/RELEASE_BUILD46.md) · [对应源码](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.5/simo-0.1.5-build46-source.zip) |
 
-### Android 0.1.5 Beta 2
+### Android 0.1.5 Beta 3
 
-Android 10 及以上 ARM64 / ARMv7 手机测试版。**[下载 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/Simo-0.1.5-android.6-dev.apk)** · [对应源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/simo-0.1.5-android-beta.2-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/SHA256SUMS.txt) · [发布页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.2)。APK 使用开发调试签名，可直接安装，无需 iOS 自签；真实安卓设备验收仍待完成。
+Android 10 及以上 ARM64 / ARMv7 手机测试版。**[下载 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/Simo-0.1.5-android.7-dev.apk)** · [对应源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/simo-0.1.5-android-beta.3-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/SHA256SUMS.txt) · [发布页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.3)。APK 使用开发调试签名，可直接安装，无需 iOS 自签；真实安卓设备验收仍待完成。
 
 [安装与更新](Android/docs/INSTALL.md) · [构建与验证记录](Android/docs/BUILD_REPORT.md) · [Android 源码说明](Android/README.md)。iOS 正式版继续保留 Latest，上方两个 iOS 下载入口不变。
 
@@ -35,7 +35,9 @@ Android 10 及以上 ARM64 / ARMv7 手机测试版。**[下载 APK](https://gith
 
 **已导入作品有漏轨？** 更新后，在原媒体库重新导入**同一个原始父文件夹**，仍选「整个文件夹算一个作品」，补入遗漏音轨；**不要先删除作品**。重新关联只修改已有音轨路径，不补入漏轨。[修复判断与补漏步骤](docs/FIXES_FOLDER_VARIANTS_RELINK.md)
 
-本次新增的全屏字幕封面可跟随主封面或自选图片，并独立裁剪。长按字幕封面、通话头像与背景即可选图和调整；失联文件各自显示断链图标，重新关联单个文件只记录位置，不复制一份。[操作与验证说明](docs/FEATURES_SUBTITLE_COVER_FILE_LINKS.md)
+此前新增的全屏字幕封面可跟随主封面或自选图片，并独立裁剪。长按字幕封面、通话头像与背景即可选图和调整；失联文件各自显示断链图标，重新关联单个文件只记录位置，不复制一份。[操作与验证说明](docs/FEATURES_SUBTITLE_COVER_FILE_LINKS.md)
+
+本轮同步修复续播字幕、电话中断后的手动播放和菜单响应；确认摘取增加时间微调与整段试听。[修复和验证范围](docs/FIXES_PLAYBACK_CLIP_BUILD45.md)
 
 ## 便捷导入收听
 
@@ -202,4 +204,4 @@ iOS 版目前通过自签方式安装，不是 App Store 下载。
 ---
 
 <p align="center"><strong>把喜欢的声音，收进厮磨。</strong></p>
-<p align="center"><a href="https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-unsigned.ipa">下载 IPA</a> · <a href="docs/INSTALL.md">查看安装教程</a> · <a href="https://github.com/Reyanna0o0/Simo-soundplayer">在 GitHub 收藏项目</a></p>
+<p align="center"><a href="https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build45/simo-0.1.4-build45-unsigned.ipa">下载 IPA</a> · <a href="docs/INSTALL.md">查看安装教程</a> · <a href="https://github.com/Reyanna0o0/Simo-soundplayer">在 GitHub 收藏项目</a></p>

@@ -223,7 +223,7 @@ def placeholders(value):
 
 report = {
     'date': '2026-12-05',
-    'source': 'iOS build 44 full-feature baseline plus Android port additions / android.6-dev',
+    'source': 'iOS build 46 full-feature baseline plus Android port additions / android.7-dev',
     'scope': 'UI and MainActivity direct literal text() calls; literal labels and error fallbacks inside dynamic text(...) expressions; LocalImportKind, StatisticsModule and SubtitlePipContentStatus enum labels; explicitly reviewed recovery, PiP, image/cache, import, relink, PDF, attachment/document, subtitle export, ordering and backup errors, including the nine allowed runtime audio templates. Arbitrary runtime errors, database values, user content, and Android system UI are outside this lexical audit.',
     'directLiteralKeys': len(keys), 'dynamicLabelKeys': len(dynamic), 'requiredKeys': len(required),
     'dynamicLabels': sorted(dynamic), 'locales': {},

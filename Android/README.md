@@ -1,12 +1,12 @@
-# 厮磨 Android · 0.1.5 Beta 2
+# 厮磨 Android · 0.1.5 Beta 3
 
-> Android 10+ ARM64 / ARMv7 测试版 · `0.1.5-android.6-dev`（versionCode 6）· GitHub tag `v0.1.5-android-beta.2`
+> Android 10+ ARM64 / ARMv7 测试版 · `0.1.5-android.7-dev`（versionCode 7）· GitHub tag `v0.1.5-android-beta.3`
 
-**[下载 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/Simo-0.1.5-android.6-dev.apk)** · [对应源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/simo-0.1.5-android-beta.2-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/SHA256SUMS.txt) · [发布页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.2)
+**[下载 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/Simo-0.1.5-android.7-dev.apk)** · [对应源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/simo-0.1.5-android-beta.3-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/SHA256SUMS.txt) · [发布页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.3)
 
 [简体中文安装说明](docs/INSTALL.md) · [繁體中文](docs/i18n/zh-Hant/INSTALL.md) · [English](docs/i18n/en/INSTALL.md) · [日本語](docs/i18n/ja/INSTALL.md) · [한국어](docs/i18n/ko/INSTALL.md)
 
-支持 Android 10 及以上 ARM64 / ARMv7 手机。同步完整功能 iOS build 44 与稳定版 build 43 的本次更新；个人音声、社团作品、字幕、摘选、NAS 和 Android 整库备份保留。具体发布范围与已接受的平台差异见 [发布说明](docs/RELEASE_BETA2.md)。
+支持 Android 10 及以上 ARM64 / ARMv7 手机。同步完整功能 iOS build 46 与稳定版 build 45 的本次更新；个人音声、社团作品、字幕、摘选、NAS 和 Android 整库备份保留。具体发布范围与已接受的平台差异见 [发布说明](docs/RELEASE_BETA3.md)。
 
 本测试 APK 使用开发调试签名，可直接安装，不需要 Apple 账户或 IPA 自签。已有同签名开发版应覆盖更新，保留数据；不要先卸载。Android 备份仅供 Android 使用，不能直接恢复 iOS `.simobackup`。
 

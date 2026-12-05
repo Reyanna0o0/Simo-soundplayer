@@ -6,23 +6,23 @@
 <p align="center"><strong>A personal library for the voices you love.</strong></p>
 <p align="center">Independently developed · All features free for personal, non-commercial use · Source available</p>
 
-<p align="center">iOS / iPadOS 18 or later · Android 10+ Beta 2</p>
+<p align="center">iOS / iPadOS 18 or later · Android 10+ Beta 3</p>
 
-| iOS Stable · v0.1.4 (build 43) | iOS Beta · v0.1.5 (build 44) |
+| iOS Stable · v0.1.4 (build 45) | iOS Beta · v0.1.5 (build 46) |
 | --- | --- |
 | Fixes omitted normal/SEなし edition tracks and relink choices reverting on return. | The same fixes, plus existing NAS access and full-library backup/restore. NAS use on physical devices remains untested. |
-| **[Download stable IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-unsigned.ipa)** | **[Download beta IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-unsigned.ipa)** |
-| [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-source.zip) · [Notes — Simplified Chinese](../../RELEASE_BUILD43.md) | [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-source.zip) · [Notes — Simplified Chinese](../../RELEASE_BUILD44.md) |
+| **[Download stable IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build45/simo-0.1.4-build45-unsigned.ipa)** | **[Download beta IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.5/simo-0.1.5-build46-unsigned.ipa)** |
+| [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build45/simo-0.1.4-build45-source.zip) · [Notes — Simplified Chinese](../../RELEASE_BUILD45.md) | [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.5/simo-0.1.5-build46-source.zip) · [Notes — Simplified Chinese](../../RELEASE_BUILD46.md) |
 
-### Android 0.1.5 Beta 2
+### Android 0.1.5 Beta 3
 
-Beta for Android 10+ ARM64 / ARMv7 phones. **[Download APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/Simo-0.1.5-android.6-dev.apk)** · [Corresponding source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/simo-0.1.5-android-beta.2-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/SHA256SUMS.txt) · [Release page](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.2). The APK uses a development/debug signing key and installs directly, without iOS self-signing. Physical Android device acceptance testing remains incomplete.
+Beta for Android 10+ ARM64 / ARMv7 phones. **[Download APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/Simo-0.1.5-android.7-dev.apk)** · [Corresponding source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/simo-0.1.5-android-beta.3-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/SHA256SUMS.txt) · [Release page](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.3). The APK uses a development/debug signing key and installs directly, without iOS self-signing. Physical Android device acceptance testing remains incomplete.
 
 [Installation and updates](../../../Android/docs/i18n/en/INSTALL.md) · [Build and validation report](../../../Android/docs/BUILD_REPORT.md) · [Android source guide](../../../Android/README.md). The stable iOS release keeps Latest; both iOS downloads above remain available.
 
 The two iOS downloads above are unsigned IPAs and require self-signing. These are two release choices for the same app.
 
-**The iOS beta is a test release. Restoring a backup replaces the entire current library; it does not merge libraries. Full restore on a physical device and use with a household NAS have not completed acceptance testing.** Keep important originals and the existing app. [Beta scope and limits — Simplified Chinese](../../RELEASE_BUILD44.md)
+**The iOS beta is a test release. Restoring a backup replaces the entire current library; it does not merge libraries. Full restore on a physical device and use with a household NAS have not completed acceptance testing.** Keep important originals and the existing app. [Beta scope and limits — Simplified Chinese](../../RELEASE_BUILD46.md)
 
 [Installation guide](INSTALL.md) · [Releases](https://github.com/Reyanna0o0/Simo-soundplayer/releases)
 

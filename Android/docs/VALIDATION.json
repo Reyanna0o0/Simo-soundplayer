@@ -1,10 +1,10 @@
 {
-  "generatedAtUtc": "2026-12-05T03:39:30.195309+00:00",
+  "generatedAtUtc": "2026-12-05T06:02:38.518991+00:00",
   "command": "scripts/check.sh",
   "groups": {
     "core": {
       "counts": {
-        "tests": 214,
+        "tests": 219,
         "failures": 0,
         "errors": 0,
         "skipped": 0
@@ -12,7 +12,7 @@
       "suites": [
         {
           "name": "io.github.reyanna.simo.backup.BackupSchemaTest",
-          "seconds": 0.018,
+          "seconds": 0.011,
           "tests": 3,
           "failures": 0,
           "errors": 0,
@@ -20,7 +20,7 @@
         },
         {
           "name": "io.github.reyanna.simo.backup.RestoreSwapTest",
-          "seconds": 0.123,
+          "seconds": 0.093,
           "tests": 5,
           "failures": 0,
           "errors": 0,
@@ -28,7 +28,7 @@
         },
         {
           "name": "io.github.reyanna.simo.core.ListeningStatisticsTest",
-          "seconds": 0.021,
+          "seconds": 0.014,
           "tests": 5,
           "failures": 0,
           "errors": 0,
@@ -36,7 +36,7 @@
         },
         {
           "name": "io.github.reyanna.simo.core.ScriptDocumentTest",
-          "seconds": 0.066,
+          "seconds": 0.045,
           "tests": 10,
           "failures": 0,
           "errors": 0,
@@ -44,7 +44,7 @@
         },
         {
           "name": "io.github.reyanna.simo.core.SubtitleCoreTest",
-          "seconds": 0.047,
+          "seconds": 0.023,
           "tests": 13,
           "failures": 0,
           "errors": 0,
@@ -60,7 +60,7 @@
         },
         {
           "name": "io.github.reyanna.simo.data.ArtworkAndFileLinksTest",
-          "seconds": 3.567,
+          "seconds": 4.356,
           "tests": 10,
           "failures": 0,
           "errors": 0,
@@ -68,7 +68,7 @@
         },
         {
           "name": "io.github.reyanna.simo.data.CallProfileInheritanceTest",
-          "seconds": 0.072,
+          "seconds": 0.049,
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -76,7 +76,7 @@
         },
         {
           "name": "io.github.reyanna.simo.data.CollectionOrderingAndroidTest",
-          "seconds": 0.075,
+          "seconds": 0.053,
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -84,7 +84,7 @@
         },
         {
           "name": "io.github.reyanna.simo.data.ImportReceiptAndroidTest",
-          "seconds": 0.169,
+          "seconds": 0.108,
           "tests": 4,
           "failures": 0,
           "errors": 0,
@@ -92,7 +92,7 @@
         },
         {
           "name": "io.github.reyanna.simo.data.SharedExportPathsAndroidTest",
-          "seconds": 0.024,
+          "seconds": 0.017,
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -100,7 +100,7 @@
         },
         {
           "name": "io.github.reyanna.simo.data.SubtitleClearAndroidTest",
-          "seconds": 0.045,
+          "seconds": 0.03,
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -108,7 +108,7 @@
         },
         {
           "name": "io.github.reyanna.simo.data.WorkDetailMutationAndroidTest",
-          "seconds": 0.209,
+          "seconds": 0.145,
           "tests": 6,
           "failures": 0,
           "errors": 0,
@@ -116,7 +116,7 @@
         },
         {
           "name": "io.github.reyanna.simo.importing.AutomaticImportAndroidTest",
-          "seconds": 0.72,
+          "seconds": 0.441,
           "tests": 10,
           "failures": 0,
           "errors": 0,
@@ -124,7 +124,7 @@
         },
         {
           "name": "io.github.reyanna.simo.importing.AutomaticImportRulesTest",
-          "seconds": 0.047,
+          "seconds": 0.033,
           "tests": 12,
           "failures": 0,
           "errors": 0,
@@ -132,7 +132,7 @@
         },
         {
           "name": "io.github.reyanna.simo.importing.ImportBoundaryTest",
-          "seconds": 0.002,
+          "seconds": 0.001,
           "tests": 4,
           "failures": 0,
           "errors": 0,
@@ -140,7 +140,7 @@
         },
         {
           "name": "io.github.reyanna.simo.importing.IndividualFileLinkingTest",
-          "seconds": 0.081,
+          "seconds": 0.059,
           "tests": 3,
           "failures": 0,
           "errors": 0,
@@ -148,7 +148,7 @@
         },
         {
           "name": "io.github.reyanna.simo.importing.MediaImportRulesTest",
-          "seconds": 0.007,
+          "seconds": 0.006,
           "tests": 8,
           "failures": 0,
           "errors": 0,
@@ -156,7 +156,7 @@
         },
         {
           "name": "io.github.reyanna.simo.importing.PdfScriptExtractorTest",
-          "seconds": 0.025,
+          "seconds": 0.023,
           "tests": 3,
           "failures": 0,
           "errors": 0,
@@ -164,7 +164,7 @@
         },
         {
           "name": "io.github.reyanna.simo.importing.PersonalAudioRelinkCoordinatorTest",
-          "seconds": 0.175,
+          "seconds": 0.151,
           "tests": 5,
           "failures": 0,
           "errors": 0,
@@ -180,7 +180,7 @@
         },
         {
           "name": "io.github.reyanna.simo.importing.SourceRescanAndroidTest",
-          "seconds": 0.23,
+          "seconds": 0.292,
           "tests": 7,
           "failures": 0,
           "errors": 0,
@@ -188,7 +188,7 @@
         },
         {
           "name": "io.github.reyanna.simo.mediaexport.PcmToolsTest",
-          "seconds": 0.014,
+          "seconds": 0.016,
           "tests": 7,
           "failures": 0,
           "errors": 0,
@@ -196,7 +196,7 @@
         },
         {
           "name": "io.github.reyanna.simo.network.NetworkProtocolTest",
-          "seconds": 4.166,
+          "seconds": 4.169,
           "tests": 11,
           "failures": 0,
           "errors": 0,
@@ -204,7 +204,7 @@
         },
         {
           "name": "io.github.reyanna.simo.playback.AudioSourceReplacementTest",
-          "seconds": 0.001,
+          "seconds": 0.002,
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -220,7 +220,7 @@
         },
         {
           "name": "io.github.reyanna.simo.playback.PlaybackBackupBarrierTest",
-          "seconds": 0.016,
+          "seconds": 0.019,
           "tests": 3,
           "failures": 0,
           "errors": 0,
@@ -228,7 +228,7 @@
         },
         {
           "name": "io.github.reyanna.simo.playback.PlaybackPoliciesTest",
-          "seconds": 0.002,
+          "seconds": 0.004,
           "tests": 8,
           "failures": 0,
           "errors": 0,
@@ -236,7 +236,7 @@
         },
         {
           "name": "io.github.reyanna.simo.playback.TenBandEqualizerTest",
-          "seconds": 0.094,
+          "seconds": 0.061,
           "tests": 8,
           "failures": 0,
           "errors": 0,
@@ -244,7 +244,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.StartupSmokeTest",
-          "seconds": 6.789,
+          "seconds": 5.853,
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -252,7 +252,7 @@
         },
         {
           "name": "io.github.reyanna.simo.spatial.SpatialCacheTest",
-          "seconds": 0.011,
+          "seconds": 0.013,
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -260,7 +260,7 @@
         },
         {
           "name": "io.github.reyanna.simo.ui.AttachmentDocumentTest",
-          "seconds": 0.504,
+          "seconds": 0.445,
           "tests": 6,
           "failures": 0,
           "errors": 0,
@@ -268,8 +268,16 @@
         },
         {
           "name": "io.github.reyanna.simo.ui.AttachmentVideoControllerTest",
-          "seconds": 0.051,
+          "seconds": 0.043,
           "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.ui.ClipPreviewTest",
+          "seconds": 0.005,
+          "tests": 5,
           "failures": 0,
           "errors": 0,
           "skipped": 0
@@ -284,7 +292,7 @@
         },
         {
           "name": "io.github.reyanna.simo.ui.MediaSelectionSessionTest",
-          "seconds": 0.001,
+          "seconds": 0.0,
           "tests": 3,
           "failures": 0,
           "errors": 0,
@@ -292,7 +300,7 @@
         },
         {
           "name": "io.github.reyanna.simo.ui.PdfResourceHandoffTest",
-          "seconds": 0.025,
+          "seconds": 0.02,
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -308,7 +316,7 @@
         },
         {
           "name": "io.github.reyanna.simo.ui.SpatialDepthFieldTest",
-          "seconds": 0.001,
+          "seconds": 0.0,
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -316,7 +324,7 @@
         },
         {
           "name": "io.github.reyanna.simo.ui.SubtitleDocumentExportTest",
-          "seconds": 0.034,
+          "seconds": 0.027,
           "tests": 3,
           "failures": 0,
           "errors": 0,
@@ -324,7 +332,7 @@
         },
         {
           "name": "io.github.reyanna.simo.ui.SubtitleLandscapeLayoutTest",
-          "seconds": 0.001,
+          "seconds": 0.0,
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -340,7 +348,7 @@
         },
         {
           "name": "io.github.reyanna.simo.ui.WorkDetailReorderTest",
-          "seconds": 0.003,
+          "seconds": 0.002,
           "tests": 6,
           "failures": 0,
           "errors": 0,
@@ -356,7 +364,7 @@
         },
         {
           "name": "io.github.reyanna.simo.ui.screens.SubtitlePipLayoutTest",
-          "seconds": 2.729,
+          "seconds": 2.358,
           "tests": 6,
           "failures": 0,
           "errors": 0,
@@ -374,7 +382,7 @@
       "suites": [
         {
           "name": "io.github.reyanna.simo.backup.BackupAndroidTest",
-          "seconds": 11.401,
+          "seconds": 9.809,
           "tests": 8,
           "failures": 0,
           "errors": 0,
@@ -384,7 +392,7 @@
     },
     "ui": {
       "counts": {
-        "tests": 93,
+        "tests": 96,
         "failures": 0,
         "errors": 0,
         "skipped": 0
@@ -392,7 +400,7 @@
       "suites": [
         {
           "name": "io.github.reyanna.simo.playback.UiHostNowPlayingMetadataTest",
-          "seconds": 5.383,
+          "seconds": 3.887,
           "tests": 3,
           "failures": 0,
           "errors": 0,
@@ -400,7 +408,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostAccessibilityTest",
-          "seconds": 5.022,
+          "seconds": 2.832,
           "tests": 5,
           "failures": 0,
           "errors": 0,
@@ -408,7 +416,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostApplicationRenderTest",
-          "seconds": 1.6,
+          "seconds": 0.855,
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -416,7 +424,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostArtworkFileLinksTest",
-          "seconds": 1.465,
+          "seconds": 0.787,
           "tests": 3,
           "failures": 0,
           "errors": 0,
@@ -424,7 +432,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostAttachmentVideoTest",
-          "seconds": 0.682,
+          "seconds": 0.44,
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -432,7 +440,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostCallProfileTest",
-          "seconds": 2.217,
+          "seconds": 1.421,
           "tests": 7,
           "failures": 0,
           "errors": 0,
@@ -440,7 +448,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostEmbeddedCallDraftTest",
-          "seconds": 0.92,
+          "seconds": 0.479,
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -448,7 +456,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostFavoriteNavigationTest",
-          "seconds": 0.693,
+          "seconds": 0.534,
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -456,7 +464,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostFeatureSheetsTest",
-          "seconds": 1.8,
+          "seconds": 1.64,
           "tests": 6,
           "failures": 0,
           "errors": 0,
@@ -464,7 +472,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostLocalImportTest",
-          "seconds": 1.354,
+          "seconds": 0.852,
           "tests": 4,
           "failures": 0,
           "errors": 0,
@@ -472,7 +480,15 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostPdfReadingTest",
-          "seconds": 0.435,
+          "seconds": 0.265,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostPlaybackFixesTest",
+          "seconds": 0.238,
           "tests": 3,
           "failures": 0,
           "errors": 0,
@@ -480,7 +496,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostRenderTest",
-          "seconds": 0.694,
+          "seconds": 0.405,
           "tests": 3,
           "failures": 0,
           "errors": 0,
@@ -488,7 +504,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostReportLoadFailureTest",
-          "seconds": 0.254,
+          "seconds": 0.16,
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -496,7 +512,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostReportReplayTest",
-          "seconds": 0.829,
+          "seconds": 0.471,
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -504,7 +520,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostReportTest",
-          "seconds": 1.112,
+          "seconds": 0.664,
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -512,7 +528,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostScriptImportTest",
-          "seconds": 0.594,
+          "seconds": 0.392,
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -520,7 +536,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostSheetTest",
-          "seconds": 1.148,
+          "seconds": 0.842,
           "tests": 7,
           "failures": 0,
           "errors": 0,
@@ -528,7 +544,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostSubtitleEditorTest",
-          "seconds": 0.812,
+          "seconds": 0.729,
           "tests": 6,
           "failures": 0,
           "errors": 0,
@@ -536,7 +552,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostSubtitleLayoutTest",
-          "seconds": 1.806,
+          "seconds": 1.117,
           "tests": 5,
           "failures": 0,
           "errors": 0,
@@ -544,7 +560,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostSubtitleOperationsTest",
-          "seconds": 0.854,
+          "seconds": 0.606,
           "tests": 5,
           "failures": 0,
           "errors": 0,
@@ -552,30 +568,6 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostSubtitlePipTest",
-          "seconds": 0.835,
-          "tests": 4,
-          "failures": 0,
-          "errors": 0,
-          "skipped": 0
-        },
-        {
-          "name": "io.github.reyanna.simo.smoke.UiHostWorkCollectionReorderTest",
-          "seconds": 0.185,
-          "tests": 4,
-          "failures": 0,
-          "errors": 0,
-          "skipped": 0
-        },
-        {
-          "name": "io.github.reyanna.simo.smoke.UiHostWorkDetailParityTest",
-          "seconds": 0.916,
-          "tests": 6,
-          "failures": 0,
-          "errors": 0,
-          "skipped": 0
-        },
-        {
-          "name": "io.github.reyanna.simo.smoke.UiHostWorkOrganizerTest",
           "seconds": 0.586,
           "tests": 4,
           "failures": 0,
@@ -583,8 +575,32 @@
           "skipped": 0
         },
         {
+          "name": "io.github.reyanna.simo.smoke.UiHostWorkCollectionReorderTest",
+          "seconds": 0.127,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostWorkDetailParityTest",
+          "seconds": 0.599,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "io.github.reyanna.simo.smoke.UiHostWorkOrganizerTest",
+          "seconds": 0.445,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
           "name": "io.github.reyanna.simo.ui.UiHostAttachmentImageAndRtfTest",
-          "seconds": 0.081,
+          "seconds": 0.095,
           "tests": 5,
           "failures": 0,
           "errors": 0,
@@ -602,7 +618,7 @@
       "suites": [
         {
           "name": "io.github.reyanna.simo.smoke.UiHostApplicationRenderTest",
-          "seconds": 9.773,
+          "seconds": 6.174,
           "tests": 1,
           "failures": 0,
           "errors": 0,
@@ -610,7 +626,7 @@
         },
         {
           "name": "io.github.reyanna.simo.smoke.UiHostImeTest",
-          "seconds": 1.202,
+          "seconds": 0.628,
           "tests": 2,
           "failures": 0,
           "errors": 0,
@@ -620,14 +636,14 @@
     }
   },
   "total": {
-    "tests": 318,
+    "tests": 326,
     "failures": 0,
     "errors": 0,
     "skipped": 0
   },
   "lint": {
     "severity": {
-      "Warning": 96
+      "Warning": 97
     },
     "categories": {
       "PictureInPictureIssue": 1,
@@ -644,16 +660,16 @@
       "IconLauncherShape": 1,
       "IconLocation": 1,
       "ViewConstructor": 2,
-      "UseKtx": 46
+      "UseKtx": 47
     }
   },
   "apk": {
-    "apk": "Simo-0.1.5-android.6-dev.apk",
-    "bytes": 251545370,
-    "sha256": "59fb84ff9d56812fd80dca9d39b36fb9e30e59755da06bd184e79b36ee26e2a0",
+    "apk": "Simo-0.1.5-android.7-dev.apk",
+    "bytes": 253252214,
+    "sha256": "4cf928d1988a5e404d52d867eaf1a81a39e6b9161be161ba5ee0c21333475c0e",
     "applicationId": "io.github.reyanna.simo.android",
-    "versionCode": 6,
-    "versionName": "0.1.5-android.6-dev",
+    "versionCode": 7,
+    "versionName": "0.1.5-android.7-dev",
     "minSdk": 29,
     "targetSdk": 36,
     "signature": [
@@ -686,7 +702,7 @@
           16384,
           16384
         ],
-        "zipDataOffset": 86327296
+        "zipDataOffset": 86376448
       },
       {
         "name": "lib/arm64-v8a/libavcodec.so",
@@ -698,7 +714,7 @@
           16384,
           16384
         ],
-        "zipDataOffset": 86343680
+        "zipDataOffset": 86392832
       },
       {
         "name": "lib/arm64-v8a/libavformat.so",
@@ -710,7 +726,7 @@
           16384,
           16384
         ],
-        "zipDataOffset": 87703552
+        "zipDataOffset": 87752704
       },
       {
         "name": "lib/arm64-v8a/libavutil.so",
@@ -722,7 +738,7 @@
           16384,
           16384
         ],
-        "zipDataOffset": 88309760
+        "zipDataOffset": 88358912
       },
       {
         "name": "lib/arm64-v8a/libonnxruntime.so",
@@ -733,7 +749,7 @@
           16384,
           16384
         ],
-        "zipDataOffset": 88784896
+        "zipDataOffset": 88834048
       },
       {
         "name": "lib/arm64-v8a/libonnxruntime4j_jni.so",
@@ -743,7 +759,7 @@
           16384,
           16384
         ],
-        "zipDataOffset": 125108224
+        "zipDataOffset": 125157376
       },
       {
         "name": "lib/arm64-v8a/libsimo_lame.so",
@@ -755,7 +771,7 @@
           16384,
           16384
         ],
-        "zipDataOffset": 125239296
+        "zipDataOffset": 125288448
       },
       {
         "name": "lib/arm64-v8a/libsimo_media.so",
@@ -766,7 +782,7 @@
           16384,
           16384
         ],
-        "zipDataOffset": 125468672
+        "zipDataOffset": 125517824
       },
       {
         "name": "lib/arm64-v8a/libswresample.so",
@@ -777,7 +793,7 @@
           16384,
           16384
         ],
-        "zipDataOffset": 125485056
+        "zipDataOffset": 125534208
       },
       {
         "name": "lib/armeabi-v7a/libandroidx.graphics.path.so",
@@ -788,7 +804,7 @@
           16384,
           16384
         ],
-        "zipDataOffset": 125566976
+        "zipDataOffset": 125616128
       },
       {
         "name": "lib/armeabi-v7a/libavcodec.so",
@@ -800,7 +816,7 @@
           16384,
           16384
         ],
-        "zipDataOffset": 125583360
+        "zipDataOffset": 125632512
       },
       {
         "name": "lib/armeabi-v7a/libavformat.so",
@@ -812,7 +828,7 @@
           16384,
           16384
         ],
-        "zipDataOffset": 126926848
+        "zipDataOffset": 126976000
       },
       {
         "name": "lib/armeabi-v7a/libavutil.so",
@@ -824,7 +840,7 @@
           16384,
           16384
         ],
-        "zipDataOffset": 127533056
+        "zipDataOffset": 127582208
       },
       {
         "name": "lib/armeabi-v7a/libonnxruntime.so",
@@ -835,7 +851,7 @@
           16384,
           16384
         ],
-        "zipDataOffset": 127975424
+        "zipDataOffset": 128024576
       },
       {
         "name": "lib/armeabi-v7a/libonnxruntime4j_jni.so",
@@ -845,7 +861,7 @@
           16384,
           16384
         ],
-        "zipDataOffset": 153780224
+        "zipDataOffset": 153829376
       },
       {
         "name": "lib/armeabi-v7a/libsimo_lame.so",
@@ -857,7 +873,7 @@
           16384,
           16384
         ],
-        "zipDataOffset": 153878528
+        "zipDataOffset": 153927680
       },
       {
         "name": "lib/armeabi-v7a/libsimo_media.so",
@@ -868,7 +884,7 @@
           16384,
           16384
         ],
-        "zipDataOffset": 154091520
+        "zipDataOffset": 154140672
       },
       {
         "name": "lib/armeabi-v7a/libswresample.so",
@@ -879,7 +895,7 @@
           16384,
           16384
         ],
-        "zipDataOffset": 154107904
+        "zipDataOffset": 154157056
       }
     ],
     "commonmark": {
@@ -946,6 +962,8 @@
     "call-framing-narrow-preset.png",
     "call-profile-320-max-draft.png",
     "call-profile-regular-draft.png",
+    "clip-nudges-320-max.png",
+    "clip-nudges-320-normal.png",
     "clip-subtitle-export-320-max.png",
     "compact-callAvatarPreview-320-max.png",
     "compact-callBackgroundPreview-320-max.png",
@@ -988,6 +1006,7 @@
     "report-period-landscape-max.png",
     "report-ranking-320-max.png",
     "report-ranking-landscape-max.png",
+    "resume-compact-subtitle-gap.png",
     "script-import-preview-320-max.png",
     "script-import-preview-landscape-max.png",
     "sheet-editor-320-max.png",

@@ -1591,3 +1591,11 @@
 "的文件操作" = " — file actions";
 "部分本地文件已失联，可点音轨或附件旁的断链图标重新关联。" = "Some local files are missing. Tap the broken-link icon next to a track or attachment to relink it.";
 "文件失联，重新关联" = "File missing, relink";
+
+"点时间可滚动选择，也可用下方按钮微调。调整时间不会修改原字幕。" = "Tap a time to use the wheels, or fine-tune with the buttons below. This does not change the original subtitles.";
+
+"从开始位置试听" = "Preview from Start";
+
+"暂停试听" = "Pause Preview";
+
+"正在试听" = "Previewing";
