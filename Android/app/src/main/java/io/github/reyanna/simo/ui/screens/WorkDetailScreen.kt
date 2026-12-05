@@ -57,6 +57,16 @@ fun WorkDetailScreen(work: WorkRecord, snapshot: LibrarySnapshot, actions: WorkD
     val lifecycle = LocalLifecycleOwner.current
     val list = rememberLazyListState()
     val personal = work.libraryKind == LibraryKind.PERSONAL
+    var fileRevision by remember(work.id) { mutableIntStateOf(0) }
+    DisposableEffect(lifecycle,work.id) {
+        val observer = LifecycleEventObserver { _,event -> if (event == Lifecycle.Event.ON_RESUME) fileRevision++ }
+        lifecycle.lifecycle.addObserver(observer)
+        onDispose { lifecycle.lifecycle.removeObserver(observer) }
+    }
+    val fileStates by produceState<Map<MediaRef,io.github.reyanna.simo.importing.LocalFileAvailability>>(emptyMap(),work.id,snapshot.revision,fileRevision) {
+        value = try { actions.probeFiles() } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled } catch (_: Exception) { emptyMap() }
+    }
+    val localFiles = snapshot.sources.firstOrNull { it.id == work.sourceId }?.kind !in setOf(SourceKind.SMB,SourceKind.HTTP,SourceKind.WEBDAV)
     var options by remember(work.id) { mutableStateOf(false) }
     var removal by remember(work.id) { mutableStateOf(false) }
     var mediaMenu by remember(work.id) { mutableStateOf<MediaRef?>(null) }
@@ -205,6 +215,9 @@ fun WorkDetailScreen(work: WorkRecord, snapshot: LibrarySnapshot, actions: WorkD
                         }
                     }
                 }
+                if (fileStates[ref] == io.github.reyanna.simo.importing.LocalFileAvailability.MISSING) {
+                    SymbolButton(Icons.Outlined.LinkOff,text.text("文件失联，重新关联") + ": " + mediaTitle(ref),Modifier.testTag("mediaFileLinkFailure-${ref.key}")) { actions.onRelinkFile(ref) }
+                }
                 SymbolButton(Icons.Outlined.MoreHoriz, text.text(if (ref is MediaRef.Track) "{#0}的音轨操作" else "{#0}的附件操作", mediaTitle(ref)), Modifier.testTag("workMediaOptions-${ref.key}")) { mediaMenu = ref }
             }
             if (!last) SimoSeparator(Modifier.padding(start = 15.dp))
@@ -293,6 +306,7 @@ fun WorkDetailScreen(work: WorkRecord, snapshot: LibrarySnapshot, actions: WorkD
         }
     } }
     mediaMenu?.let { ref -> SimoChoiceDialog(mediaTitle(ref), { mediaMenu = null }) {
+        if (localFiles) ChoiceRow(text.text("重新关联单个文件")) { mediaMenu = null; actions.onRelinkFile(ref) }
         if (ref is MediaRef.Track) ChoiceRow(text.text("导入字幕文件…")) { mediaMenu = null; actions.onImportSubtitle(ref.id) }
         ChoiceRow(text.text("移到分组")) { mediaMenu = null; moveMedia = ref }
         ChoiceRow(text.text("新建分组…")) { mediaMenu = null; categoryEditor = "" }

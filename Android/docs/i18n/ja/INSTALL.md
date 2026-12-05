@@ -1,14 +1,14 @@
 # Android のインストールと更新
 
-> Simo Android 0.1.5 Beta 1 · `0.1.5-android.5-dev`（versionCode 5）· [リリースタグ `v0.1.5-android-beta.1`](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.1)
+> Simo Android 0.1.5 Beta 2 · `0.1.5-android.6-dev`（versionCode 6）· [リリースタグ `v0.1.5-android-beta.2`](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.2)
 
-**[APK をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/Simo-0.1.5-android.5-dev.apk)** · [対応ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/simo-0.1.5-android-beta.1-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/SHA256SUMS.txt)
+**[APK をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/Simo-0.1.5-android.6-dev.apk)** · [対応ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/simo-0.1.5-android-beta.2-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/SHA256SUMS.txt)
 
 [简体中文](../../INSTALL.md) · [繁體中文](../zh-Hant/INSTALL.md) · [English](../en/INSTALL.md) · [한국어](../ko/INSTALL.md)
 
 Android 10 以降の ARM64 または ARMv7 スマートフォンが必要です。インストールするのは **APK** です。iOS の IPA やソース ZIP は Android に直接インストールできません。
 
-1. [Simo-0.1.5-android.5-dev.apk](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/Simo-0.1.5-android.5-dev.apk)を取得し、[SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/SHA256SUMS.txt) の同名ファイルの SHA-256 と照合します。ソース ZIP はビルド用で、スマートフォンに直接インストールするファイルではありません。
+1. [Simo-0.1.5-android.6-dev.apk](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/Simo-0.1.5-android.6-dev.apk)を取得し、[SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/SHA256SUMS.txt) の同名ファイルの SHA-256 と照合します。ソース ZIP はビルド用で、スマートフォンに直接インストールするファイルではありません。
 2. スマートフォンのファイル管理アプリやダウンロード一覧で APK を開きます。必要に応じて、そのブラウザーまたはファイル管理アプリに「不明なアプリのインストール」を許可し、インストールに戻ります。
 3. 同じ署名の Simo Android 開発版がある場合は上書き更新します。**先にアンインストールしないでください。** App 内のデータが削除されます。署名の不一致や更新失敗が表示された場合は、既存の App とエラー全文を残し、パッケージと署名を確認してください。
 4. Simo を開き、原本を保管できるテスト音声で取り込み、再生、字幕、クリップを確認します。ファイルへのアクセスは Android の選択画面で許可し、ネットワーク接続先は設定から追加します。

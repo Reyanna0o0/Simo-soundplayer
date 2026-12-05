@@ -117,6 +117,7 @@ fun SimoRoot(repository: SimoRepository, controller: MediaController?, pip: Bool
             route = parent.route
         }
     }
+    var singleRelinkRef by remember { mutableStateOf<MediaRef?>(null) }
     fun openRelink() { route = if (library.works.firstOrNull { it.id == selectedWork }?.libraryKind == LibraryKind.PERSONAL) "personalRelink" else "relink" }
     var workLinks by remember(selectedWork) { mutableStateOf<List<WorkDirectLink>>(emptyList()) }
     LaunchedEffect(selectedWork, library.revision) {
@@ -290,7 +291,9 @@ fun SimoRoot(repository: SimoRepository, controller: MediaController?, pip: Bool
                         onBack = ::backToParent, onPlayTrack = { id -> val tracks = library.tracks.filter { it.workId == work.id }; openPlayer(tracks.map { it.mediaRef }, tracks.indexOfFirst { it.id == id }.coerceAtLeast(0)) },
                         onPlayWork = ::playWork, onEditWork = { route = "editWork" }, onToggleFavorite = { sheet = "favorites" },
                         onOpenAttachment = { id -> openDetail("attachment", attachmentId = id) }, onAddMedia = { beginImport(work.libraryKind); appendWorkId = work.id },
-                        onImportScript = { scriptTrackId = null; route = "scriptImport" }, onRelink = ::openRelink, onOrganize = { route = "organize" },
+                        onImportScript = { scriptTrackId = null; route = "scriptImport" }, onRelink = ::openRelink,
+                        onRelinkFile = { singleRelinkRef = it; route = "singleRelink" },
+                        probeFiles = { val refs = repository.localMediaReferences(work.id); withContext(Dispatchers.IO) { refs.mapValues { io.github.reyanna.simo.importing.LocalFileProbe.inspect(context,it.value) } } }, onOrganize = { route = "organize" },
                         onRemove = { removeWork(work, confirmed = true) }, onOpenCreator = { openDetail("creator", creatorId = it) }, imageModel = ::imageModel,
                         onCallProfile = { route = "workCallProfile" },
                         onImportSubtitle = { id -> scriptTrackId = id; route = "scriptImport" },
@@ -307,14 +310,15 @@ fun SimoRoot(repository: SimoRepository, controller: MediaController?, pip: Bool
                     pageRoute == "editWork" && work != null -> {
                         val owner = ProfileOwner("work", work.id)
                         val profile = rememberCallProfileEditorState(owner)
+                        val subtitleCover = remember(work.id) { SubtitleCoverEditorState() }
                         WorkEditorScreen(work, library.creators, onSave = { draft ->
                             profile.saving = true
-                            try { repository.saveWorkWithCallProfile(draft, requireNotNull(profile.profile)); profile.markCommitted(); navigation.dismiss(pageRoute) }
-                            finally { profile.saving = false }
+                            try { subtitleCover.saving = true; repository.saveWorkWithCallProfile(draft, requireNotNull(profile.profile),requireNotNull(subtitleCover.profile)); profile.markCommitted(); subtitleCover.markCommitted(); navigation.dismiss(pageRoute) }
+                            finally { profile.saving = false; subtitleCover.saving = false }
                         }, onCancel = { navigation.dismiss(pageRoute) }, onChooseImage = ::chooseImage, imageModel = ::imageModel,
                             onChooseWorkImage = { receive -> chooseWorkImage(listOf(work.id), 4f / 3f, receive) }, onChoosePhoto = ::choosePhoto,
-                            onRecropImage = ::recropImage, onCreateCreator = ::createCreator, canSaveProfile = profile.canSave,
-                            callProfileContent = { draft -> CallProfileFields(repository, owner, profile, { problem = it }, ::imageModel, workDraft = draft, sourceWorkIds = listOf(work.id)) })
+                            onRecropImage = ::recropImage, onCreateCreator = ::createCreator, canSaveProfile = profile.canSave && subtitleCover.canSave,
+                            callProfileContent = { draft -> SubtitleCoverFields(repository,draft,subtitleCover,::imageModel,{ problem = it }); CallProfileFields(repository, owner, profile, { problem = it }, ::imageModel, workDraft = draft, sourceWorkIds = listOf(work.id), compactImageActions = true) })
                     }
                     pageRoute == "editCreator" -> {
                         val owner = ProfileOwner("creator", selectedCreator)
@@ -340,10 +344,21 @@ fun SimoRoot(repository: SimoRepository, controller: MediaController?, pip: Bool
                         PlayerActions(onClose = ::backToParent, onCall = { route = "call" }, onSubtitles = { route = "subtitles" }, onQueue = { sheet = "queue" },
                             onAudioSettings = { sheet = "audioSettings" }, onFavorite = { selectedWork = playingWork?.id ?: 0; sheet = "favorites" }, onAddPlaylist = { sheet = "addPlaylist" },
                             onSleep = { sheet = "sleep" }, onClip = { clipFromSubtitles = false; if (clipStart == null) clipStart = playback.positionMs else { clipEnd = playback.positionMs; route = "clip" } }, onPip = onPip), clipMarkerStart = clipStart, settings = library.settings)
-                    pageRoute == "subtitles" -> SubtitleScreen(playback, cues, imageModel(playingCover),
+                    pageRoute == "subtitles" -> {
+                        var coverProfile by remember(playingWork?.id) { mutableStateOf<SubtitleCoverProfile?>(null) }
+                        LaunchedEffect(playingWork?.id,library.revision) {
+                            try { coverProfile = playingWork?.let { repository.subtitleCover(it.id) } }
+                            catch (cancelled: CancellationException) { throw cancelled }
+                            catch (failure: Exception) { problem = failure.message; coverProfile = null }
+                        }
+                        val mainCover = if (playingWork?.libraryKind == LibraryKind.PERSONAL) library.creators.firstOrNull { it.id == playingWork.creatorId }?.let { it.effectiveCoverAssetPath ?: it.avatarAssetPath } else playingCover
+                        val inherited = if (coverProfile?.inheritedCrop == null) mainCover else repository.callOriginalImagePath(mainCover)
+                        val subtitleModel = rememberSubtitleCoverModel(repository,coverProfile,imageModel(inherited))
+                        SubtitleScreen(playback, cues, subtitleModel,
                         onClose = { route = "player" }, onEdit = { selectedCue = it; route = "editSubtitle" }, onStyle = { sheet = "subtitleStyle" }, onPip = { sheet = "subtitlePip" },
                         repository = repository, settings = library.settings, onManage = { route = "subtitleManager" },
                         onClipRange = { start, end -> clipFromSubtitles = true; clipStart = start; clipEnd = end; route = "clip" })
+                    }
                     pageRoute == "subtitleManager" -> SubtitleManager(repository, library, playback, onBack = { navigation.dismiss(pageRoute) }, onImport = {
                         selectedWork = playingWork?.id ?: selectedWork; scriptTrackId = (playback.current?.mediaRef as? MediaRef.Track)?.id; route = "scriptImport"
                     }, onError = { problem = it })
@@ -355,6 +370,7 @@ fun SimoRoot(repository: SimoRepository, controller: MediaController?, pip: Bool
                     pageRoute == "import" -> LocalImportScreen(repository, library, importKind, appendWorkId,
                         onBack = { navigation.dismiss(pageRoute) }, onImported = { navigation.dismiss(pageRoute); appendWorkId = null }, onError = { problem = it },
                         onCreateCreator = ::createCreator, onSoundgasm = { route = "soundgasm" }, onNetwork = { route = "network" })
+                    pageRoute == "singleRelink" && singleRelinkRef != null -> IndividualFileRelinkScreen(repository,selectedWork,singleRelinkRef!!,{ navigation.dismiss(pageRoute) },{ problem = it })
                     pageRoute == "personalRelink" -> PersonalAudioRelinkScreen(repository, library, selectedWork, { navigation.dismiss(pageRoute) }, { problem = it }, { route = "relink" })
                     else -> FeatureDestination(pageRoute, repository, library, playback, controller, selectedWork, selectedAttachment,
                         selectedCue, cues, clipStart ?: 0, clipEnd, reportPeriod, onBack = ::backToParent, onPlayer = { openDetail("player") }, onPip = onPip,

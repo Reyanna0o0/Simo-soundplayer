@@ -388,5 +388,11 @@
   "此 RTF 的部分插图损坏或过大，App 内无法显示。可用本机兼容应用查看完整原文件。": "Some illustrations in this RTF are damaged or too large to display in the app. Open the full original file in a compatible local app.",
   "分类名称已存在。": "A group with this name already exists.",
   "分类已变化，请重新打开。": "The groups have changed. Reopen this screen.",
-  "导出内容已失效，请重新选择。": "The export content is no longer available. Please choose it again."
+  "导出内容已失效，请重新选择。": "The export content is no longer available. Please choose it again.",
+  "文件已重新关联。当前播放未能更新，请重新打开这条音轨或视频。": "The file has been relinked. Playback could not be refreshed; please reopen this track or video.",
+  "无法读取所选文件。": "The selected file could not be read.",
+  "网络来源请在 NAS 与网络来源中重新连接。": "Reconnect network sources in NAS & Network Sources.",
+  "请选择全屏字幕封面。": "Please choose a fullscreen subtitle cover.",
+  "请选择对应文件。": "Please choose the matching file.",
+  "请选择音轨或附件。": "Please choose a track or attachment."
 }

@@ -1,0 +1,5 @@
+[
+  "CREATE TABLE media_file_link (\n    kind TEXT NOT NULL CHECK (kind IN ('track', 'attachment')),\n    media_id INTEGER NOT NULL,\n    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,\n    file_path TEXT NOT NULL,\n    bookmark BLOB NOT NULL,\n    PRIMARY KEY(kind, media_id)\n);",
+  "CREATE TRIGGER delete_track_file_link AFTER DELETE ON track BEGIN\n    DELETE FROM media_file_link WHERE kind = 'track' AND media_id = OLD.id;\nEND;",
+  "CREATE TRIGGER delete_attachment_file_link AFTER DELETE ON work_attachment BEGIN\n    DELETE FROM media_file_link WHERE kind = 'attachment' AND media_id = OLD.id;\nEND;"
+]

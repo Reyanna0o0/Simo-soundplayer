@@ -80,6 +80,7 @@ object PlaybackRuntime {
     fun removeOccurrence(id: String) = service?.removeOccurrence(id)
     fun moveOccurrence(from: Int, to: Int) = service?.moveOccurrence(from, to)
     suspend fun replaceAudioSource(replacement: QueueItem) = service?.replaceAudioSource(replacement)
+    suspend fun replaceLinkedFileSource(replacement: QueueItem) = service?.replaceAudioSource(replacement, includeVideo = true)
     fun launchVoice(ref: MediaRef, automatic: Boolean = false) = service?.startLaunchVoice(ref, automatic)
     fun stopLaunchVoice() = service?.stopLaunchVoice()
     var coldLaunchConsumed = false
@@ -270,27 +271,29 @@ class SimoPlaybackService : MediaSessionService() {
     }
 
     /** Keep queue identities and the listening position, but never resume a replaced current file. */
-    suspend fun replaceAudioSource(replacement: QueueItem) {
-        if (queue.none { it.matchesAudioReplacement(replacement) }) return
+    suspend fun replaceAudioSource(replacement: QueueItem, includeVideo: Boolean = false) {
+        fun QueueItem.matchesReplacement(): Boolean = if (includeVideo) matchesLinkedFileReplacement(replacement) else matchesAudioReplacement(replacement)
+        fun replacements() = if (includeVideo) queue.replacingLinkedFileSource(replacement) else queue.replacingAudioSource(replacement)
+        if (queue.none { it.matchesReplacement() }) return
         require(!replacement.uri.isNullOrBlank()) { "新音频来源无法读取。" }
         fun reloadCurrent() {
             val index = pendingQueueIndex ?: engine.currentMediaItemIndex
             val position = if (pendingQueueIndex != null) pendingPosition else engine.currentPosition
             pauseExplicitly(false)
-            setQueue(queue.replacingAudioSource(replacement), index, position, autoplay = false)
+            setQueue(replacements(), index, position, autoplay = false)
         }
-        if (current?.matchesAudioReplacement(replacement) == true) {
+        if (current?.matchesReplacement() == true) {
             reloadCurrent()
             return
         }
         // Resolve compatibility before editing inactive playlist entries. The playing decoder stays intact.
         val playable = LocalMediaCompatibility(this).resolvePlayable(Uri.parse(replacement.uri))
-        if (queue.none { it.matchesAudioReplacement(replacement) }) return
-        if (current?.matchesAudioReplacement(replacement) == true) {
+        if (queue.none { it.matchesReplacement() }) return
+        if (current?.matchesReplacement() == true) {
             reloadCurrent()
             return
         }
-        val updated = queue.replacingAudioSource(replacement)
+        val updated = replacements()
         if (pendingQueueIndex != null) {
             setQueue(updated, pendingQueueIndex!!, pendingPosition, pendingAutoplay)
             return
@@ -298,7 +301,7 @@ class SimoPlaybackService : MediaSessionService() {
         val private = repository.state.value.settings["obscureWorkCovers"] == "true"
         queue = updated
         queue.forEachIndexed { index, item ->
-            if (item.matchesAudioReplacement(replacement) && index < engine.mediaItemCount &&
+            if (item.matchesReplacement() && index < engine.mediaItemCount &&
                 engine.getMediaItemAt(index).mediaId == item.occurrenceId) {
                 val media = MediaItem.Builder().setMediaId(item.occurrenceId).setUri(playable)
                     .setMediaMetadata(nowPlayingMetadata(item, private)).build()

@@ -40,6 +40,10 @@ enum IndividualFileAccess {
 }
 
 extension LibraryStore {
+    func supportsIndividualFileRelinking(_ work: WorkRecord) -> Bool {
+        !sources.contains { $0.id == work.sourceID && [.smb, .http, .webdav].contains($0.type) }
+    }
+
     func refreshIndividualFileLinks() throws {
         guard let repository else { return }
         let latest = try repository.mediaFileLinks()
@@ -66,6 +70,7 @@ extension LibraryStore {
 
     func relinkIndividualFile(_ selected: SelectedFileLink, expected: MediaFileLinkSnapshot) throws {
         guard !phase.isBusy, let repository else { throw LibraryEditingError.unavailable }
+        guard let work = try repository.work(id: expected.workID), supportsIndividualFileRelinking(work) else { throw LibraryEditingError.unavailable }
         try selected.validate()
         try repository.saveMediaFileLink(MediaFileLink(mediaID: expected.mediaID, workID: expected.workID,
             filePath: selected.url.path, bookmark: selected.bookmark), expected: expected)

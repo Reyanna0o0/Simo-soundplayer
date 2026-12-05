@@ -4,7 +4,7 @@ import android.app.Application
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
-import io.github.reyanna.simo.data.SimoRepository
+import io.github.reyanna.simo.data.*
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -28,13 +28,13 @@ class BackupAndroidTest {
             }
             val beforeValidation = candidate.readBytes()
             val siblings = candidate.parentFile!!.listFiles()!!.map { it.name }.toSet()
-            BackupDatabase.validate(context, candidate, 26)
+            BackupDatabase.validate(context, candidate, 28)
             assertArrayEquals(beforeValidation, candidate.readBytes())
             assertEquals(siblings, candidate.parentFile!!.listFiles()!!.map { it.name }.toSet())
             SQLiteDatabase.openDatabase(candidate.path, null, SQLiteDatabase.OPEN_READWRITE).use {
                 it.execSQL("CREATE TRIGGER unexpected AFTER UPDATE ON work BEGIN DELETE FROM work; END")
             }
-            assertThrows(IllegalArgumentException::class.java) { BackupDatabase.validate(context, candidate, 26) }
+            assertThrows(IllegalArgumentException::class.java) { BackupDatabase.validate(context, candidate, 28) }
         } finally { repository.close() }
     }
 
@@ -44,6 +44,13 @@ class BackupAndroidTest {
         try {
             repository.awaitReady()
             repository.setPreference("backup-smoke", "archived")
+            val source = repository.saveSource(LibrarySource(name = "外部来源"))
+            val workId = repository.importWork(WorkRecord(title = "备份作品",sourceId = source),
+                listOf(TrackRecord(fileName = "external.wav",filePath = "/old.wav",fileType = "wav")))
+            val ref = repository.tracks(workId).single().mediaRef
+            val cover = SubtitleCoverProfile(inheritedCrop = SubtitleCoverCrop(2f,.2f,-.3f))
+            repository.saveWorkWithCallProfile(repository.work(workId)!!,CallProfile(),cover)
+            repository.saveIndividualFileLink(repository.individualFileLinkSnapshot(workId,ref),"content://external/audio","external.wav")
             val asset = File(repository.assetsDirectory, "notes/example.txt").apply { parentFile!!.mkdirs(); writeText("archived asset") }
             val archive = File(context.cacheDir, "smoke.simobackup")
             val manager = AndroidBackupManager(context, repository)
@@ -61,6 +68,8 @@ class BackupAndroidTest {
             SimoRepository(context).use { restored ->
                 restored.awaitReady()
                 assertEquals("archived", restored.preferences()["backup-smoke"])
+                assertEquals(cover,restored.subtitleCover(workId))
+                assertEquals("content://external/audio",restored.queueItems(listOf(ref)).single().uri)
             }
         } finally { repository.close() }
     }

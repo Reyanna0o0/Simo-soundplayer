@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import io.github.reyanna.simo.data.SubtitleCoverCrop
 import io.github.reyanna.simo.SimoApplication
 import io.github.reyanna.simo.ui.LocalStrings
 import io.github.reyanna.simo.ui.components.*
@@ -44,16 +45,17 @@ import kotlin.math.roundToInt
 /** Original CoverCropSheet geometry: a normalized pan fraction stays stable when zoom changes. */
 @Composable
 fun ImageCropScreen(source: String, title: String, aspectRatio: Float? = null, onConfirm: (String) -> Unit,
-    onCancel: () -> Unit, onError: (String) -> Unit) {
+    onCancel: () -> Unit, onError: (String) -> Unit, initialCrop: SubtitleCoverCrop? = null,
+    onUseCrop: ((String,SubtitleCoverCrop) -> Unit)? = null) {
     val context = LocalContext.current
     val repository = (context.applicationContext as SimoApplication).repository
     val text = LocalStrings.current
     val scope = rememberCoroutineScope()
     var bitmap by remember(source) { mutableStateOf<Bitmap?>(null) }
     var failure by remember(source) { mutableStateOf<String?>(null) }
-    var zoom by remember(source) { mutableFloatStateOf(1f) }
-    var pan by remember(source) { mutableStateOf(Offset.Zero) }
-    var turns by remember(source) { mutableIntStateOf(0) }
+    var zoom by remember(source) { mutableFloatStateOf(initialCrop?.zoom ?: 1f) }
+    var pan by remember(source) { mutableStateOf(Offset(initialCrop?.panX ?: 0f,initialCrop?.panY ?: 0f)) }
+    var turns by remember(source) { mutableIntStateOf(initialCrop?.turns ?: 0) }
     var ratio by remember(source, aspectRatio) { mutableFloatStateOf(aspectRatio?.takeIf { it.isFinite() && it > 0 } ?: 4f / 3f) }
     var saving by remember { mutableStateOf(false) }
     val avatar = aspectRatio == 1f
@@ -109,7 +111,7 @@ fun ImageCropScreen(source: String, title: String, aspectRatio: Float? = null, o
                     } finally { result.recycle() }
                 }
                 ensureActive()
-                onConfirm(relative)
+                if (onUseCrop != null) onUseCrop(relative,SubtitleCoverCrop(crop.zoom,crop.panX,crop.panY,crop.turns)) else onConfirm(relative)
                 delivered = true
             } catch (cancelled: CancellationException) { throw cancelled
             } catch (e: Exception) { failure = e.message ?: e.toString(); onError(failure!!) }

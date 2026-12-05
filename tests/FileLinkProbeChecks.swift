@@ -75,6 +75,7 @@ struct FileLinkProbeChecks {
             throw NSError(domain: NSFileProviderErrorDomain, code: NSFileProviderError.Code.serverUnreachable.rawValue)
         }), [.unknown, .unknown], "来源提供方暂时离线不误判为整个作品删除")
         expect(WorkFileLinkProbe.summary([.unknown, .missing, .available]), .missing, "未知项不隐藏已确认失联")
+        expect(WorkFileLinkProbe.inspectEach(snapshot([.unavailable, .owned("gone.wav")])), [.unknown, .missing], "NAS 离线不误报为本地删除，独立本地缺失仍标记")
         print("File link probe: \(count) checks passed")
     }
 }

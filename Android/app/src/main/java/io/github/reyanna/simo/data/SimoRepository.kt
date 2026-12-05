@@ -103,13 +103,42 @@ class SimoRepository(context: Context) : Closeable {
     suspend fun track(id: Long): TrackRecord? = read { it.rows("SELECT * FROM track WHERE id=?", listOf(id), ::trackRow).firstOrNull() }
     suspend fun attachments(workId: Long): List<AttachmentRecord> = read { attachmentsDb(it, workId) }
     suspend fun saveWork(work: WorkRecord): Long = write { saveWorkDb(it, work) }
-    suspend fun saveWorkWithCallProfile(work: WorkRecord, profile: CallProfile): Long = write { db ->
+    suspend fun saveWorkWithCallProfile(work: WorkRecord, profile: CallProfile, subtitleCover: SubtitleCoverProfile? = null): Long = write { db ->
         val current = if (work.id > 0) worksDb(db, work.id).singleOrNull() ?: error("作品已不存在。") else null
         val metadata = if (current == null) work else work.copy(favorite = current.favorite, listened = current.listened, rating = current.rating,
             customCategories = current.customCategories, categoryOrder = current.categoryOrder, categoryTitleOverrides = current.categoryTitleOverrides)
         val id = saveWorkDb(db, metadata)
         ProfileData.save(db, ProfileOwner("work", id), profile)
+        subtitleCover?.let { cover ->
+            val old = SubtitleCoverData.get(db, id)
+            if (cover.mode == "custom" && cover.assetPath != old.assetPath) require(ownedAsset(requireNotNull(cover.assetPath)).isFile) { "无法读取或保存全屏字幕封面，请重新选择图片或调整裁剪。原有设置已保留。" }
+            SubtitleCoverData.save(db, id, cover)
+        }
         id
+    }
+    suspend fun subtitleCover(workId: Long): SubtitleCoverProfile = read { SubtitleCoverData.get(it, workId) }
+    private fun individualFileSnapshot(db: SQLiteDatabase, workId: Long, ref: MediaRef): IndividualFileLinkSnapshot {
+        val work = worksDb(db, workId).singleOrNull() ?: error("作品已不存在。")
+        require(sourcesDb(db).first { it.id == work.sourceId }.kind == SourceKind.LOCAL) { "网络来源请在 NAS 与网络来源中重新连接。" }
+        val track = if (ref is MediaRef.Track) tracksDb(db, workId).singleOrNull { it.id == ref.id } else null
+        val attachment = if (ref is MediaRef.Attachment) attachmentsDb(db, workId).singleOrNull { it.id == ref.id } else null
+        require(track != null || attachment != null) { "这条音轨或附件已不存在，请返回后重新选择。" }
+        return IndividualFileLinkSnapshot(workId, work.sourceId, work.folderPath, track, attachment, IndividualFileLinkData.uri(db, ref))
+    }
+    suspend fun individualFileLinkSnapshot(workId: Long, ref: MediaRef): IndividualFileLinkSnapshot = read { individualFileSnapshot(it,workId,ref) }
+    suspend fun saveIndividualFileLink(expected: IndividualFileLinkSnapshot, uri: String, fileName: String) = write { db ->
+        require(individualFileSnapshot(db,expected.workId,expected.ref) == expected) { "文件资料在选择期间发生了变化，本次未更改关联，请重新选择。" }
+        IndividualFileLinkData.save(db,expected,uri,fileName)
+    }
+    suspend fun localMediaReferences(workId: Long): Map<MediaRef,String?> = read { db ->
+        val work = worksDb(db, workId).singleOrNull() ?: return@read emptyMap()
+        if (sourcesDb(db).firstOrNull { it.id == work.sourceId }?.kind != SourceKind.LOCAL) return@read emptyMap()
+        buildMap {
+            tracksDb(db, workId).forEach { put(it.mediaRef, runCatching { resolveTrackPath(db,work,it) }.getOrNull()) }
+            attachmentsDb(db, workId).forEach { entry -> put(entry.mediaRef, runCatching {
+                IndividualFileLinkData.uri(db,entry.mediaRef) ?: entry.assetRelativePath?.let { Uri.fromFile(ownedAsset(it)).toString() } ?: resolveRelativePath(db,work,entry.relativePath)
+            }.getOrNull()) }
+        }
     }
     suspend fun importWork(work: WorkRecord, tracks: List<TrackRecord>, attachments: List<AttachmentRecord> = emptyList(), documentUris: Map<String, String> = emptyMap(), scriptsByFile: Map<String, List<ScriptAssignment>> = emptyMap(), directLink: DirectLinkImport? = null): Long = write { db ->
         require(work.id == 0L) { "Import creates a new work; relinking uses existing IDs." }
@@ -157,8 +186,8 @@ class SimoRepository(context: Context) : Closeable {
         val byFolder = scans.associateBy { it.work.folderRelativePath }
         fun missing(name: String): Nothing = throw SimoDataException("检测到「$name」可能已改名或移动。本次未更新，已有资料已保留，请重新关联文件夹。")
         existingWorks.filter { it.folderRelativePath !in hiddenWorks }.forEach { old ->
-            val tracks = tracksDb(db, old.id).filter { it.assetRelativePath == null }
-            val attachments = attachmentsDb(db, old.id).filter { it.assetRelativePath == null }
+            val tracks = tracksDb(db, old.id).filter { it.assetRelativePath == null && IndividualFileLinkData.uri(db,it.mediaRef) == null }
+            val attachments = attachmentsDb(db, old.id).filter { it.assetRelativePath == null && IndividualFileLinkData.uri(db,it.mediaRef) == null }
             val scan = byFolder[old.folderRelativePath]
             if (scan == null) { if (tracks.isNotEmpty() || attachments.isNotEmpty()) missing(old.title) }
             else {
@@ -198,7 +227,7 @@ class SimoRepository(context: Context) : Closeable {
                 val trackId = if (prior != null) {
                     // Scanner metadata only: never rewrite title_override, group,
                     // sort order, subtitle versions or playback attribution.
-                    if (prior.assetRelativePath == null) requireUpdated(db.update("track", cv("file_name" to track.fileName, "file_path" to track.filePath,
+                    if (prior.assetRelativePath == null && IndividualFileLinkData.uri(db,prior.mediaRef) == null) requireUpdated(db.update("track", cv("file_name" to track.fileName, "file_path" to track.filePath,
                         "relative_path" to track.relativePath, "file_rel" to track.relativePath, "file_type" to track.fileType,
                         "duration_ms" to (track.durationMs ?: prior.durationMs), "file_size" to track.fileSize, "file_mtime" to track.fileMtimeMs,
                         "title" to track.title, "category" to track.category), "id=?", arrayOf(prior.id.toString())))
@@ -211,7 +240,7 @@ class SimoRepository(context: Context) : Closeable {
             scan.attachments.filter { it.relativePath !in hiddenAttachments }.forEach { attachment ->
                 val prior = existingAttachments.singleOrNull { it.relativePath == attachment.relativePath }
                 if (prior == null) saveAttachmentDb(db, attachment.copy(id = 0, workId = id, sortOrder = order++))
-                else if (prior.assetRelativePath == null) db.update("work_attachment", cv("byte_count" to attachment.byteCount), "id=?", arrayOf(prior.id.toString()))
+                else if (prior.assetRelativePath == null && IndividualFileLinkData.uri(db,prior.mediaRef) == null) db.update("work_attachment", cv("byte_count" to attachment.byteCount), "id=?", arrayOf(prior.id.toString()))
             }
             scan.documentUris.forEach { (path, uri) -> validateAssetPath(path); require(uri.startsWith("content://")); settingDb(db, "android.document.$id.$path", uri) }
             result += id
@@ -271,7 +300,7 @@ class SimoRepository(context: Context) : Closeable {
     suspend fun attachmentUri(id: Long): String = read { db ->
         val attachment = attachmentsDb(db).firstOrNull { it.id == id } ?: throw SimoDataException("附件已不存在。")
         val work = worksDb(db, attachment.workId).first()
-        attachment.assetRelativePath?.let { Uri.fromFile(ownedAsset(it)).toString() } ?: resolveRelativePath(db, work, attachment.relativePath)
+        IndividualFileLinkData.uri(db,attachment.mediaRef) ?: attachment.assetRelativePath?.let { Uri.fromFile(ownedAsset(it)).toString() } ?: resolveRelativePath(db, work, attachment.relativePath)
     }
     private fun saveAttachmentDb(db: SQLiteDatabase, a: AttachmentRecord): Long {
         validateAssetPath(a.relativePath); a.assetRelativePath?.let(::validateAssetPath)
@@ -368,10 +397,12 @@ class SimoRepository(context: Context) : Closeable {
         originalTracks.forEach { db.update("track", cv("file_path" to "__relink/$token/${it.id}"), "id=?", arrayOf(it.id.toString())) }
         originalAttachments.forEach { db.update("work_attachment", cv("relative_path" to "__relink/$token/${it.id}"), "id=?", arrayOf(it.id.toString())) }
         mappings.forEach { (id, location) ->
+            IndividualFileLinkData.remove(db,MediaRef.Track(id))
             requireUpdated(db.update("track", cv("file_path" to location.uri, "relative_path" to location.relativePath, "file_rel" to location.relativePath), "id=?", arrayOf(id.toString())))
             db.delete("excluded_work_file", "work_id=? AND kind='track' AND relative_path=?", arrayOf(workId.toString(), location.relativePath))
         }
         attachmentMappings.forEach { (id, location) ->
+            IndividualFileLinkData.remove(db,MediaRef.Attachment(id))
             requireUpdated(db.update("work_attachment", cv("relative_path" to location.relativePath), "id=?", arrayOf(id.toString())))
             settingDb(db, "android.document.$workId.${location.relativePath}", location.uri)
             db.delete("excluded_work_file", "work_id=? AND kind='attachment' AND relative_path=?", arrayOf(workId.toString(), location.relativePath))
@@ -508,7 +539,7 @@ class SimoRepository(context: Context) : Closeable {
             val attachment = db.rows("SELECT * FROM work_attachment WHERE id=?", listOf(ref.id), ::attachmentRow).firstOrNull() ?: throw SimoDataException("附件已不存在。")
             require(attachment.kind == "video") { "此附件不是视频。" }
             val work = worksDb(db, attachment.workId).first()
-            val uri = attachment.assetRelativePath?.let { Uri.fromFile(ownedAsset(it)).toString() } ?: resolveRelativePath(db, work, attachment.relativePath)
+            val uri = IndividualFileLinkData.uri(db,attachment.mediaRef) ?: attachment.assetRelativePath?.let { Uri.fromFile(ownedAsset(it)).toString() } ?: resolveRelativePath(db, work, attachment.relativePath)
             QueueItem(ref, work.id, work.title, attachment.fileName, uri, attachment.fileName.substringAfterLast('.', ""), subtitle = work.subtitle, category = attachment.categoryKey)
         }
         is MediaRef.Clip -> {
@@ -519,6 +550,7 @@ class SimoRepository(context: Context) : Closeable {
     }
     fun ownedAsset(relativePath: String): File { validateAssetPath(relativePath); return File(assetsDirectory, relativePath) }
     private fun resolveTrackPath(db: SQLiteDatabase, work: WorkRecord, track: TrackRecord): String {
+        IndividualFileLinkData.uri(db,track.mediaRef)?.let { return it }
         track.assetRelativePath?.let { return Uri.fromFile(ownedAsset(it)).toString() }
         if (track.filePath.startsWith("content://") || track.filePath.startsWith("file://")) return track.filePath
         if (track.filePath.startsWith('/')) return Uri.fromFile(File(track.filePath)).toString()
@@ -693,6 +725,7 @@ class SimoRepository(context: Context) : Closeable {
         settingDb(db, "audioRelink.history", history.toString())
         if (prior.assetRelativePath == null) db.insertWithOnConflict("excluded_work_file", null,
             cv("work_id" to work.id, "kind" to "track", "relative_path" to (prior.relativePath ?: prior.fileName)), SQLiteDatabase.CONFLICT_IGNORE)
+        IndividualFileLinkData.remove(db,prior.mediaRef)
         requireUpdated(db.update("track", cv("file_name" to replacement.fileName, "file_path" to file.absolutePath,
             "relative_path" to path, "file_rel" to path, "file_type" to replacement.fileType,
             "duration_ms" to replacement.durationMs, "file_size" to replacement.fileSize, "file_mtime" to replacement.fileMtimeMs,

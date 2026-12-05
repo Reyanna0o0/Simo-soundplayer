@@ -454,8 +454,10 @@ struct WorkDetailView: View {
 
     private func contextMenu(for track: TrackRecord) -> some View {
         Group {
-            Button("重新关联这条音轨…", systemImage: "link") { individualRelinkTrack = track }
-                .accessibilityIdentifier("relinkTrack-\(track.id)")
+            if store.supportsIndividualFileRelinking(work) {
+                Button("重新关联这条音轨…", systemImage: "link") { individualRelinkTrack = track }
+                    .accessibilityIdentifier("relinkTrack-\(track.id)")
+            }
             Button {
                 subtitlePickerTrack = track
                 fileImportKind = .subtitle

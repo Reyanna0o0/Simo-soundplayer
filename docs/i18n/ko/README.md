@@ -6,23 +6,23 @@
 <p align="center"><strong>좋아하는 목소리를, 나만의 라이브러리로.</strong></p>
 <p align="center">개인 개발 · 개인의 비상업적 이용은 모든 기능 무료 · 소스 공개</p>
 
-<p align="center">iOS / iPadOS 18 이상 · Android 10+ Beta 1</p>
+<p align="center">iOS / iPadOS 18 이상 · Android 10+ Beta 2</p>
 
-| 안정판 · v0.1.4 (build 42) | 베타판 · v0.1.5 (build 41) |
+| 안정판 · v0.1.4 (build 43) | 베타판 · v0.1.5 (build 44) |
 | --- | --- |
 | 일반판·SEなし 등 버전별 트랙 누락과 재연결 후 선택이 이전 경로로 돌아가는 문제 수정. | 같은 수정과 기존 NAS 연결 및 전체 라이브러리 백업·복원. NAS는 실제 기기에서 아직 테스트하지 않았습니다. |
-| **[안정판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-unsigned.ipa)** | **[베타판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.3/simo-0.1.5-build41-unsigned.ipa)** |
-| [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-source.zip) · [변경 내용 — 중국어 간체](../../RELEASE_BUILD42.md) | [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.3/simo-0.1.5-build41-source.zip) · [변경 내용 — 중국어 간체](../../RELEASE_BUILD41.md) |
+| **[안정판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-unsigned.ipa)** | **[베타판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-unsigned.ipa)** |
+| [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-source.zip) · [변경 내용 — 중국어 간체](../../RELEASE_BUILD43.md) | [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-source.zip) · [변경 내용 — 중국어 간체](../../RELEASE_BUILD44.md) |
 
-### Android 0.1.5 Beta 1
+### Android 0.1.5 Beta 2
 
-Android 10 이상의 ARM64 / ARMv7 휴대폰용 베타입니다. **[APK 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/Simo-0.1.5-android.5-dev.apk)** · [해당 소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/simo-0.1.5-android-beta.1-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/SHA256SUMS.txt) · [릴리스 페이지](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.1). APK는 개발용 디버그 서명을 사용하며 바로 설치할 수 있습니다. iOS 자체 서명은 필요하지 않습니다. Android 실기기 인수 검증은 아직 완료되지 않았습니다.
+Android 10 이상의 ARM64 / ARMv7 휴대폰용 베타입니다. **[APK 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/Simo-0.1.5-android.6-dev.apk)** · [해당 소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/simo-0.1.5-android-beta.2-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/SHA256SUMS.txt) · [릴리스 페이지](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.2). APK는 개발용 디버그 서명을 사용하며 바로 설치할 수 있습니다. iOS 자체 서명은 필요하지 않습니다. Android 실기기 인수 검증은 아직 완료되지 않았습니다.
 
 [설치 및 업데이트](../../../Android/docs/i18n/ko/INSTALL.md) · [빌드 및 검증 기록](../../../Android/docs/BUILD_REPORT.md) · [Android 소스 안내](../../../Android/README.md). iOS 안정판의 Latest와 위의 두 iOS 다운로드를 그대로 유지합니다.
 
 위의 두 iOS 파일 모두 서명되지 않은 IPA이므로 직접 서명해야 합니다. 같은 앱의 두 릴리스 중 하나를 선택할 수 있습니다.
 
-**iOS 베타판은 테스트 버전입니다. 백업 복원은 현재 라이브러리 전체를 교체하며, 병합하지 않습니다. 실제 기기에서의 전체 복원과 가정용 NAS 사용은 아직 인수 검증을 마치지 않았습니다.** 중요한 원본 파일과 기존 앱을 보관하세요. [베타판 지원 범위와 제한 — 중국어 간체](../../RELEASE_BUILD41.md)
+**iOS 베타판은 테스트 버전입니다. 백업 복원은 현재 라이브러리 전체를 교체하며, 병합하지 않습니다. 실제 기기에서의 전체 복원과 가정용 NAS 사용은 아직 인수 검증을 마치지 않았습니다.** 중요한 원본 파일과 기존 앱을 보관하세요. [베타판 지원 범위와 제한 — 중국어 간체](../../RELEASE_BUILD44.md)
 
 [설치 방법](INSTALL.md) · [릴리스 소식](https://github.com/Reyanna0o0/Simo-soundplayer/releases)
 
@@ -30,7 +30,7 @@ Android 10 이상의 ARM64 / ARMv7 휴대폰용 베타입니다. **[APK 다운�
 
 Simo는 작품 정리와 몰입감 있는 재생을 중심으로 만든 iOS 및 Android(베타) 오디오 플레이어입니다. 개인 오디오 작품과 서클 작품을 별도 라이브러리로 관리하면서 오디오, 동영상, 표지, 대본과 청취 기록을 한곳에 모읍니다. 앱 계정을 만들 필요 없이, 자신의 컬렉션을 가져와 바로 들을 수 있습니다. 중국어 간체·번체, 영어, 일본어, 한국어를 지원합니다.
 
-> **v0.1.4 · build 42: 폴더 가져오기와 재연결 수정.** 내용이 다른 버전은 각각 유지하고, 연결 목록으로 돌아와도 선택한 파일이 유지됩니다. 기존 서명 정보를 유지해 덮어써 업데이트하세요. [변경 내용 — 중국어 간체](../../RELEASE_BUILD42.md)
+> **이번 업데이트:** 전체 화면 자막 표지를 기본 표지와 연동하거나 별도로 선택하고 자를 수 있습니다. 자막 표지·통화 아바타·배경을 길게 눌러 이미지를 선택하고 조정합니다. 누락된 로컬 트랙과 첨부 파일마다 끊어진 링크 아이콘이 표시되며, 개별 파일을 다시 연결할 때는 복사하지 않고 위치만 저장합니다. [자세한 내용 — 중국어 간체](../../FEATURES_SUBTITLE_COVER_FILE_LINKS.md)
 
 **작품을 먼저 삭제하지 마세요.** 업데이트 후 **같은 라이브러리에 원래의 동일한 상위 폴더를 다시 가져오고**, 폴더 전체를 하나의 작품으로 처리하는 옵션을 유지하세요. 다시 스캔하여 누락된 트랙을 추가하므로 원래 폴더와 파일을 보관하세요. 재연결은 기존 트랙의 경로만 바꾸며 누락된 트랙을 추가하지 않습니다. 파일을 선택한 뒤 새 경로를 확인하고 마지막에 재연결을 확정해야 저장됩니다. [자세한 안내 — 중국어 간체](../../FIXES_FOLDER_VARIANTS_RELINK.md)
 

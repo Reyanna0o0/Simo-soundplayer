@@ -1,14 +1,14 @@
 # Android 安裝與更新
 
-> 廝磨 Android 0.1.5 Beta 1 · `0.1.5-android.5-dev`（versionCode 5）· [發佈標籤 `v0.1.5-android-beta.1`](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.1)
+> 廝磨 Android 0.1.5 Beta 2 · `0.1.5-android.6-dev`（versionCode 6）· [發佈標籤 `v0.1.5-android-beta.2`](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.2)
 
-**[下載 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/Simo-0.1.5-android.5-dev.apk)** · [對應原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/simo-0.1.5-android-beta.1-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/SHA256SUMS.txt)
+**[下載 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/Simo-0.1.5-android.6-dev.apk)** · [對應原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/simo-0.1.5-android-beta.2-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/SHA256SUMS.txt)
 
 [简体中文](../../INSTALL.md) · [English](../en/INSTALL.md) · [日本語](../ja/INSTALL.md) · [한국어](../ko/INSTALL.md)
 
 需要 Android 10 或更新版本，以及 ARM64 或 ARMv7 手機。Android 安裝檔為 **APK**；iOS 的 IPA 與原始碼 ZIP 不能直接安裝到 Android 手機。
 
-1. 下載 [Simo-0.1.5-android.5-dev.apk](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/Simo-0.1.5-android.5-dev.apk)，依 [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/SHA256SUMS.txt) 中同名檔案的 SHA-256 核對。原始碼 ZIP 用於自行建置，不是手機安裝檔。
+1. 下載 [Simo-0.1.5-android.6-dev.apk](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/Simo-0.1.5-android.6-dev.apk)，依 [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/SHA256SUMS.txt) 中同名檔案的 SHA-256 核對。原始碼 ZIP 用於自行建置，不是手機安裝檔。
 2. 在手機檔案管理員或下載清單開啟 APK。若系統要求授權，允許該瀏覽器或檔案管理員「安裝未知應用程式」，再回到安裝流程。
 3. 已安裝相同簽章的厮磨 Android 開發版時，請覆蓋更新。**不要先解除安裝**；解除安裝會刪除 App 自有資料。若提示簽章不符或無法更新，先保留原 App 與完整錯誤訊息，再核對安裝包來源及簽章。
 4. 開啟厮磨，使用可保留原件的測試音訊檢查匯入、播放、字幕與摘選。透過系統選擇器授權檔案存取；網路來源在設定中另行加入。

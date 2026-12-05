@@ -92,6 +92,8 @@ data class WorkDetailActions(
     val onRemove: () -> Unit,
     val onOpenCreator: (Long) -> Unit,
     val imageModel: (String?) -> Any?,
+    val onRelinkFile: (MediaRef) -> Unit = {},
+    val probeFiles: suspend () -> Map<MediaRef,io.github.reyanna.simo.importing.LocalFileAvailability> = { emptyMap() },
     val onCallProfile: () -> Unit = {},
     val onManageNetwork: () -> Unit = {},
     val onImportSubtitle: (Long) -> Unit = {},

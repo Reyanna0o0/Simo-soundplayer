@@ -1,44 +1,14 @@
 {
-  "date": "2026-11-30",
-  "source": "iOS build 41 full-feature baseline plus Android port additions / android.5-dev",
-  "directLiteralKeys": 608,
-  "dynamicLabelKeys": 363,
-  "requiredKeys": 892,
-  "locales": {
-    "zh-Hans": {
-      "originalKeys": 1565,
-      "androidKeys": 390,
-      "missing": [],
-      "placeholderMismatches": []
-    },
-    "zh-Hant": {
-      "originalKeys": 1565,
-      "androidKeys": 390,
-      "missing": [],
-      "placeholderMismatches": []
-    },
-    "en": {
-      "originalKeys": 1565,
-      "androidKeys": 390,
-      "missing": [],
-      "placeholderMismatches": []
-    },
-    "ja": {
-      "originalKeys": 1565,
-      "androidKeys": 390,
-      "missing": [],
-      "placeholderMismatches": []
-    },
-    "ko": {
-      "originalKeys": 1565,
-      "androidKeys": 390,
-      "missing": [],
-      "placeholderMismatches": []
-    }
-  },
-  "identicalOverrideKeySets": true
-}
-的网络中启用。",
+  "date": "2026-12-05",
+  "source": "iOS build 44 full-feature baseline plus Android port additions / android.6-dev",
+  "scope": "UI and MainActivity direct literal text() calls; literal labels and error fallbacks inside dynamic text(...) expressions; LocalImportKind, StatisticsModule and SubtitlePipContentStatus enum labels; explicitly reviewed recovery, PiP, image/cache, import, relink, PDF, attachment/document, subtitle export, ordering and backup errors, including the nine allowed runtime audio templates. Arbitrary runtime errors, database values, user content, and Android system UI are outside this lexical audit.",
+  "directLiteralKeys": 618,
+  "dynamicLabelKeys": 374,
+  "requiredKeys": 911,
+  "dynamicLabels": [
+    "24 小时时段",
+    "HTTP 请填写一个音频文件的直接地址，不支持网页列表。",
+    "HTTPS 使用系统证书验证。HTTP 不加密，仅在你信任的网络中启用。",
     "PDF 没有可读取的页面。",
     "RTF 二进制内容无效。",
     "RTF 内容过大。",
@@ -75,6 +45,8 @@
     "今年",
     "从作品移除",
     "从头阅读",
+    "从文件选择图片",
+    "从文件选择图片或视频",
     "以下 PDF 需要导入后手动核对：",
     "作品内容已变化，请重新拖动。",
     "作品详情",
@@ -239,6 +211,7 @@
     "无法读取字幕。",
     "无法读取字幕，已保留在作品附件中。",
     "无法读取所选媒体。",
+    "无法读取所选文件。",
     "无法读取所选音频。",
     "无法读取电子书文字编码。",
     "无法读取视频。",
@@ -338,6 +311,7 @@
     "编辑字幕与时间轴",
     "编辑网络来源",
     "缩小",
+    "网络来源请在 NAS 与网络来源中重新连接。",
     "背景",
     "背景取景",
     "自动保存，适用于所有作品的全屏字幕与普通播放。",
@@ -347,20 +321,25 @@
     "自选图片",
     "要求 SMB 连接加密",
     "视频",
+    "视频背景仅静音循环显示。头像与背景分别保存取景；无背景显示黑底，不沿用其他图片。",
     "视频预览已结束",
     "设置",
     "试听（最多 10 秒）",
     "请关闭厮磨后重新打开，完成恢复。",
     "请选择个人音声中的音频。",
     "请选择作品内音轨或附件。",
+    "请选择全屏字幕封面。",
+    "请选择对应文件。",
     "请选择支持的音频文件。",
     "请选择本机或文件应用中的音频。",
+    "请选择音轨或附件。",
     "读取未完成",
     "调整{#0}的分组顺序",
     "调整组件顺序与显示",
     "调整顺序",
     "资料恢复尚未完成。",
     "资料恢复尚未完成，请重试恢复或回滚。",
+    "跟随作品主封面",
     "返回",
     "还没有导入作品",
     "还没有摘选",
@@ -391,6 +370,8 @@
     "重命名分组",
     "重新选择",
     "重试恢复或回滚",
+    "长按头像选择图片或调整裁剪；取景只影响通话显示。",
+    "长按背景选择图片或视频、调整裁剪与空间效果。视频仅静音循环显示。",
     "隐藏",
     "音频",
     "音频无法解码：{#0}",
@@ -402,32 +383,32 @@
   ],
   "locales": {
     "zh-Hans": {
-      "originalKeys": 1565,
-      "androidKeys": 390,
+      "originalKeys": 1590,
+      "androidKeys": 396,
       "missing": [],
       "placeholderMismatches": []
     },
     "zh-Hant": {
-      "originalKeys": 1565,
-      "androidKeys": 390,
+      "originalKeys": 1590,
+      "androidKeys": 396,
       "missing": [],
       "placeholderMismatches": []
     },
     "en": {
-      "originalKeys": 1565,
-      "androidKeys": 390,
+      "originalKeys": 1590,
+      "androidKeys": 396,
       "missing": [],
       "placeholderMismatches": []
     },
     "ja": {
-      "originalKeys": 1565,
-      "androidKeys": 390,
+      "originalKeys": 1590,
+      "androidKeys": 396,
       "missing": [],
       "placeholderMismatches": []
     },
     "ko": {
-      "originalKeys": 1565,
-      "androidKeys": 390,
+      "originalKeys": 1590,
+      "androidKeys": 396,
       "missing": [],
       "placeholderMismatches": []
     }

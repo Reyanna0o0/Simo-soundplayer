@@ -29,6 +29,6 @@ Review `--help` before running: the script retains its own pinned NDK under `.to
 
 Upstream FFmpeg 8.0.1 is retained as its complete source tarball. LAME 4.0 source files are retained; one upstream Finder `.DS_Store` metadata file is omitted from this public copy and recorded under `publicDistribution` in its provenance file. None of the 21 Android LAME build inputs is changed or omitted.
 
-`reference/ios-build41-manifest.json` records the reference revision. `prepare_reference.py --source ...` can refresh approved assets from a clean checkout of that exact iOS revision; it is not required for an ordinary build because the selected artwork and five language resources are included.
+`reference/ios-build44-manifest.json` records the reference revision. `prepare_reference.py --source ...` can refresh approved assets from a clean checkout of that exact iOS revision; it is not required for an ordinary build because the selected artwork and five language resources are included.
 
 `check.sh` separates core, backup filesystem, API 29 UI, and API 36 UI test processes. These host checks do not substitute for physical Android playback, output routing, NAS, PiP or sensor validation. The final release receipt must identify the exact frozen source and APK, rather than reuse an earlier development build's report.

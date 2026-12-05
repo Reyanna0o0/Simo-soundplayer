@@ -53,7 +53,9 @@ struct WorkAttachmentRowView: View {
             MediaFileLinkButton(mediaID: .attachment(record.id), name: file.fileName, work: work,
                 store: store, cache: store.fileLinkStatus) { showIndividualRelink = true }
             Menu {
-                Button("重新关联这个文件…", systemImage: "link") { showIndividualRelink = true }
+                if store.supportsIndividualFileRelinking(work) {
+                    Button("重新关联这个文件…", systemImage: "link") { showIndividualRelink = true }
+                }
                 Button("从作品移除", systemImage: "trash", role: .destructive) { confirmRemoval = true }
             } label: {
                 Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(Rectangle())
@@ -64,7 +66,9 @@ struct WorkAttachmentRowView: View {
             IndividualFileRelinkSheet(work: work, mediaID: .attachment(record.id), name: file.fileName, store: store)
         }
         .contextMenu {
-            Button("重新关联这个文件…", systemImage: "link") { showIndividualRelink = true }
+            if store.supportsIndividualFileRelinking(work) {
+                    Button("重新关联这个文件…", systemImage: "link") { showIndividualRelink = true }
+                }
             Button("从作品移除", systemImage: "trash", role: .destructive) { confirmRemoval = true }
         }
         .alert("从作品移除「\(file.fileName)」？", isPresented: $confirmRemoval) {

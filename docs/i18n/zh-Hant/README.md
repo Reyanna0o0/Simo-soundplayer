@@ -6,23 +6,23 @@
 <p align="center"><strong>把喜歡的聲音，整理成一座屬於自己的媒體庫。</strong></p>
 <p align="center">個人獨立開發 · 全部功能免費 · 原始碼公開</p>
 
-<p align="center">iOS / iPadOS 18 或更新版本 · Android 10+ Beta 1</p>
+<p align="center">iOS / iPadOS 18 或更新版本 · Android 10+ Beta 2</p>
 
-| 穩定版 · v0.1.4（build 42） | 測試版 · v0.1.5（build 41） |
+| 穩定版 · v0.1.4（build 43） | 測試版 · v0.1.5（build 44） |
 | --- | --- |
 | 修正通常版／SEなし 等內容版本漏匯，以及重新關聯返回後選擇被覆蓋。 | 包含相同修正，以及既有 NAS 存取與整庫備份、還原；NAS 尚未真機實測。 |
-| **[下載穩定版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-unsigned.ipa)** | **[下載測試版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.3/simo-0.1.5-build41-unsigned.ipa)** |
-| [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD42.md) | [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.3/simo-0.1.5-build41-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD41.md) |
+| **[下載穩定版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-unsigned.ipa)** | **[下載測試版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-unsigned.ipa)** |
+| [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD43.md) | [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD44.md) |
 
-### Android 0.1.5 Beta 1
+### Android 0.1.5 Beta 2
 
-適用 Android 10 以上 ARM64 / ARMv7 手機的測試版。**[下載 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/Simo-0.1.5-android.5-dev.apk)** · [對應原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/simo-0.1.5-android-beta.1-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.1/SHA256SUMS.txt) · [發佈頁](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.1)。APK 使用開發除錯簽章，可直接安裝，不需要 iOS 自簽；Android 實機驗收仍未完成。
+適用 Android 10 以上 ARM64 / ARMv7 手機的測試版。**[下載 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/Simo-0.1.5-android.6-dev.apk)** · [對應原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/simo-0.1.5-android-beta.2-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.2/SHA256SUMS.txt) · [發佈頁](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.2)。APK 使用開發除錯簽章，可直接安裝，不需要 iOS 自簽；Android 實機驗收仍未完成。
 
 [安裝與更新](../../../Android/docs/i18n/zh-Hant/INSTALL.md) · [建置與驗證紀錄](../../../Android/docs/BUILD_REPORT.md) · [Android 原始碼說明](../../../Android/README.md)。iOS 穩定版繼續保留 Latest，上方兩個 iOS 下載入口不變。
 
 上方兩個 iOS 版本均為未簽名 IPA，需要自行簽名安裝；這是同一 App 的兩個版本選項。
 
-**iOS 0.1.5 為測試版。還原備份會替換目前整個媒體庫，不會合併。完整真機還原與家庭 NAS 使用仍未完成驗收。** 請保留重要原始檔案與現有 App。[測試版範圍與限制（簡中）](../../RELEASE_BUILD41.md)
+**iOS 0.1.5 為測試版。還原備份會替換目前整個媒體庫，不會合併。完整真機還原與家庭 NAS 使用仍未完成驗收。** 請保留重要原始檔案與現有 App。[測試版範圍與限制（簡中）](../../RELEASE_BUILD44.md)
 
 [安裝教學](INSTALL.md) · [版本更新](https://github.com/Reyanna0o0/Simo-soundplayer/releases)
 
@@ -30,7 +30,7 @@
 
 廝磨是一款以作品整理與沉浸式播放為核心的音聲播放器，提供 iOS 版與 Android 測試版。個人音聲與社團作品分庫管理，音訊、影片、封面、台本與聆聽紀錄集中在同一個地方。無需註冊帳號，匯入自己的收藏，就能開始聆聽。
 
-> **v0.1.4 · build 42：修正資料夾漏匯與重新關聯。** 不同內容版本分別保留，選取替代檔案後返回配對頁不再恢復舊路徑。沿用原簽名身分覆蓋更新。[更新說明（簡中）](../../RELEASE_BUILD42.md)
+> **本次新增：**全螢幕字幕封面可跟隨主封面或自選圖片並獨立裁剪；長按字幕封面、通話頭像與背景即可選圖及調整。失聯音軌與附件各自顯示斷鏈圖示，單檔重新關聯只記錄位置，不再複製一份。[詳細說明（簡中）](../../FEATURES_SUBTITLE_COVER_FILE_LINKS.md)
 
 **請勿先刪除作品。** 更新後，在**原媒體庫重新匯入同一個原始父資料夾**，仍選「整個資料夾算一個作品」，重新掃描以補入漏掉的音軌；請保留原資料夾與檔案。重新關聯只修改已有音軌的路徑，不補入漏軌。選取替代檔案後核對新路徑，最後確認關聯才會儲存。[詳細說明（簡中）](../../FIXES_FOLDER_VARIANTS_RELINK.md)
 

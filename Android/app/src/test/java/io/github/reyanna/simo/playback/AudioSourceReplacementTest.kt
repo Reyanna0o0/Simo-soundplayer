@@ -6,6 +6,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AudioSourceReplacementTest {
+    @Test fun videoRelinkUpdatesItsOccurrencesWithoutReplacingSameNumberedAudioOrClip() {
+        val video = QueueItem(MediaRef.Attachment(7), 3, "作品", "视频", "content://old/video", "mp4", occurrenceId = "first")
+        val items = listOf(video, video.copy(occurrenceId = "second"),
+            video.copy(mediaRef = MediaRef.Track(7), fileType = "wav"), video.copy(mediaRef = MediaRef.Clip(7)), video.copy(workId = 4))
+        val replacement = video.copy(uri = "content://new/video", occurrenceId = "unused")
+        val updated = items.replacingLinkedFileSource(replacement)
+        assertEquals(items.map { it.occurrenceId },updated.map { it.occurrenceId })
+        assertEquals(listOf("content://new/video","content://new/video"),updated.take(2).map { it.uri })
+        (2..4).forEach { assertSame(items[it],updated[it]) }
+    }
     @Test fun replacementPreservesEveryOccurrenceAndLeavesClipsAndOtherWorksUntouched() {
         val original = QueueItem(MediaRef.Track(7), 3, "作品", "原标题", "file:///old.wav", "wav", occurrenceId = "first")
         val second = original.copy(occurrenceId = "second")

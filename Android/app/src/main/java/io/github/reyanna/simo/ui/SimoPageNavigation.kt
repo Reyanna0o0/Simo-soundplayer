@@ -24,7 +24,7 @@ class SimoPageNavigation(initialRoutes: List<String> = listOf("root")) {
     operator fun setValue(thisRef: Any?, property: KProperty<*>, value: String) = open(value)
     companion object {
         val modalRoutes = setOf("editWork", "editCreator", "workCallProfile", "creatorCallProfile", "callProfile",
-            "scriptImport", "relink", "personalRelink", "organize", "editSubtitle", "subtitleManager", "clip", "mergeClips",
+            "scriptImport", "relink", "personalRelink", "singleRelink", "organize", "editSubtitle", "subtitleManager", "clip", "mergeClips",
             "audioExport", "import", "soundgasm", "report")
         val Saver = listSaver<SimoPageNavigation, String>(save = { it.routes }, restore = { SimoPageNavigation(it) })
     }

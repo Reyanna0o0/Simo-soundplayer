@@ -60,6 +60,11 @@ for path in sorted((SOURCE / 'ui').rglob('*.kt')) + [SOURCE / 'MainActivity.kt']
         dynamic.update(literals(balanced(source, match.end(), '{', '}')))
 
 reviewed = {
+    '请选择音轨或附件。',
+    '请选择对应文件。',
+    '无法读取所选文件。',
+    '请选择全屏字幕封面。',
+    '网络来源请在 NAS 与网络来源中重新连接。',
     '导出内容已失效，请重新选择。',
     '音频', '视频', '文件夹', 'ZIP 压缩包', 'ZIP压缩包', '作品附件',
     '资料恢复尚未完成，请重试恢复或回滚。', '待恢复操作已取消。', '恢复状态已更新。',
@@ -217,8 +222,8 @@ def placeholders(value):
     return sorted(re.findall(r'\{#\d+\}|%(?:(?:\d+)\$)?(?:lld|ld|d|@|s|\.\d+f|f)', value))
 
 report = {
-    'date': '2026-11-30',
-    'source': 'iOS build 41 full-feature baseline plus Android port additions / android.5-dev',
+    'date': '2026-12-05',
+    'source': 'iOS build 44 full-feature baseline plus Android port additions / android.6-dev',
     'scope': 'UI and MainActivity direct literal text() calls; literal labels and error fallbacks inside dynamic text(...) expressions; LocalImportKind, StatisticsModule and SubtitlePipContentStatus enum labels; explicitly reviewed recovery, PiP, image/cache, import, relink, PDF, attachment/document, subtitle export, ordering and backup errors, including the nine allowed runtime audio templates. Arbitrary runtime errors, database values, user content, and Android system UI are outside this lexical audit.',
     'directLiteralKeys': len(keys), 'dynamicLabelKeys': len(dynamic), 'requiredKeys': len(required),
     'dynamicLabels': sorted(dynamic), 'locales': {},
