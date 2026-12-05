@@ -559,9 +559,14 @@ enum LibraryBackupCore {
                                        sourceOverrides: [LibraryBackupManifest.OwnedSource] = []) throws {
         try withDatabase(database) { db in
             let tables = Set(try query(db, "SELECT name FROM sqlite_master WHERE type='table'").compactMap(\.first))
+            func originalReferenceFilter(_ table: String) -> String {
+                guard tables.contains("media_file_link"), ["track", "work_attachment"].contains(table) else { return "1=1" }
+                let kind = table == "track" ? "track" : "attachment"
+                return "NOT EXISTS (SELECT 1 FROM media_file_link link WHERE link.kind='\(kind)' AND link.media_id=\(table).id AND link.work_id=\(table).work_id)"
+            }
             func values(_ table: String, _ column: String) throws -> [String] {
                 guard tables.contains(table), try query(db, "PRAGMA table_info(\(table))").contains(where: { $0[1] == column }) else { return [] }
-                return try query(db, "SELECT \(column) FROM \(table) WHERE \(column) IS NOT NULL AND \(column) <> ''").compactMap(\.first)
+                return try query(db, "SELECT \(column) FROM \(table) WHERE \(column) IS NOT NULL AND \(column) <> '' AND \(originalReferenceFilter(table))").compactMap(\.first)
             }
             func hasColumn(_ table: String, _ column: String) throws -> Bool {
                 guard tables.contains(table) else { return false }
@@ -587,9 +592,9 @@ enum LibraryBackupCore {
             let works = try query(db, "SELECT id,source_id,\(folderColumn),COALESCE(cover_path,''),COALESCE(script_path,''),\(coverAssetColumn) FROM work")
             let workCounts = Dictionary(grouping: works, by: { $0[1] }).mapValues(\.count)
             let trackAssetColumn = try hasColumn("track", "asset_relative_path") ? "COALESCE(asset_relative_path,'')" : "''"
-            let tracks = Dictionary(grouping: try query(db, "SELECT work_id,COALESCE(relative_path,''),file_name,\(trackAssetColumn) FROM track"), by: { $0[0] })
+            let tracks = Dictionary(grouping: try query(db, "SELECT work_id,COALESCE(relative_path,''),file_name,\(trackAssetColumn) FROM track WHERE \(originalReferenceFilter("track"))"), by: { $0[0] })
             let attachments = tables.contains("work_attachment")
-                ? Dictionary(grouping: try query(db, "SELECT work_id,relative_path,COALESCE(asset_relative_path,'') FROM work_attachment"), by: { $0[0] }) : [:]
+                ? Dictionary(grouping: try query(db, "SELECT work_id,relative_path,COALESCE(asset_relative_path,'') FROM work_attachment WHERE \(originalReferenceFilter("work_attachment"))"), by: { $0[0] }) : [:]
             for work in works {
                 guard let (sourceRoot, grouping) = owned[work[1]] else { continue }
                 var folder = work[2]
@@ -617,13 +622,15 @@ enum LibraryBackupCore {
             func imageReferences(_ object: Any) {
                 if let dictionary = object as? [String: Any] {
                     for (key, value) in dictionary {
-                        if ["avatarAssetPath", "backgroundAssetPath", "coverAssetPath"].contains(key), let path = value as? String, !path.isEmpty {
+                        if ["avatarAssetPath", "backgroundAssetPath", "coverAssetPath", "assetPath"].contains(key), let path = value as? String, !path.isEmpty {
                             required.append("ApplicationSupport/WorkAssets/" + path)
                         } else { imageReferences(value) }
                     }
                 } else if let array = object as? [Any] { array.forEach(imageReferences) }
             }
-            for json in try values("call_profile", "profile_json") { imageReferences(try JSONSerialization.jsonObject(with: Data(json.utf8))) }
+            for table in ["call_profile", "subtitle_cover"] {
+                for json in try values(table, "profile_json") { imageReferences(try JSONSerialization.jsonObject(with: Data(json.utf8))) }
+            }
             try validatePaths(Array(Set(required)))
             guard Set(required).isSubset(of: available) else { throw LibraryBackupError.invalid("部分 App 内媒体或图片已缺失，请修复后重新备份") }
         }
@@ -659,12 +666,16 @@ enum LibraryBackupCore {
     }
     static func externalSources(_ database: URL, roots: LibraryBackupRoots) throws -> [LibraryBackupManifest.ExternalSource] {
         try withDatabase(database) { db in
-            try query(db, "SELECT name,type,COALESCE(root_path,'') FROM source").compactMap { row in
-                guard row.count == 3 else { return nil }
-                guard !(row[1] == "local" && row[2].isEmpty) else { return nil }
-                guard ownedPayloadPath(row[2], roots: roots) == nil else { return nil }
-                // Absolute paths are never a portable access grant; even internal sources may need reanchoring.
-                return .init(name: row[0], kind: row[1], mediaIncluded: false, availability: "notChecked")
+            let hasLinks = try query(db, "SELECT name FROM sqlite_master WHERE type='table' AND name='media_file_link'").isEmpty == false
+            let linkedSources = hasLinks ? Set(try query(db, "SELECT DISTINCT work.source_id FROM work JOIN media_file_link link ON link.work_id=work.id").compactMap(\.first)) : []
+            return try query(db, "SELECT id,name,type,COALESCE(root_path,'') FROM source").compactMap { row in
+                guard row.count == 4 else { return nil }
+                if !linkedSources.contains(row[0]) {
+                    guard !(row[2] == "local" && row[3].isEmpty) else { return nil }
+                    guard ownedPayloadPath(row[3], roots: roots) == nil else { return nil }
+                }
+                // Individually linked media also remain external references when their original source was owned.
+                return .init(name: row[1], kind: row[2], mediaIncluded: false, availability: "notChecked")
             }
         }
     }

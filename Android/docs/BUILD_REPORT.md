@@ -1,32 +1,35 @@
-# Android 0.1.5 Beta 1 构建与验证
+# Android 0.1.5 Beta 2 构建与验证记录
 
-最终验证时间（UTC）：2026-11-30T06:08:17.212927+00:00。全功能基线：iOS build 41（v0.1.5-beta.3），包含稳定 build 42 的共用修复。基线提交：8e637731da437b79e3a2210d7e11d2904b5463de。
+生成时间（UTC）：2026-12-05T03:39:30.195309+00:00
 
-APK：Simo-0.1.5-android.5-dev.apk，versionCode 5；Android 10+（API 29），target API 36，ARM64/ARMv7。已签名调试测试包，251,375,612 bytes（239.73 MiB）。
+`0.1.5-android.6-dev` / versionCode 6，最低 API 29（Android 10），targetSdk 36。APK 为开发签名调试包，大小 251,545,370 bytes（239.89 MiB）。
 
-SHA-256：8541288d4ecd881086eb0ce611e765190dc5d6847caa04da3922084ad4300666
+SHA-256：`59fb84ff9d56812fd80dca9d39b36fb9e30e59755da06bd184e79b36ee26e2a0`
 
-签名证书 SHA-256：f41e9575ae399a14ad21c450ace4dee6a1ce3b302a257d5d15ae16dde20fef3c。与此前 android.2/3/4-dev 使用相同开发签名。密钥不包含在源码中。
+运行 `scripts/check.sh`，四个独立 JVM 的全部测试通过；源码/资源/测试/构建输入在开始和结束时的 SHA-256 清单一致。
 
-运行 scripts/check.sh，四组完整成功，0 失败、0 错误、0 跳过：
+| 分组 | 测试数 | 失败/错误/跳过 |
+| --- | ---: | ---: |
+| core | 214 | 0 |
+| backup | 8 | 0 |
+| ui | 93 | 0 |
+| ui36 | 3 | 0 |
+| 合计 | 318 | 0 |
 
-| 分组 | 测试数 |
-| --- | ---: |
-| core | 200 |
-| backup | 8 |
-| ui（API 29） | 90 |
-| ui36（API 36） | 3 |
-| 合计 | 301 |
+- core 包含 Android API 29 / 36 的真实 Application、数据库和 MainActivity Compose 启动、双库切换；另有导入/重扫/重关联、字幕/台本/PDF、队列与配置等回归。
+- backup 在 API 29 / 36 验证导出、预检、冷启动恢复、原库回滚副本、取消恢复状态门禁和 schema 校验。SQLite 校验使用临时副本，回归确认原候选字节及文件集合不变。目录 fsync 由测试专用 Java FileChannel.force shadow 提供，APK 始终调用 Android Os API。
+- ui / ui36 采用 Robolectric Native graphics，API 29 / 36 分进程执行，共保存 113 张 PNG：112 张实际 Android DecorView 与 Dialog 的 Canvas 宿主截图，以及 1 张从真实分享 Intent 读取的生产报告导出图。完整 App 双库、播放器、通话取景、弹层、字幕、台本导入、报告等截图分别注明来源。字体1/1.3/2及窄屏/横屏覆盖关键控件；IME用真实Dialog窗口合成insets，不是实际键盘。PixelCopy 在该宿主环境不回调，未将其超时当作产品截图。
+- Robolectric 会缓存 libcore Linux 对象，切换目录 fsync shadow 可能产生 ClassCastException；因此分组独立 JVM，原生图形按 API 29 / 36 分开。四个 XML 目录均保留，未忽略失败测试。
+- 通话外观测试预先解码同一原始PNG，验证布局与数据库草稿；此前宿主原生图片I/O产生 JNI CharBuffer 进程崩溃；该宿主限制沿用初版验证记录。原生滚轮通过真实accessibility动作和框架computeScroll帧推进验证数值与提交，不等同真机手指滚动。
+- 本轮新增独立字幕封面草稿与大字体长按菜单、单条断链图标、外部 URI 持久授权和不复制文件、升级到 schema 28、含新设置的整库备份恢复、视频关联队列身份保护回归。
+- 本地导入用真实 WAV 和 ActivityResult 回调验证预览、取消、个人音声新建创作者返回与确认后落库；系统文件选择器本身未操作。内嵌作品/创作者通话草稿验证取消、事务回滚及保存。报告完成后浏览器、横滑、重播和实际分享 PNG 单独覆盖；字幕浮窗验证设置、应用内预览和启动参数，未启动系统画中画。
+- Lint：0 错误，96 警告。完整分类见 `test-summary.json`。TrustAllX509TrustManager 来自第三方 bcpkix jar；本项目未使用信任全部证书的客户端。导出的媒体服务使用 onGetSession 过滤本包与可信控制器。
+- APK v2 签名验证通过；ARM64/ARMv7 双 ABI 共 18 个原生库的 ELF LOAD 与 ZIP 数据位置均满足 16 KiB；模型字节数及 SHA-256、许可证随包内容通过。CommonMark 0.33.0 的官方 POM 许可证元数据、BSD 2-Clause 全文及组件清单已随包检查。
 
-- Lint：0 错误、93 警告。完整分类见 [验证数据](VALIDATION.json)。包括依赖更新、Android API/命名建议等；TrustAll 警告来自第三方 bcpkix jar，并非应用网络客户端。导出的媒体服务过滤同包或可信控制器。
-- 108 张宿主渲染：107 张实际 Android DecorView/Dialog Canvas 图及 1 张实际分享 Intent 中的报告导出 PNG。包含关键页面普通/1.3/2 倍字体、窄屏与横屏；不代表整个视觉矩阵或双端逐像素验证。
-- APK v2 签名验证通过；双 ABI 共 18 个原生库的 ELF LOAD 和 ZIP 数据地址满足 16 KiB 对齐；空间模型、随包许可、CommonMark 0.33.0 官方许可元数据及全文通过核验。
-- 验证前后 281 个源码/资源/测试/构建输入 SHA-256 一致。公开源码的同一 281 项也逐文件一致，见 [BUILD_INPUTS.json](BUILD_INPUTS.json)。聚合值：4656cdc99cb214a9806a5b583dd0cab46ea5ac979364f7ef3ba28c0f0c3e1942。
-- 五语 Android 增补无缺键或占位符差异，原 iOS 字典不改动，见 [本地化审计](UI_LOCALIZATION_AUDIT.json)。
-- 自动 PDF/双语配对、重扫保留手改、音频替换身份、分组拖放、收藏草稿、返回导航、字幕快照导出、PDF 缩放/位置、GIF/RTF、锁屏隐私和备份播放隔离已纳入本轮回归。测试夹具修正后再次完整运行，未跳过失败。
+尚未连接安卓真机或使用模拟器；上述结果不证明真机播放、后台/中断、蓝牙/有线输出、真实 NAS、系统画中画、空间效果性能或与 iOS 逐像素一致。设备验收按 `docs/DEVICE_ACCEPTANCE.md`。
 
-宿主限制：备份目录 fsync 用测试 FileChannel shadow；IME 用真实 Dialog 合成 insets；通话图用预解码原图避免宿主 JNI 图片 I/O 问题；滚轮通过无障碍动作和框架帧推进；API 29 启动模拟安装时权限授权；系统选择器以真实 ActivityResult 回调替代；FileProvider 跨测试目录缓存单独隔离，仍核验真实分享 URI/字节。PDF 捏合/宽度恢复使用测试页，实际 PDF 渲染、视频硬件解码和传感器仍需设备。
+证据：`build-check.log`、`tests/`、`lint-results-debug.html`、`apk-verification.json`、`source-sha256.json`、`ui-host/`。空间模型真实 Mac 推理结果单列于 `spatial/host-inference.json`。
 
-**尚无 Android 真机或模拟器通过记录。** 真实播放、蓝牙/有线、后台中断、NAS、系统 PiP、系统提供器、复杂文档/WebView、空间效果性能及完整双端视觉仍按 [设备清单](DEVICE_ACCEPTANCE.md) 验收。已确认的平台例外见 [安装说明](INSTALL.md)。本报告不声称全部手机或所有格式无遗漏。
+签名证书 SHA-256：`f41e9575ae399a14ad21c450ace4dee6a1ce3b302a257d5d15ae16dde20fef3c`，与 Beta 1 相同。公开校验数据见 [VALIDATION.json](VALIDATION.json)、[BUILD_INPUTS.json](BUILD_INPUTS.json)、[APK_VERIFICATION.json](APK_VERIFICATION.json)、[五语审计](UI_LOCALIZATION_AUDIT.json)。
 
-源码安装、原生库重建与第三方源码见 [BUILD.md](BUILD.md)、[THIRD_PARTY.md](THIRD_PARTY.md)。详细测试类及数量见 [VALIDATION.json](VALIDATION.json)。
+[本轮新功能的宿主界面证据](FEATURE_UI.md)。完整宿主图像和原始测试输出保留在构建工作区，未作为真机验收证据。

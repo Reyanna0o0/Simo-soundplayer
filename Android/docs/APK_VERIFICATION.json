@@ -1,0 +1,264 @@
+{
+  "apk": "Simo-0.1.5-android.6-dev.apk",
+  "bytes": 251545370,
+  "sha256": "59fb84ff9d56812fd80dca9d39b36fb9e30e59755da06bd184e79b36ee26e2a0",
+  "applicationId": "io.github.reyanna.simo.android",
+  "versionCode": 6,
+  "versionName": "0.1.5-android.6-dev",
+  "minSdk": 29,
+  "targetSdk": 36,
+  "signature": [
+    "Verifies",
+    "Verified using v1 scheme (JAR signing): false",
+    "Verified using v2 scheme (APK Signature Scheme v2): true",
+    "Verified using v3 scheme (APK Signature Scheme v3): false",
+    "Verified using v3.1 scheme (APK Signature Scheme v3.1): false",
+    "Verified using v4 scheme (APK Signature Scheme v4): false",
+    "Verified for SourceStamp: false",
+    "Number of signers: 1",
+    "Signer #1 certificate DN: C=US, O=Android, CN=Android Debug",
+    "Signer #1 certificate SHA-256 digest: f41e9575ae399a14ad21c450ace4dee6a1ce3b302a257d5d15ae16dde20fef3c",
+    "Signer #1 certificate SHA-1 digest: 415999451c3398723882e761a2297eaca09f0c40",
+    "Signer #1 certificate MD5 digest: 14b19aae127a70d1816c242bff98d481",
+    "Signer #1 key algorithm: RSA",
+    "Signer #1 key size (bits): 2048",
+    "Signer #1 public key SHA-256 digest: 87e3a8e8eeade94cf413f196cc4d4093b647c04ac4ee8eb3c33a61d4febf21c6",
+    "Signer #1 public key SHA-1 digest: 40da206125d977ca3293d3e52a6461459ac2b95d",
+    "Signer #1 public key MD5 digest: 0adaae6e60ba29d15f365c06ca67b7fe"
+  ],
+  "zipAlignment16KiB": true,
+  "nativeLibraries": [
+    {
+      "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+      "bytes": 10096,
+      "sha256": "41e9a793c43a0f4fddb19e33f346bace464f30f888ba7b9eaf96294ea115bfb6",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 86327296
+    },
+    {
+      "name": "lib/arm64-v8a/libavcodec.so",
+      "bytes": 1346464,
+      "sha256": "e95a5ce21bdb95a3c2a39c8c824ab653fd5ad8b7af1d15f9caa29b122bac3762",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 86343680
+    },
+    {
+      "name": "lib/arm64-v8a/libavformat.so",
+      "bytes": 598584,
+      "sha256": "7bad3e2198f367254d8bbb2778c736cf26a31317da264f82e540f5244f345ca4",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 87703552
+    },
+    {
+      "name": "lib/arm64-v8a/libavutil.so",
+      "bytes": 462192,
+      "sha256": "5e0b4672ee692e414a1ee577e222d4cd374d5d546f0540fec3ef9d400de2ce4d",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 88309760
+    },
+    {
+      "name": "lib/arm64-v8a/libonnxruntime.so",
+      "bytes": 36307784,
+      "sha256": "cdb41e8b7d0e3cb5e000c705e9904979c3b11de6e4614d2e4398e04ae8dcb1bb",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 88784896
+    },
+    {
+      "name": "lib/arm64-v8a/libonnxruntime4j_jni.so",
+      "bytes": 122192,
+      "sha256": "9fcb6da1a9f6e76949a3a4e5902010d67c3db359b6b3e319b7c3b92c5db2e86e",
+      "elfLoadAlignments": [
+        16384,
+        16384
+      ],
+      "zipDataOffset": 125108224
+    },
+    {
+      "name": "lib/arm64-v8a/libsimo_lame.so",
+      "bytes": 222296,
+      "sha256": "d668c257e53a8eb30d09cf80cd393cd3566f2d18d5f03aaf5e3c175f876ec81a",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 125239296
+    },
+    {
+      "name": "lib/arm64-v8a/libsimo_media.so",
+      "bytes": 14896,
+      "sha256": "1271ebcd16674129ab135fe1694c6c544b3c422eabf054e8d3390147e995d35a",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 125468672
+    },
+    {
+      "name": "lib/arm64-v8a/libswresample.so",
+      "bytes": 65584,
+      "sha256": "0bf29ea88eae9e0fceaf0cd841b50601661dc03c65b0480c3b27e2408c62bb14",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 125485056
+    },
+    {
+      "name": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+      "bytes": 7252,
+      "sha256": "41399eba6fc2a60f6f14642375c1824f3cf25eb8fec7397d753730a3ceda3e2b",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 125566976
+    },
+    {
+      "name": "lib/armeabi-v7a/libavcodec.so",
+      "bytes": 1329380,
+      "sha256": "a9118737c1f0278a928e290083aa6bea9f0fad832d763a912d5f720380bc8aa0",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 125583360
+    },
+    {
+      "name": "lib/armeabi-v7a/libavformat.so",
+      "bytes": 597756,
+      "sha256": "267c8594b544ed6c8d88a87715f64cb424b94bf941f097d092b43e7d2cf2750d",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 126926848
+    },
+    {
+      "name": "lib/armeabi-v7a/libavutil.so",
+      "bytes": 434444,
+      "sha256": "81d2e2a6fab30a9478caaf935e60680c493717a816a7838de2b0ae208bd3cb48",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 127533056
+    },
+    {
+      "name": "lib/armeabi-v7a/libonnxruntime.so",
+      "bytes": 25791836,
+      "sha256": "082422326f55cf41b97818a319175489cff44aadbc745d629ad30098079c8b55",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 127975424
+    },
+    {
+      "name": "lib/armeabi-v7a/libonnxruntime4j_jni.so",
+      "bytes": 89588,
+      "sha256": "62d0904ed2d3f8e3875542a71ead1018c3f82471ac3ae60eaf5d14162bde61f1",
+      "elfLoadAlignments": [
+        16384,
+        16384
+      ],
+      "zipDataOffset": 153780224
+    },
+    {
+      "name": "lib/armeabi-v7a/libsimo_lame.so",
+      "bytes": 206044,
+      "sha256": "be8cab2721d9517380dfb4c407a2e97bccd9b3015834b72c849f21c2504e17b0",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 153878528
+    },
+    {
+      "name": "lib/armeabi-v7a/libsimo_media.so",
+      "bytes": 12856,
+      "sha256": "0e1e200716582d89746db1438f476cd9f15588cdca5214a8ff62695ba5b70dd0",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 154091520
+    },
+    {
+      "name": "lib/armeabi-v7a/libswresample.so",
+      "bytes": 68036,
+      "sha256": "031c592c0e97360833cf0ca2c83bb48894a428b1f2fa433f96d0991795ae6d74",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 154107904
+    }
+  ],
+  "commonmark": {
+    "coordinate": "org.commonmark:commonmark:0.33.0",
+    "sha256": "9f92ba931b9318d091f3491291858eb61b518b0b554cb79520cf645d55c3b533",
+    "licenses": [
+      {
+        "name": "BSD-2-Clause",
+        "url": "https://opensource.org/licenses/BSD-2-Clause"
+      }
+    ]
+  },
+  "spatialModel": {
+    "revision": "c3b67641fd837b2368757101311e5d21e511441e",
+    "files": [
+      {
+        "name": "model.onnx",
+        "sha256": "345f249eda90f33e0548890f2fe1e89662c1dbb5a8b7c10a50492558f65e85a3",
+        "bytes": 127382,
+        "url": "https://huggingface.co/onnx-community/depth-anything-v2-small-ONNX/resolve/c3b67641fd837b2368757101311e5d21e511441e/onnx/model.onnx"
+      },
+      {
+        "name": "model.onnx_data",
+        "sha256": "c4fba31e921953367d8c5348b92296b2bf41f9cef9745ffaca01e2b1653e6d08",
+        "bytes": 98798080,
+        "url": "https://huggingface.co/onnx-community/depth-anything-v2-small-ONNX/resolve/c3b67641fd837b2368757101311e5d21e511441e/onnx/model.onnx_data"
+      }
+    ]
+  },
+  "deviceValidation": "Not performed; APK and host checks do not establish physical-device behavior."
+}

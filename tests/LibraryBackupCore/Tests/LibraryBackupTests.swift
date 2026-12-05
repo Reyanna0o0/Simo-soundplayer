@@ -26,15 +26,15 @@ final class LibraryBackupTests: XCTestCase {
             let url = base.appendingPathComponent(path)
             try LibraryBackupCore.ensureDirectory(url.deletingLastPathComponent()); try Data(data.utf8).write(to: url)
         }
-        func db(_ value: String = "original", keepOpen: Bool = false) throws -> OpaquePointer? {
+        func db(_ value: String = "original", keepOpen: Bool = false, schemaVersion: Int = Schema.currentVersion) throws -> OpaquePointer? {
             let path = roots.documents.appendingPathComponent("hibiki.db").path
             var db: OpaquePointer?; XCTAssertEqual(sqlite3_open(path, &db), SQLITE_OK)
             let source = roots.documents.appendingPathComponent("ImportedArchives/test").path.replacingOccurrences(of: "'", with: "''")
             let call = String(data: try JSONEncoder().encode(CallProfile(avatarMode: .none, backgroundMode: .custom,
                 backgroundAssetPath: "Covers/call.jpg")), encoding: .utf8)!
-            for migration in Schema.migrations { XCTAssertEqual(sqlite3_exec(db, migration.sql, nil, nil, nil), SQLITE_OK) }
+            for migration in Schema.migrations where migration.version <= schemaVersion { XCTAssertEqual(sqlite3_exec(db, migration.sql, nil, nil, nil), SQLITE_OK) }
             let sql = """
-            PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; PRAGMA user_version=26;
+            PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; PRAGMA user_version=\(schemaVersion);
             INSERT INTO source(id,name,type,root_path,bookmark,created_at) VALUES(1,'owned','local','\(source)',X'01',0),(2,'personal','local',NULL,NULL,0),(3,'NAS','smb','/external/NAS',NULL,0);
             INSERT INTO work(id,title,cover_asset_path,folder_path,source_id,created_at,updated_at) VALUES(1,'\(value)','Covers/cover.jpg','.',1,0,0);
             INSERT INTO track(id,work_id,file_name,file_path,file_type,asset_relative_path,relative_path,created_at) VALUES
@@ -70,6 +70,49 @@ final class LibraryBackupTests: XCTestCase {
         func value(_ sql: String) throws -> String {
             try LibraryBackupCore.withDatabase(roots.documents.appendingPathComponent("hibiki.db")) { try LibraryBackupCore.query($0,sql).first?.first ?? "" }
         }
+    }
+
+    func testVersion26BackupStillRestoresAfterSchema28Upgrade() throws {
+        let source = try Fixture(), target = try Fixture(); defer { source.cleanup(); target.cleanup() }
+        _ = try source.db(schemaVersion: 26)
+        let prepared = try LibraryBackupCore.prepareRestore(archiveURL: source.backup(), roots: target.roots)
+        XCTAssertEqual(prepared.manifest.databaseSchema, 26)
+        try LibraryBackupLaunchGate.confirm(prepared, roots: target.roots)
+        XCTAssertEqual(try LibraryBackupLaunchGate.apply(roots: target.roots, defaults: target.defaults), .restored)
+        XCTAssertEqual(try target.value("SELECT title FROM work WHERE id=1"), "original")
+    }
+
+    func testIndividualExternalLinksReplaceMissingOwnedPathsInBackupAndRestore() throws {
+        let source = try Fixture(), target = try Fixture(); defer { source.cleanup(); target.cleanup() }
+        let db = try source.db(keepOpen: true)
+        let sql = """
+        INSERT INTO work_attachment(id,work_id,relative_path,kind,asset_relative_path,byte_count) VALUES(5,1,'lost.png','image','Covers/lost.png',0);
+        INSERT INTO media_file_link(kind,media_id,work_id,file_path,bookmark) VALUES
+        ('track',1,1,'/external/first.wav',X'010203'),('track',2,1,'/external/second.wav',X'040506'),('attachment',5,1,'/external/cover.png',X'070809');
+        INSERT INTO subtitle_cover(work_id,profile_json) VALUES(1,'{"mode":"custom","assetPath":"Covers/subtitle.jpg"}');
+        """
+        XCTAssertEqual(sqlite3_exec(db,sql,nil,nil,nil),SQLITE_OK,String(cString:sqlite3_errmsg(db))); sqlite3_close(db)
+        try FileManager.default.removeItem(at: source.roots.applicationSupport.appendingPathComponent("WorkAssets/Audio/test.wav"))
+        try FileManager.default.removeItem(at: source.roots.documents.appendingPathComponent("ImportedArchives/test/local.wav"))
+        try source.file("Library/Application Support/WorkAssets/Covers/subtitle.jpg","subtitle cover")
+        let prepared = try LibraryBackupCore.prepareRestore(archiveURL: source.backup(), roots: target.roots)
+        XCTAssertEqual(prepared.manifest.databaseSchema,28)
+        XCTAssertTrue(prepared.manifest.externalSources.contains { $0.name == "owned" && !$0.mediaIncluded })
+        XCTAssertFalse(prepared.manifest.files.contains { $0.path.contains("external/") })
+        try LibraryBackupLaunchGate.confirm(prepared, roots: target.roots)
+        XCTAssertEqual(try LibraryBackupLaunchGate.apply(roots: target.roots,defaults: target.defaults),.restored)
+        XCTAssertEqual(try target.value("SELECT COUNT(*) FROM media_file_link"),"3")
+        XCTAssertEqual(try target.value("SELECT hex(bookmark) FROM media_file_link WHERE kind='track' AND media_id=1"),"010203")
+        XCTAssertEqual(try target.value("SELECT profile_json FROM subtitle_cover WHERE work_id=1"),"{\"mode\":\"custom\",\"assetPath\":\"Covers/subtitle.jpg\"}")
+        XCTAssertEqual(try String(contentsOf: target.roots.applicationSupport.appendingPathComponent("WorkAssets/Covers/subtitle.jpg"),encoding:.utf8),"subtitle cover")
+    }
+
+    func testMissingCustomSubtitleCoverIsRejectedByBackupValidation() throws {
+        let source = try Fixture(); defer { source.cleanup() }
+        let db = try source.db(keepOpen:true)
+        XCTAssertEqual(sqlite3_exec(db,"INSERT INTO subtitle_cover(work_id,profile_json) VALUES(1,'{\"mode\":\"custom\",\"assetPath\":\"Covers/missing.jpg\"}')",nil,nil,nil),SQLITE_OK)
+        sqlite3_close(db)
+        XCTAssertThrowsError(try source.backup())
     }
 
     func testWALSnapshotFreshRootRestoreReanchorsOwnedSourcesAndPreservesAssets() throws {
