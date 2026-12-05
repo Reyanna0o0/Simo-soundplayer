@@ -6,15 +6,15 @@
 <p align="center"><strong>把喜歡的聲音，整理成一座屬於自己的媒體庫。</strong></p>
 <p align="center">個人獨立開發 · 全部功能免費 · 原始碼公開</p>
 
-| 穩定版 · v0.1.4（build 43） | 測試版 · v0.1.5（build 44） |
+| 穩定版 · v0.1.4（build 45） | 測試版 · v0.1.5（build 46） |
 | --- | --- |
 | 修正通常版／SEなし 等內容版本漏匯，以及重新關聯返回後選擇被覆蓋。 | 包含相同修正，以及既有 NAS 存取與整庫備份、還原；NAS 尚未真機實測。 |
-| **[下載穩定版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-unsigned.ipa)** | **[下載測試版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-unsigned.ipa)** |
-| [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD43.md) | [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD44.md) |
+| **[下載穩定版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build45/simo-0.1.4-build45-unsigned.ipa)** | **[下載測試版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.5/simo-0.1.5-build46-unsigned.ipa)** |
+| [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build45/simo-0.1.4-build45-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD45.md) | [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.5/simo-0.1.5-build46-source.zip) · [更新說明（簡中）](../../RELEASE_BUILD46.md) |
 
 兩個版本均為未簽名 IPA，需要自行簽名安裝；這是同一 App 的兩個版本選項。
 
-**0.1.5 為測試版。還原備份會替換目前整個媒體庫，不會合併。完整真機還原與家庭 NAS 使用仍未完成驗收。** 請保留重要原始檔案與現有 App。[測試版範圍與限制（簡中）](../../RELEASE_BUILD44.md)
+**0.1.5 為測試版。還原備份會替換目前整個媒體庫，不會合併。完整真機還原與家庭 NAS 使用仍未完成驗收。** 請保留重要原始檔案與現有 App。[測試版範圍與限制（簡中）](../../RELEASE_BUILD46.md)
 
 [安裝教學](INSTALL.md) · [版本更新](https://github.com/Reyanna0o0/Simo-soundplayer/releases)
 

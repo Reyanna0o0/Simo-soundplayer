@@ -1,6 +1,6 @@
-# iOS 0.1.4 build 45 修复候选
+# 播放与摘取修复 · build 45 / build 46
 
-基于正式版 build 43，处理本轮 iOS 反馈。尚未发布 GitHub Release；安卓版和 NAS 测试版未在本轮改动。
+基于正式版 build 43，处理本轮播放与摘取反馈。发布版本为 iOS 正式版 build 45、NAS 测试版 build 46 和 Android Beta 3。下方模拟器验证指 iOS 正式版；NAS 共用本地播放修复，Android 使用独立实现并在其构建报告中记录验证范围。
 
 ## 恢复播放后的普通播放器字幕
 

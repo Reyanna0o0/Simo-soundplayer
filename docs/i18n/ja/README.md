@@ -6,15 +6,15 @@
 <p align="center"><strong>好きな声を、自分だけのライブラリに。</strong></p>
 <p align="center">個人開発 · 個人の非商用利用は全機能無料 · ソース公開</p>
 
-| 安定版 · v0.1.4（build 43） | ベータ版 · v0.1.5（build 44） |
+| 安定版 · v0.1.4（build 45） | ベータ版 · v0.1.5（build 46） |
 | --- | --- |
 | 通常版・SEなし などの取り込み漏れと、再関連付けで選んだファイルが元に戻る問題を修正。 | 同じ修正に加え、既存の NAS 接続とライブラリ全体のバックアップ・復元。NAS は実機未検証です。 |
-| **[安定版 IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-unsigned.ipa)** | **[ベータ版 IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-unsigned.ipa)** |
-| [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-source.zip) · [更新内容（簡体字中国語）](../../RELEASE_BUILD43.md) | [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-source.zip) · [更新内容（簡体字中国語）](../../RELEASE_BUILD44.md) |
+| **[安定版 IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build45/simo-0.1.4-build45-unsigned.ipa)** | **[ベータ版 IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.5/simo-0.1.5-build46-unsigned.ipa)** |
+| [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build45/simo-0.1.4-build45-source.zip) · [更新内容（簡体字中国語）](../../RELEASE_BUILD45.md) | [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.5/simo-0.1.5-build46-source.zip) · [更新内容（簡体字中国語）](../../RELEASE_BUILD46.md) |
 
 どちらも未署名の IPA で、自分の Apple Account による署名が必要です。同じアプリの二つのリリースから選べます。
 
-**ベータ版はテスト用です。バックアップの復元は現在のライブラリ全体を置き換え、統合はしません。実機での全体復元と家庭用 NAS での受け入れ確認は未完了です。** 重要な元ファイルと既存のアプリを残してください。[ベータ版の対応範囲と制限（簡体字中国語）](../../RELEASE_BUILD44.md)
+**ベータ版はテスト用です。バックアップの復元は現在のライブラリ全体を置き換え、統合はしません。実機での全体復元と家庭用 NAS での受け入れ確認は未完了です。** 重要な元ファイルと既存のアプリを残してください。[ベータ版の対応範囲と制限（簡体字中国語）](../../RELEASE_BUILD46.md)
 
 [インストール方法](INSTALL.md) · [リリース情報](https://github.com/Reyanna0o0/Simo-soundplayer/releases)
 
