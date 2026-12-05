@@ -10,15 +10,17 @@ struct CoverImageView: View {
 
     var showsOriginal = false
     var playerCoverMode: PlayerCoverMode? = nil
+    var crop: SubtitleCoverCrop? = nil
     @AppStorage(CoverPrivacy.settingKey) private var privacyEnabled = false
 
     private struct Request: Equatable {
         let path: String?
         let size: Int
         let obscured: Bool
+        let crop: SubtitleCoverCrop?
     }
     private var request: Request {
-        Request(path: path, size: maxPixels, obscured: privacyEnabled && !showsOriginal)
+        Request(path: path, size: maxPixels, obscured: privacyEnabled && !showsOriginal, crop: crop)
     }
 
     @State private var loaded: Request?
@@ -55,7 +57,10 @@ struct CoverImageView: View {
             guard let path = asked.path else { image = nil; loaded = nil; return }
             let result = await CoverCache.shared.image(at: path, maxPixels: asked.size, obscured: asked.obscured)
             guard !Task.isCancelled else { return }
-            image = result
+            if let crop = asked.crop, crop.isValid, let pixels = result?.cgImage,
+               let cropped = pixels.cropping(to: crop.rect(width: Double(pixels.width), height: Double(pixels.height))) {
+                image = UIImage(cgImage: cropped)
+            } else { image = result }
             loaded = asked
         }
         .accessibilityHidden(true)

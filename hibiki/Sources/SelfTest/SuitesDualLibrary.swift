@@ -46,7 +46,7 @@ func runDualLibrarySuites(_ h: Harness) {
             try library.prepare()
             var restoredState = try snapshot(db)
             restoredState["work"] = restoredState["work"]?.map { SQLRow($0.values.filter { $0.key != "player_cover_mode" }) }
-            h.expectEqual(restoredState, oldState, "升级保留所有旧字段和表内容")
+            h.expectEqual(restoredState.filter { oldState[$0.key] != nil }, oldState, "升级保留所有旧字段和表内容")
             h.expectEqual(try library.work(id: collection)?.playerCoverMode, .original, "旧作品沿用原图比例")
             try library.updateWorkMetadata(workID: collection, circleName: "", seiyuuNames: [], playerCoverMode: .fit4x3)
             h.expectEqual(try library.work(id: personal)?.playerCoverMode, .original, "不会改变其他作品")

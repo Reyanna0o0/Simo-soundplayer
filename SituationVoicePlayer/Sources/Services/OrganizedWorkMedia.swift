@@ -114,6 +114,7 @@ extension LibraryStore {
 
     func openAttachment(_ record: WorkAttachmentRecord, in work: WorkRecord) throws -> (url: URL, lease: WorkAttachmentDirectoryLease) {
         guard record.workID == work.id else { throw LibraryEditingError.staleTrackOrder }
+        if let linked = try openIndividualFile(.attachment(record.id)) { return linked }
         if let path = record.assetRelativePath, let absolute = WorkAssetImporter.path(for: path) {
             let url = URL(fileURLWithPath: absolute)
             guard FileManager.default.fileExists(atPath: url.path) else { throw CocoaError(.fileReadNoSuchFile) }

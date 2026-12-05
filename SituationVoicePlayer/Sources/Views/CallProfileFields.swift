@@ -10,6 +10,7 @@ final class CallProfileDraft: ObservableObject {
     @Published var profile: CallProfile
     @Published private(set) var isLoading = false
     @Published var error: String?
+    var isPresentingFraming = false
     private(set) var draftAssets = Set<String>()
     private var importTask: Task<Void, Never>?
     private var generation = UUID()
@@ -119,6 +120,7 @@ struct CallProfileFields: View {
     let ownerKind: CallProfileOwnerKind
     var workMediaWorks: [WorkRecord]? = nil
     var inheritsWorkCover = false
+    var compactImageActions = false
     var inheritedAvatarURL: URL?
     var inheritedBackgroundURL: URL?
     var inheritedBackgroundKind: CallBackgroundKind = .image
@@ -127,6 +129,10 @@ struct CallProfileFields: View {
     @Environment(\.presentMediaPicker) private var presentMediaPicker
     @Environment(\.presentWorkMediaPicker) private var presentWorkMediaPicker
     @State private var framingTarget: FramingTarget?
+    @State private var showAvatarActions = false
+    @State private var showBackgroundActions = false
+    @State private var pendingImageAction: (CallProfileAssetTarget, ImageAction)?
+    private enum ImageAction { case photos, files, work, framing }
 
     private enum FramingTarget: String, Identifiable {
         case avatar, background
@@ -162,7 +168,7 @@ struct CallProfileFields: View {
                 }.accessibilityIdentifier("callAvatarMode")
             }
             if draft.profile.avatarMode != .none || ownerKind == .localUser {
-                if avatarURL != nil || draft.profile.avatarMode == .custom {
+                if avatarURL != nil || draft.profile.avatarMode == .custom || compactImageActions {
                     CallFramingCanvas(url: avatarURL, framing: .constant(avatarPreviewFraming),
                                       allowsBlur: ownerKind != .localUser, isInteractive: false,
                                       isPreviewActive: framingTarget == nil)
@@ -170,8 +176,18 @@ struct CallProfileFields: View {
                                height: ownerKind == .localUser ? 200 : 160)
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                         .frame(maxWidth: .infinity).padding(.vertical, 8)
+                        .contentShape(Rectangle())
+                        .onLongPressGesture { if compactImageActions { showAvatarActions = true } }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("通话头像")
+                        .accessibilityIdentifier("callAvatarPreview")
+                        .accessibilityAction(named: L10n.text("图片操作")) { if compactImageActions { showAvatarActions = true } }
+                        .popover(isPresented: $showAvatarActions, attachmentAnchor: .rect(.bounds), arrowEdge: .top) {
+                            imageActions(.avatar)
+                        }
+                        .fullScreenCover(isPresented: compactFramingPresentation(for: .avatar)) { framingSheet(for: .avatar) }
                 }
-                if draft.profile.avatarMode == .custom || ownerKind == .localUser {
+                if !compactImageActions && (draft.profile.avatarMode == .custom || ownerKind == .localUser) {
                     Button { choosePhoto(.avatar) } label: {
                         Label("从照片选择图片", systemImage: "photo")
                     }.disabled(draft.isLoading)
@@ -183,8 +199,8 @@ struct CallProfileFields: View {
                             .disabled(draft.isLoading).accessibilityIdentifier("callAvatarFromWork")
                     }
                 }
-                if avatarURL != nil && !(ownerKind == .work && !inheritsWorkCover && draft.profile.avatarMode == .inherit) {
-                    Button("放大预览与调整", systemImage: "crop.rotate") { framingTarget = .avatar }
+                if !compactImageActions && avatarURL != nil && !(ownerKind == .work && !inheritsWorkCover && draft.profile.avatarMode == .inherit) {
+                    Button("放大预览与调整", systemImage: "crop.rotate") { beginFraming(.avatar) }
                         .disabled(draft.isLoading).accessibilityIdentifier("callAvatarFraming")
                         .fullScreenCover(isPresented: framingPresentation(for: .avatar)) { framingSheet(for: .avatar) }
                 }
@@ -195,7 +211,8 @@ struct CallProfileFields: View {
             }
         } header: { avatarSectionHeader }
         footer: {
-            Text(ownerKind == .localUser ? L10n.text("按通话中的头像小窗比例预览；可缩小图片并保留黑边。") : L10n.text("取景只影响通话显示，不改写作者头像或作品封面。"))
+            Text(compactImageActions ? L10n.text("长按头像选择图片或调整裁剪；取景只影响通话显示。") :
+                (ownerKind == .localUser ? L10n.text("按通话中的头像小窗比例预览；可缩小图片并保留黑边。") : L10n.text("取景只影响通话显示，不改写作者头像或作品封面。")))
         }
     }
 
@@ -208,13 +225,23 @@ struct CallProfileFields: View {
                 Text("自选图片或视频").tag(CallBackgroundMode.custom)
             }.accessibilityIdentifier("callBackgroundMode")
             if draft.profile.backgroundMode != .none {
-                if backgroundURL != nil || draft.profile.backgroundMode == .custom {
+                if backgroundURL != nil || draft.profile.backgroundMode == .custom || compactImageActions {
                     CallFramingPreview(url: backgroundURL, kind: backgroundKind,
                         framing: .constant(backgroundPreviewFraming), previewKind: .background,
                         isInteractive: false, isPreviewActive: framingTarget == nil)
                         .frame(maxWidth: 170).frame(maxWidth: .infinity).padding(.vertical, 8)
+                        .contentShape(Rectangle())
+                        .onLongPressGesture { if compactImageActions { showBackgroundActions = true } }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("通话背景")
+                        .accessibilityIdentifier("callBackgroundPreview")
+                        .accessibilityAction(named: L10n.text("图片操作")) { if compactImageActions { showBackgroundActions = true } }
+                        .popover(isPresented: $showBackgroundActions, attachmentAnchor: .point(.center), arrowEdge: .top) {
+                            imageActions(.background)
+                        }
+                        .fullScreenCover(isPresented: compactFramingPresentation(for: .background)) { framingSheet(for: .background) }
                 }
-                if draft.profile.backgroundMode == .custom {
+                if !compactImageActions && draft.profile.backgroundMode == .custom {
                     Button { choosePhoto(.background) } label: {
                         Label("从照片选择背景图片", systemImage: "photo")
                     }.disabled(draft.isLoading)
@@ -226,7 +253,7 @@ struct CallProfileFields: View {
                             .disabled(draft.isLoading).accessibilityIdentifier("callBackgroundFromWork")
                     }
                 }
-                if backgroundURL != nil && (draft.profile.backgroundMode != .inherit || inheritsWorkCover) {
+                if !compactImageActions && backgroundURL != nil && (draft.profile.backgroundMode != .inherit || inheritsWorkCover) {
                     if backgroundKind == .image {
                         Toggle("空间效果 · 增强", isOn: Binding(
                             get: { draft.profile.backgroundFraming.spatialEffectEnabled == true },
@@ -235,7 +262,7 @@ struct CallProfileFields: View {
                         Text("轻晃手机查看图片层次。首次在本机生成，略微放大后保留边缘过渡；关闭恢复原取景。")
                             .font(.footnote).foregroundStyle(AppTheme.secondaryText)
                     }
-                    Button("放大预览与调整背景", systemImage: "crop.rotate") { framingTarget = .background }
+                    Button("放大预览与调整背景", systemImage: "crop.rotate") { beginFraming(.background) }
                         .disabled(draft.isLoading).accessibilityIdentifier("callBackgroundFraming")
                         .fullScreenCover(isPresented: framingPresentation(for: .background)) { framingSheet(for: .background) }
                 }
@@ -245,7 +272,56 @@ struct CallProfileFields: View {
                     .accessibilityIdentifier("callPreferWorkVideo")
             }
         } header: { Text("通话背景") } footer: {
-            Text("视频背景仅静音循环显示。头像与背景分别保存取景；无背景显示黑底，不沿用其他图片。")
+            Text(compactImageActions ? L10n.text("长按背景选择图片或视频、调整裁剪与空间效果。视频仅静音循环显示。")
+                 : L10n.text("视频背景仅静音循环显示。头像与背景分别保存取景；无背景显示黑底，不沿用其他图片。"))
+        }
+    }
+
+    private func compactFramingPresentation(for target: FramingTarget) -> Binding<Bool> {
+        Binding(get: { compactImageActions && framingTarget == target }, set: { shown in
+            if !shown && compactImageActions && framingTarget == target {
+                framingTarget = nil; draft.isPresentingFraming = false
+            }
+        })
+    }
+
+    private func imageActions(_ target: CallProfileAssetTarget) -> some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Button("从照片选择", systemImage: "photo.on.rectangle") { chooseImageAction(.photos, target: target) }
+                .accessibilityIdentifier(target == .avatar ? "callAvatarFromPhotos" : "callBackgroundFromPhotos")
+            Button(target == .avatar ? L10n.text("从文件选择图片") : L10n.text("从文件选择图片或视频"), systemImage: "folder") {
+                chooseImageAction(.files, target: target)
+            }.accessibilityIdentifier(target == .avatar ? "callAvatarFromFiles" : "callBackgroundFromFiles")
+            if workMediaWorks != nil {
+                Button("从作品内选择", systemImage: "square.stack") { chooseImageAction(.work, target: target) }
+                    .accessibilityIdentifier(target == .avatar ? "callAvatarFromWork" : "callBackgroundFromWork")
+            }
+            let canFrame = target == .avatar
+                ? avatarURL != nil && !(ownerKind == .work && !inheritsWorkCover && draft.profile.avatarMode == .inherit)
+                : backgroundURL != nil && (draft.profile.backgroundMode != .inherit || inheritsWorkCover)
+            if canFrame {
+                Button("调整裁剪", systemImage: "crop") { chooseImageAction(.framing, target: target) }
+                    .accessibilityIdentifier(target == .avatar ? "callAvatarFraming" : "callBackgroundFraming")
+            }
+        }.disabled(draft.isLoading).padding(20)
+            .fixedSize(horizontal: false, vertical: true)
+            .presentationCompactAdaptation(.popover).porcelainCoverPopover()
+            .onDisappear(perform: openPendingImageAction)
+    }
+
+    private func chooseImageAction(_ action: ImageAction, target: CallProfileAssetTarget) {
+        pendingImageAction = (target, action)
+        showAvatarActions = false; showBackgroundActions = false
+    }
+
+    private func openPendingImageAction() {
+        guard let (target, action) = pendingImageAction else { return }
+        pendingImageAction = nil
+        switch action {
+        case .photos: choosePhoto(target)
+        case .files: chooseFile(target)
+        case .work: chooseWorkMedia(target)
+        case .framing: beginFraming(target == .avatar ? .avatar : .background)
         }
     }
 
@@ -289,9 +365,14 @@ struct CallProfileFields: View {
     // must not be required to stay alive for a visible background button to work.
     private func framingPresentation(for target: FramingTarget) -> Binding<Bool> {
         Binding(get: { framingTarget == target }, set: { shown in
-            if shown { framingTarget = target }
-            else if framingTarget == target { framingTarget = nil }
+            if shown { beginFraming(target) }
+            else if framingTarget == target { framingTarget = nil; draft.isPresentingFraming = false }
         })
+    }
+
+    private func beginFraming(_ target: FramingTarget) {
+        draft.isPresentingFraming = true
+        framingTarget = target
     }
 
     private func framingSheet(for target: FramingTarget) -> some View {

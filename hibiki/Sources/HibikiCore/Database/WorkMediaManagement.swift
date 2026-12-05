@@ -84,11 +84,12 @@ extension LibraryRepository {
             guard try work(id: workID) != nil else { throw LibraryEditingError.missingWork }
             let excluded = try excludedFiles(workID: workID, kind: "attachment")
             let existing = try attachmentRecords(workID: workID)
+            let linked = try mediaFileLinks(workID: workID)
             var byPath = Dictionary(uniqueKeysWithValues: existing.filter { $0.assetRelativePath == nil }.map { ($0.attachment.relativePath, $0) })
             var order = try nextMediaOrder(workID: workID)
             for file in files where !excluded.contains(file.relativePath) {
                 if let previous = byPath.removeValue(forKey: file.relativePath) {
-                    if previous.attachment != file {
+                    if linked[.attachment(previous.id)] == nil && previous.attachment != file {
                         try db.execute("UPDATE work_attachment SET kind = ?, byte_count = ? WHERE id = ?",
                                        [.text(file.kind.rawValue), .integer(file.byteCount), .integer(previous.id)])
                     }
@@ -97,7 +98,7 @@ extension LibraryRepository {
                     order += 1
                 }
             }
-            for previous in byPath.values {
+            for previous in byPath.values where linked[.attachment(previous.id)] == nil {
                 try db.execute("DELETE FROM work_attachment WHERE id = ?", [.integer(previous.id)])
             }
         }

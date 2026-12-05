@@ -30,6 +30,7 @@ struct WorkDetailView: View {
     @State private var showFavoritePicker = false
     @State private var showMetadataEditor = false
     @State private var showRelinkSheet = false
+    @State private var individualRelinkTrack: TrackRecord?
     @State private var showAudioRelinkSheet = false
     @State private var showScriptImporter = false
     @State private var showFileImporter = false
@@ -105,6 +106,9 @@ struct WorkDetailView: View {
         .porcelainSheet(isPresented: $showMetadataEditor) {
             WorkMetadataEditorSheet(work: currentWork, store: store, onSaved: reloadSections)
         }
+        .porcelainSheet(item: $individualRelinkTrack) { track in
+            IndividualFileRelinkSheet(work: currentWork, mediaID: .track(track.id), name: track.displayTitle, store: store)
+        }
         .porcelainSheet(isPresented: $showRelinkSheet) {
             WorkRelinkSheet(work: currentWork, store: store, onSaved: reloadSections)
         }
@@ -171,7 +175,7 @@ struct WorkDetailView: View {
             #endif
         }
         .task(id: work.id) { await refreshAttachments() }
-        .refreshable { await refreshAttachments() }
+        .refreshable { store.fileLinkStatus.invalidate(); await refreshAttachments() }
         .porcelainSurface()
         .preference(key: PorcelainTabBackdrop.self, value: AppTheme.usesCustomPalette)
     }
@@ -443,6 +447,8 @@ struct WorkDetailView: View {
 
     private func contextMenu(for track: TrackRecord) -> some View {
         Group {
+            Button("重新关联这条音轨…", systemImage: "link") { individualRelinkTrack = track }
+                .accessibilityIdentifier("relinkTrack-\(track.id)")
             Button {
                 subtitlePickerTrack = track
                 fileImportKind = .subtitle
@@ -515,6 +521,8 @@ struct WorkDetailView: View {
             }
             .contentShape(Rectangle())
             .onTapGesture { play(track) }
+            MediaFileLinkButton(mediaID: .track(track.id), name: track.displayTitle, work: currentWork,
+                store: store, cache: store.fileLinkStatus) { individualRelinkTrack = track }
             Menu { contextMenu(for: track) } label: {
                 Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(Rectangle())
             }
@@ -575,6 +583,11 @@ struct WorkDetailView: View {
     private func refreshAttachments() async {
         do { try await store.refreshAttachments(for: currentWork) }
         catch is CancellationError { return }
+        catch LibraryRelinkingError.missingScannedItem {
+            // Keep the original records and let each missing file expose its
+            // own repair action. Partial deletion need not block the work.
+            store.fileLinkStatus.invalidate()
+        }
         catch { assetMessage = L10n.text("作品目录暂时无法刷新：\(error.localizedDescription)") }
         reloadSections()
     }

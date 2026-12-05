@@ -137,7 +137,8 @@ struct PlayerView: View {
             .fullScreenCover(isPresented: $showSubtitlePage) {
                 ZStack {
                     if let item = player.currentItem, offersSubtitles {
-                        SubtitlePageView(coverPath: artworkWork?.resolvedCoverPath, trackID: item.trackID,
+                        SubtitlePageView(coverPath: artworkWork?.resolvedCoverPath, coverWorkID: artworkWork?.id,
+                                         trackID: item.trackID,
                                          favoriteWork: favoriteWork,
                                          onFavorite: { readerFavoriteTarget = $0 },
                                          clipSavedToken: subtitleClipSavedToken,

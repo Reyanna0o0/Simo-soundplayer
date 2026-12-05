@@ -11,13 +11,15 @@ final class CoverCropInput: Identifiable {
 
 struct CoverCropSheet: View {
     enum Purpose {
-        case cover, avatar
+        case cover, avatar, subtitle
         var aspectRatio: CGFloat { self == .avatar ? 1 : 4 / 3 }
     }
 
     let input: CoverCropInput
     var purpose: Purpose = .cover
     let onUse: (String) -> Void
+    var initialCrop: SubtitleCoverCrop? = nil
+    var onUseCrop: ((String, SubtitleCoverCrop) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     @State private var image: UIImage?
     @State private var zoom: CGFloat = 1
@@ -68,7 +70,7 @@ struct CoverCropSheet: View {
             }
             .appPageBackground(AppTheme.painted(.clear, AppTheme.background))
             .tint(AppTheme.usesCustomPalette ? AppTheme.accent : nil)
-            .appNavigationColors().navigationTitle(L10n.text(purpose == .avatar ? "裁剪头像" : "裁剪封面"))
+            .appNavigationColors().navigationTitle(L10n.text(purpose == .avatar ? "裁剪头像" : (purpose == .subtitle ? "裁剪全屏字幕封面" : "裁剪封面")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
@@ -79,6 +81,10 @@ struct CoverCropSheet: View {
             }
             .disabled(saving).interactiveDismissDisabled(saving)
             .task {
+                if let initialCrop, initialCrop.isValid {
+                    zoom = initialCrop.zoom
+                    pan = CGSize(width: initialCrop.panX, height: initialCrop.panY)
+                }
                 guard let path = WorkAssetImporter.path(for: input.relativePath),
                       let loaded = UIImage(contentsOfFile: path) else {
                     errorMessage = L10n.text("无法读取所选图片。"); return
@@ -121,14 +127,16 @@ struct CoverCropSheet: View {
         let inputPath = input.relativePath
         // Avatar consumers must receive the selected region, including when a
         // call or creator cover inherits it. Covers still retain their source.
-        let preserveOriginal = purpose == .cover
+        let preserveOriginal = purpose != .avatar
+        let crop = SubtitleCoverCrop(zoom: zoom, panX: pan.width, panY: pan.height)
         Task {
             defer { saving = false }
             do {
                 let file = try await Task.detached(priority: .userInitiated) {
                     try WorkAssetImporter.croppedCover(from: inputPath, rect: rect, preserveOriginal: preserveOriginal)
                 }.value
-                onUse(file)
+                if let onUseCrop { onUseCrop(file, crop) }
+                else { onUse(file) }
                 dismiss()
             } catch { errorMessage = L10n.text("裁剪失败：\(error.localizedDescription)") }
         }

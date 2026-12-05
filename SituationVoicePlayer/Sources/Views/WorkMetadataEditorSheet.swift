@@ -23,6 +23,8 @@ struct WorkMetadataEditorSheet: View {
     @State private var creatorID: Int64?
     @State private var showCreatorEditor = false
     @StateObject private var callDraft: CallProfileDraft
+    @StateObject private var subtitleCoverDraft: SubtitleCoverDraft
+    @State private var subtitleCoverLoadError: String?
     @State private var callProfileLoadError: String?
     @State private var showCoverActions = false
     @State private var pendingCoverSource: CoverSource?
@@ -53,6 +55,14 @@ struct WorkMetadataEditorSheet: View {
         let loadError: String?
         do { initial = try store.callProfile(ownerKind: .work, id: work.id); loadError = nil }
         catch { initial = .defaults(for: .work); loadError = error.localizedDescription }
+        let subtitleProfile: SubtitleCoverProfile
+        let subtitleError: String?
+        do {
+            subtitleProfile = try store.repository?.subtitleCover(workID: work.id) ?? SubtitleCoverProfile()
+            subtitleError = nil
+        } catch { subtitleProfile = SubtitleCoverProfile(); subtitleError = error.localizedDescription }
+        _subtitleCoverDraft = StateObject(wrappedValue: SubtitleCoverDraft(profile: subtitleProfile))
+        _subtitleCoverLoadError = State(initialValue: subtitleError)
         _callDraft = StateObject(wrappedValue: CallProfileDraft(profile: initial))
         _callProfileLoadError = State(initialValue: loadError)
     }
@@ -67,6 +77,7 @@ struct WorkMetadataEditorSheet: View {
                 } header: { publicationHeader(L10n.text("作品名称")) }
                 if work.libraryKind == .personal {
                     Section { playerCoverModePicker } header: { publicationHeader(L10n.text("封面")) }
+                    subtitleCoverSection
                     callProfileSection
                     personalCreatorSection
                 } else {
@@ -106,6 +117,7 @@ struct WorkMetadataEditorSheet: View {
                             .accessibilityIdentifier("metadataRJ")
                             .listRowInsets(publicationRowInsets)
                     } header: { publicationHeader(L10n.text("作品编号（选填）")) }
+                    subtitleCoverSection
                     callProfileSection
                 }
             }
@@ -117,12 +129,19 @@ struct WorkMetadataEditorSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存", action: save)
-                    .disabled(isLoadingCover || callDraft.isLoading || callProfileLoadError != nil)
+                    .disabled(isLoadingCover || callDraft.isLoading || subtitleCoverDraft.isLoading || callProfileLoadError != nil || subtitleCoverLoadError != nil)
                     .accessibilityIdentifier("saveMetadata")
                 }
             }
             .sheet(item: $cropInput) { input in
                 CoverCropSheet(input: input, onUse: acceptCoverDraft)
+            }
+            // Keep crop presentation outside the lazy form rows, just like the
+            // main cover. The work-media picker must fully dismiss first.
+            .sheet(item: $subtitleCoverDraft.cropRequest) { request in
+                CoverCropSheet(input: request.input, purpose: .subtitle, onUse: { _ in },
+                    initialCrop: request.initialCrop,
+                    onUseCrop: { subtitleCoverDraft.accept($0, crop: $1, request: request) })
             }
             .sheet(isPresented: $showCreatorEditor) {
                 CreatorEditorSheet(creator: nil, store: store, sourceWorks: [work]) { creatorID = $0 }
@@ -136,9 +155,15 @@ struct WorkMetadataEditorSheet: View {
                 Text(errorMessage ?? "")
             }
             .onDisappear {
+                // A full-screen picker or framing window can hide this form
+                // without ending the edit. Keep its unsaved assets alive.
+                guard cropInput == nil, subtitleCoverDraft.cropRequest == nil,
+                      !callDraft.isPresentingFraming, !showCreatorEditor,
+                      mediaPicker.request == nil, workMediaPicker.request == nil else { return }
                 coverTask?.cancel()
                 discardCoverDraft()
                 callDraft.cancel()
+                subtitleCoverDraft.cancel()
             }
         }
         .mediaPickerPresentation(mediaPicker)
@@ -153,12 +178,23 @@ struct WorkMetadataEditorSheet: View {
         Text(title).offset(x: -8)
     }
 
+    @ViewBuilder private var subtitleCoverSection: some View {
+        if let error = subtitleCoverLoadError {
+            Section("全屏字幕封面") { Text(error).foregroundStyle(.red) }
+        } else {
+            SubtitleCoverFields(draft: subtitleCoverDraft,
+                inheritedPath: work.libraryKind == .personal
+                    ? creatorID.flatMap { store.creator(id: $0) }.flatMap { store.creatorCoverPath($0) ?? store.creatorAvatarPath($0) }
+                    : previewCoverPath, work: work)
+        }
+    }
+
     @ViewBuilder private var callProfileSection: some View {
         if let callProfileLoadError {
             Section { Text(callProfileLoadError).foregroundStyle(.red) }
         } else {
             CallProfileFields(draft: callDraft, ownerKind: .work, workMediaWorks: [work],
-                inheritsWorkCover: work.libraryKind == .collection,
+                inheritsWorkCover: work.libraryKind == .collection, compactImageActions: true,
                 inheritedAvatarURL: inheritedCallAppearance?.avatarURL,
                 inheritedBackgroundURL: inheritedCallAppearance?.backgroundURL,
                 inheritedBackgroundKind: inheritedCallAppearance?.backgroundKind ?? .image,
@@ -379,15 +415,18 @@ struct WorkMetadataEditorSheet: View {
         do {
             if work.libraryKind == .personal {
                 try store.savePersonalMetadata(for: work, title: title, creatorID: creatorID,
-                                               callProfile: callDraft.profile, playerCoverMode: playerCoverMode)
+                                               callProfile: callDraft.profile, playerCoverMode: playerCoverMode,
+                                               subtitleCover: subtitleCoverDraft.profile)
             } else {
                 try store.saveMetadata(for: work, title: title, rjCode: rjCode, circleName: circleName,
                                        seiyuuNames: actors.map(\.name), cover: cover,
-                                       callProfile: callDraft.profile, playerCoverMode: playerCoverMode)
+                                       callProfile: callDraft.profile, playerCoverMode: playerCoverMode,
+                                               subtitleCover: subtitleCoverDraft.profile)
             }
             // 已交给媒体库管理，关闭表单时不再清理这张图片。
             cover = .unchanged
             _ = callDraft.commit()
+            subtitleCoverDraft.commit()
             onSaved()
             dismiss()
         } catch { errorMessage = L10n.text("没有保存本次修改：\(error.localizedDescription)") }

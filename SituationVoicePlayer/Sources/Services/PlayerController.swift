@@ -87,6 +87,7 @@ final class PlayerController: ObservableObject {
     private var pendingVideoAutoplay = false
     private var needsMediaReload = false
     private var videoSeeking: Bool { movie.isSeeking }
+    private var audioFileLease: WorkAttachmentDirectoryLease?
     private var videoLease: WorkAttachmentDirectoryLease?
     private let movie = VideoPlaybackEngine()
     private var attachmentRemovalSubscription: AnyCancellable?
@@ -708,7 +709,7 @@ final class PlayerController: ObservableObject {
         isPlaying = false
         pendingVideoAutoplay = false
         isLoadingMedia = false
-        engine.stop(); movie.stop(); videoLease = nil
+        engine.stop(); movie.stop(); videoLease = nil; audioFileLease = nil
         releaseAudioSession()
         videoScale = 1
         needsMediaReload = false
@@ -725,8 +726,13 @@ final class PlayerController: ObservableObject {
                     try loadVideo(item, autoplay: autoplay)
                     return
                 }
-                try engine.load(url: URL(fileURLWithPath: item.filePath))
-                playLoaded(item, autoplay: autoplay)
+                var resolved = item
+                if let linked = try libraryStore?.openIndividualFile(.track(item.trackID)) {
+                    audioFileLease = linked.lease
+                    resolved.filePath = linked.url.path
+                } else { audioFileLease = nil }
+                try engine.load(url: URL(fileURLWithPath: resolved.filePath))
+                playLoaded(resolved, autoplay: autoplay)
                 return
             } catch {
                 SpeakerProtection.shared.endPlayback(owner: "main")

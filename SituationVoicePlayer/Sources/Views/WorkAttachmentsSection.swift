@@ -9,6 +9,7 @@ struct WorkAttachmentRowView: View {
     @State private var preview: AttachmentPreview?
     @State private var videoPreview: WorkVideoPreviewController?
     @State private var confirmRemoval = false
+    @State private var showIndividualRelink = false
     @State private var errorMessage: String?
 
     private struct AttachmentPreview: Identifiable {
@@ -19,36 +20,51 @@ struct WorkAttachmentRowView: View {
 
     var body: some View {
         let file = record.attachment
-        Button {
-            if file.kind == .video {
-                let items = store.queueItems(for: work)
-                guard let index = items.firstIndex(where: { $0.attachmentID == record.id }) else { return }
-                player.play(items: items, startingAt: index)
-                player.isPlayerSheetPresented = true
-                return
-            }
-            do {
-                let opened = try store.openAttachment(record, in: work)
-                if file.kind == .video { videoPreview = WorkVideoPreviewController(url: opened.url, playback: player) }
-                preview = AttachmentPreview(url: opened.url, lease: opened.lease)
-            } catch { errorMessage = error.localizedDescription }
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: file.kind.iconName).frame(width: 28).foregroundStyle(AppTheme.textStyle(.tint, AppTheme.emphasisIcon))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(file.fileName).font(.subheadline).foregroundStyle(AppTheme.primaryText).lineLimit(2)
-                    Text("\(file.kind.title) · \(ByteCountFormatter.string(fromByteCount: file.byteCount, countStyle: .file))")
-                        .font(.caption).foregroundStyle(AppTheme.secondaryText)
-                    if file.relativePath != file.fileName {
-                        Text(file.relativePath).font(.caption2).lineLimit(1).truncationMode(.middle).foregroundStyle(AppTheme.secondaryText)
-                    }
+        HStack(spacing: 0) {
+            Button {
+                if file.kind == .video {
+                    let items = store.queueItems(for: work)
+                    guard let index = items.firstIndex(where: { $0.attachmentID == record.id }) else { return }
+                    player.play(items: items, startingAt: index)
+                    player.isPlayerSheetPresented = true
+                    return
                 }
-                Spacer()
-                Image(systemName: "chevron.right").font(.caption).foregroundStyle(AppTheme.tertiaryText)
+                do {
+                    let opened = try store.openAttachment(record, in: work)
+                    if file.kind == .video { videoPreview = WorkVideoPreviewController(url: opened.url, playback: player) }
+                    preview = AttachmentPreview(url: opened.url, lease: opened.lease)
+                } catch { errorMessage = error.localizedDescription }
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: file.kind.iconName).frame(width: 28).foregroundStyle(AppTheme.textStyle(.tint, AppTheme.emphasisIcon))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(file.fileName).font(.subheadline).foregroundStyle(AppTheme.primaryText).lineLimit(2)
+                        Text("\(file.kind.title) · \(ByteCountFormatter.string(fromByteCount: file.byteCount, countStyle: .file))")
+                            .font(.caption).foregroundStyle(AppTheme.secondaryText)
+                        if file.relativePath != file.fileName {
+                            Text(file.relativePath).font(.caption2).lineLimit(1).truncationMode(.middle).foregroundStyle(AppTheme.secondaryText)
+                        }
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(AppTheme.tertiaryText)
+                }
             }
+            .accessibilityIdentifier("attachment-\(file.relativePath)")
+            MediaFileLinkButton(mediaID: .attachment(record.id), name: file.fileName, work: work,
+                store: store, cache: store.fileLinkStatus) { showIndividualRelink = true }
+            Menu {
+                Button("重新关联这个文件…", systemImage: "link") { showIndividualRelink = true }
+                Button("从作品移除", systemImage: "trash", role: .destructive) { confirmRemoval = true }
+            } label: {
+                Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(Rectangle())
+            }.buttonStyle(.borderless).tint(AppTheme.secondary)
+                .accessibilityLabel(file.fileName + L10n.text("的文件操作"))
         }
-        .accessibilityIdentifier("attachment-\(file.relativePath)")
+        .sheet(isPresented: $showIndividualRelink) {
+            IndividualFileRelinkSheet(work: work, mediaID: .attachment(record.id), name: file.fileName, store: store)
+        }
         .contextMenu {
+            Button("重新关联这个文件…", systemImage: "link") { showIndividualRelink = true }
             Button("从作品移除", systemImage: "trash", role: .destructive) { confirmRemoval = true }
         }
         .confirmationDialog("从作品移除「\(file.fileName)」？", isPresented: $confirmRemoval, titleVisibility: .visible) {

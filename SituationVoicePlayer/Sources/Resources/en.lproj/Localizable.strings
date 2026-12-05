@@ -1382,3 +1382,30 @@
 "默认分类" = "Default Category";
 "默认分类用于接收其他分类的内容，可改名和排序。" = "The default category receives content from other categories. You can rename and reorder it.";
 "默认无声。可选择媒体库音频或已保存的摘选，从开头播放最多 10 秒；不会计入收听记录。播放作品、进入后台或耳机断开时停止。其他 App 正在播放声音时，冷启动保持无声。" = "Silent by default. Choose library audio or a saved clip to play up to 10 seconds from the start, without adding listening history. Playback stops when you play a work, leave the app, or disconnect headphones. A fresh launch stays silent if another app is playing audio.";
+
+/* Subtitle covers and individual file links */
+"全屏字幕封面" = "Full-screen subtitle cover";
+"裁剪全屏字幕封面" = "Crop subtitle cover";
+"显示封面" = "Cover image";
+"跟随作品主封面" = "Follow main work cover";
+"全屏字幕封面预览" = "Subtitle cover preview";
+"恢复默认裁剪" = "Reset crop";
+"长按封面选择图片或调整裁剪。跟随主封面时也可独立裁剪，不影响作品主封面。" = "Touch and hold the cover to choose or crop an image. Cropping stays independent even when following the main cover.";
+"图片操作" = "Image actions";
+"长按头像选择图片或调整裁剪；取景只影响通话显示。" = "Touch and hold the avatar to choose or crop an image. Framing only changes its call appearance.";
+"长按背景选择图片或视频、调整裁剪与空间效果。视频仅静音循环显示。" = "Touch and hold the background to choose an image or video, adjust framing or spatial effects. Videos loop silently.";
+"这部作品已不在媒体库中，请返回后重试。" = "This work is no longer in the library. Go back and try again.";
+"无法读取或保存全屏字幕封面，请重新选择图片或调整裁剪。原有设置已保留。" = "Unable to read or save the subtitle cover. Choose an image or adjust the crop again. Existing settings were kept.";
+"这条音轨或附件已不存在，请返回后重新选择。" = "This track or attachment no longer exists. Go back and select it again.";
+"文件资料在选择期间发生了变化，本次未更改关联，请重新选择。" = "The file information changed while selecting. The link was not changed. Select the file again.";
+"请选择与原音轨或附件类型相同的文件。" = "Choose a file of the same type as the original track or attachment.";
+"这个文件已关联到另一条音轨或附件，请检查选择。" = "This file is already linked to another track or attachment. Check your selection.";
+"原音轨或附件" = "Original track or attachment";
+"选择对应文件" = "Choose matching file";
+"只关联这个文件的位置，不复制文件。保留原有字幕、排序与播放记录，其余音轨和附件不变。" = "Link to this file without copying it. Keep subtitles, order and playback history, and leave other tracks and attachments unchanged.";
+"重新关联单个文件" = "Relink a file";
+"重新关联这条音轨…" = "Relink this track…";
+"重新关联这个文件…" = "Relink this file…";
+"的文件操作" = " — file actions";
+"部分本地文件已失联，可点音轨或附件旁的断链图标重新关联。" = "Some local files are missing. Tap the broken-link icon next to a track or attachment to relink it.";
+"文件失联，重新关联" = "File missing, relink";

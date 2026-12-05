@@ -1,14 +1,5 @@
 import Foundation
 
-struct WorkAttachmentSource: Hashable, Sendable {
-    let sourceRootPath: String
-    let bookmark: Data?
-    let workRelativePath: String
-    var includeSourceRootAttachments = false
-    var grouping: ScanOptions.Grouping = .automatic
-    var retainedCompanionPaths: [String] = []
-}
-
 /// 一次附件浏览持有一次目录授权，退出浏览后成对释放。
 final class WorkAttachmentDirectoryLease: @unchecked Sendable {
     let directory: URL

@@ -12,12 +12,22 @@ struct SubtitlePageView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     let coverPath: String?
+    let coverWorkID: Int64?
     let trackID: Int64
     let favoriteWork: WorkRecord?
     let onFavorite: (WorkRecord) -> Void
     let clipSavedToken: UUID
     let onClipRequest: (SubtitleClipDraft) -> Void
 
+    @State private var coverProfile = SubtitleCoverProfile()
+    private var subtitleCoverPath: String? {
+        if coverProfile.mode == .custom { return coverProfile.assetPath.flatMap(WorkAssetImporter.path) }
+        guard let coverPath else { return nil }
+        return coverProfile.inheritedCrop == nil ? coverPath : WorkAssetImporter.originalImageForCropping(at: coverPath).path
+    }
+    private var subtitleCoverCrop: SubtitleCoverCrop? {
+        coverProfile.mode == .inherit ? coverProfile.inheritedCrop : nil
+    }
     @State private var followPlayback = true
     @State private var showStylePanel = false
     @State private var isEditing = false
@@ -98,6 +108,9 @@ struct SubtitlePageView: View {
         // Keep the cover, reader partition and bottom transport at their original screen positions.
         // Only the inline list manages the part that the keyboard actually covers.
         .ignoresSafeArea(.keyboard, edges: .bottom)
+        .task(id: "\(coverWorkID ?? 0)|\(store.contentRevision)") {
+            coverProfile = (try? coverWorkID.flatMap { try store.repository?.subtitleCover(workID: $0) }) ?? SubtitleCoverProfile()
+        }
         .onChange(of: dividerDragging) { _, dragging in
             // GestureState 也会在系统取消手势时复位，不能只依赖 onEnded。
             if !dragging { finishDividerDrag() }
@@ -243,7 +256,7 @@ struct SubtitlePageView: View {
             let top = max(0, safeFrame.minY - origin.y + 52) * amount
             ZStack(alignment: .topLeading) {
                 Color.black
-                CoverImageView(path: coverPath, cornerRadius: 0, maxPixels: 1600, showsOriginal: true)
+                CoverImageView(path: subtitleCoverPath, cornerRadius: 0, maxPixels: 1600, showsOriginal: true, crop: subtitleCoverCrop)
                     .frame(width: size.width, height: size.height)
                     .blur(radius: 32)
                 if layout.landscape {
@@ -258,8 +271,8 @@ struct SubtitlePageView: View {
                     let width = max(1, edge - left - margin)
                     let height = max(1, size.height - top - max(16, size.height - (safeFrame.maxY - origin.y)) * amount)
                     let end = width / (width + margin)
-                    CoverImageView(path: coverPath, cornerRadius: 0, contentMode: .fill,
-                                   maxPixels: 1600, framingFraction: amount, showsOriginal: true)
+                    CoverImageView(path: subtitleCoverPath, cornerRadius: 0, contentMode: .fill,
+                                   maxPixels: 1600, framingFraction: amount, showsOriginal: true, crop: subtitleCoverCrop)
                         .frame(width: width, height: height)
                         .padding(.trailing, margin)
                         .mask {
@@ -283,8 +296,8 @@ struct SubtitlePageView: View {
                     // 否则顶部提示会跑到尚未变暗的封面上。
                     let fadeStart = delta < 0
                         ? min(1, max(0, (size.height * 0.40 * 0.55 + delta) / height)) : 0.55
-                    CoverImageView(path: coverPath, cornerRadius: 0, maxPixels: 1600,
-                                   framingFraction: amount, showsOriginal: true)
+                    CoverImageView(path: subtitleCoverPath, cornerRadius: 0, maxPixels: 1600,
+                                   framingFraction: amount, showsOriginal: true, crop: subtitleCoverCrop)
                         .frame(width: max(1, size.width - 32 * amount), height: height)
                         .padding(.bottom, margin)
                         .mask {
