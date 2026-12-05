@@ -1,5 +1,15 @@
 # 发布与验证状态
 
+## build 45 正式版、build 46 NAS 测试版与 Android Beta 3（2026-12-05）
+
+本轮发布同步续播字幕、摘取时间微调与所选整段试听，以及电话中断后的引擎恢复。iOS 另外隔离高频进度刷新，改善作品菜单和摘取合集选择的响应。
+
+- [iOS 正式版 build 45](RELEASE_BUILD45.md)：稳定渠道，保持 Latest。
+- [iOS NAS 测试版 build 46](RELEASE_BUILD46.md)：保留 NAS 与整库备份，保持 prerelease。
+- [Android Beta 3](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.3)：versionCode 7，沿用原开发签名，保持 prerelease。
+
+验证范围见 [iOS 修复记录](FIXES_PLAYBACK_CLIP_BUILD45.md)和各版构建报告。真实来电、蓝牙与 Android 真机、家庭 NAS 验收仍待完成；自动测试和宿主渲染不替代设备结果。历史版本与附件保留。
+
 ## build 42 正式版与 build 41 测试版（2026-11-30）
 
 - **0.1.4 / build 42 正式 Latest**，标签 `v0.1.4-build42`：在 build 40 基础上修复通常版等内容版本漏导和重新关联选择回退，不含 NAS 或整库备份。[正式版说明](RELEASE_BUILD42.md)
