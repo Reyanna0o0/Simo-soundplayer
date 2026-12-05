@@ -122,12 +122,13 @@ struct PlayerView: View {
                 if requested, offersSubtitles { showSubtitlePage = true }
             }
             .sheet(item: $captureClipDraft) { draft in
-                SubtitleClipSheet(draft: draft) {
+                SubtitleClipSheet(draft: draft, player: player) {
                     if player.currentItem?.id == draft.item.id {
                         player.clearClipStart()
                         captureSavedToken = UUID()
                     }
                 }
+                .equatable()
             }
             .sheet(item: $favoriteTarget) { work in
                 WorkFavoritePicker(workID: work.id)
@@ -147,9 +148,10 @@ struct PlayerView: View {
                     }
                 }
                 .sheet(item: $subtitleClipDraft) { draft in
-                    SubtitleClipSheet(draft: draft) {
+                    SubtitleClipSheet(draft: draft, player: player) {
                         if player.currentItem?.id == draft.item.id { subtitleClipSavedToken = UUID() }
                     }
+                    .equatable()
                 }
                 .sheet(item: $readerFavoriteTarget) { work in
                     WorkFavoritePicker(workID: work.id)
@@ -228,7 +230,7 @@ struct PlayerView: View {
     private var compactSubtitle: some View {
         Button { showSubtitlePage = true } label: {
             VStack(spacing: 3) {
-                if let cue = subtitles.currentCue {
+                if let cue = subtitles.compactCue {
                     if subtitles.style.showOriginal {
                         Text(cue.text)
                             .font(.system(size: subtitles.style.fontSize, weight: .semibold))
@@ -238,8 +240,6 @@ struct PlayerView: View {
                             .font(.system(size: subtitles.style.fontSize - 2))
                             .foregroundStyle(AppTheme.secondaryText)
                     }
-                } else if let upcoming = subtitles.upcomingCue, subtitles.style.showOriginal {
-                    Text(upcoming.text).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                 } else if subtitles.cues.contains(where: { !$0.hasTiming }) {
                     Text("查看台本 · 尚未打轴").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                 } else if subtitles.cues.isEmpty {
@@ -252,6 +252,7 @@ struct PlayerView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("compactSubtitle")
     }
 
     private var titleSection: some View {

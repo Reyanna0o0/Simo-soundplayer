@@ -1,5 +1,8 @@
 import Foundation
 import Combine
+#if SUBTITLE_CONTROLLER_CHECKS
+import HibikiCore
+#endif
 
 /// 字幕显示样式（存在 UserDefaults 里）
 struct SubtitleStyle: Equatable {
@@ -74,6 +77,9 @@ final class SubtitleController: ObservableObject {
     var hasTimedCues: Bool { cues.contains(where: \.hasTiming) }
     var isUntimed: Bool { !cues.isEmpty && !hasTimedCues }
     var readingCueID: UUID? { currentCue?.id ?? locator?.readingCue(at: positionMS)?.id }
+    /// Keep a useful line when resuming into a gap, without marking it active
+    /// in the timed reader. Also supports translation-only compact subtitles.
+    var compactCue: SubtitleCue? { currentCue ?? locator?.readingCue(at: positionMS) }
 
     /// 播放位置（毫秒），用来判断滚动列表的高亮
     @Published private(set) var positionMS: Int = 0
@@ -162,7 +168,9 @@ final class SubtitleController: ObservableObject {
 
     /// 切到某个曲目：读它当前生效的字幕；没有就尝试从同目录找外挂字幕并导入
     func load(trackID: Int64, work: WorkRecord, audioPath: String?) {
-        guard loadedTrackID != trackID else { return }
+        // A view can request subtitles before the root finishes attaching the
+        // database. Do not cache that request as a successful, empty load.
+        guard loadedTrackID != trackID, let repository else { return }
         loadedTrackID = trackID
         loadedWork = work
         loadedSubtitleTrackID = nil
@@ -176,8 +184,6 @@ final class SubtitleController: ObservableObject {
         trackLabel = ""
 
         defer { isLoading = false }
-
-        guard let repository else { return }
 
         // 有来源而没有启用项，表示用户关闭了字幕。播放时也保留这项选择。
         guard let tracks = try? repository.tracks(forTrackID: trackID) else { return }
@@ -245,14 +251,15 @@ final class SubtitleController: ObservableObject {
 
     /// 播放进度更新
     func update(positionMS: Int) {
-        self.positionMS = positionMS
+        if self.positionMS != positionMS { self.positionMS = positionMS }
         guard let locator else { return }
         let cue = locator.cue(at: positionMS)
         if cue?.id != currentCue?.id {
             currentCue = cue
             if cue != nil { lastCueVisibleAt = Date() }
         }
-        upcomingCue = locator.next(after: positionMS)
+        let upcoming = locator.next(after: positionMS)
+        if upcoming?.id != upcomingCue?.id { upcomingCue = upcoming }
     }
 
     /// 当前是否应该显示字幕
