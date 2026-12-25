@@ -70,9 +70,11 @@ class ScriptDocumentImporter(private val context: Context) {
                         }
                     } finally { source.delete() }
                 } else {
-                    val bytes = stream.readBounded(16 * 1024 * 1024)
+                    val bytes = stream.readBounded(minOf(maximumBytes, 16L * 1024 * 1024).toInt())
                     val text = SubtitleTextDecoder.decode(bytes) ?: error("无法识别台本的文字编码。")
-                    if (SubtitleFormat.fromExtension(extension) == SubtitleFormat.TEXT) fromDocument(name, ScriptDocument(text), tracks, classifier)
+                    if (extension in setOf("txt", "md", "markdown") || SubtitleFormat.fromExtension(extension) == SubtitleFormat.TEXT)
+                        fromDocument(name, ScriptDocument(text), tracks, classifier).copy(sourceDigest =
+                            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) })
                     else {
                         val parsed = SubtitleParser.parse(text, extension)
                         val compatible = ScriptDraft(name, parsed.cues, document = ScriptDocument(text), warnings = parsed.warnings)

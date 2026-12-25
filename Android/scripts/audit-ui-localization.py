@@ -222,8 +222,8 @@ def placeholders(value):
     return sorted(re.findall(r'\{#\d+\}|%(?:(?:\d+)\$)?(?:lld|ld|d|@|s|\.\d+f|f)', value))
 
 report = {
-    'date': '2026-12-05',
-    'source': 'iOS build 46 full-feature baseline plus Android port additions / android.7-dev',
+    'date': '2026-12-25',
+    'source': 'Android beta 4 / android.8-dev with selected iOS build 60 library and script tools',
     'scope': 'UI and MainActivity direct literal text() calls; literal labels and error fallbacks inside dynamic text(...) expressions; LocalImportKind, StatisticsModule and SubtitlePipContentStatus enum labels; explicitly reviewed recovery, PiP, image/cache, import, relink, PDF, attachment/document, subtitle export, ordering and backup errors, including the nine allowed runtime audio templates. Arbitrary runtime errors, database values, user content, and Android system UI are outside this lexical audit.',
     'directLiteralKeys': len(keys), 'dynamicLabelKeys': len(dynamic), 'requiredKeys': len(required),
     'dynamicLabels': sorted(dynamic), 'locales': {},

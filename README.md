@@ -12,7 +12,7 @@
   <a href="https://github.com/Reyanna0o0/Simo-soundplayer/releases"><strong>版本更新</strong></a>
 </p>
 
-<p align="center">iOS 统一正式版 0.1.5 · Android Beta 3 &nbsp; | &nbsp; iOS / iPadOS 18+ · Android 10+</p>
+<p align="center">iOS 统一正式版 0.1.5 · Android Beta 4 &nbsp; | &nbsp; iOS / iPadOS 18+ · Android 10+</p>
 <p align="center"><strong>简体中文</strong> · <a href="docs/i18n/zh-Hant/README.md">繁體中文</a> · <a href="docs/i18n/en/README.md">English</a> · <a href="docs/i18n/ja/README.md">日本語</a> · <a href="docs/i18n/ko/README.md">한국어</a></p>
 
 厮磨是一款以作品整理与沉浸式播放为核心的音声播放器，提供 iOS 版与 Android 测试版。个人音声与社团作品分库管理，音频、视频、封面、台本和收听记录集中在同一个地方。无需注册账户，导入自己的收藏，就可以开始收听。
@@ -25,9 +25,9 @@
 
 本地播放、NAS 与作品目录合并到同一个 App。可以按来源查看收藏，按文件夹折叠分组，在作品内浏览插图、台本和翻译。 [新版使用指南](docs/RELEASE_BUILD60.md)
 
-### Android 0.1.5 Beta 3
+### Android 0.1.5 Beta 4
 
-Android 10 及以上 ARM64 / ARMv7 手机测试版。**[下载 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/Simo-0.1.5-android.7-dev.apk)** · [对应源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/simo-0.1.5-android-beta.3-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/SHA256SUMS.txt) · [发布页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.3)。APK 使用开发调试签名，可直接安装，无需 iOS 自签；真实安卓设备验收仍待完成。
+Android 10 及以上 ARM64 / ARMv7 手机测试版。**[下载 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/Simo-0.1.5-android.8-dev.apk)** · [对应源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/simo-0.1.5-android-beta.4-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/SHA256SUMS.txt) · [发布页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.4)。APK 使用开发调试签名，可直接安装，无需 iOS 自签；真实安卓设备验收仍待完成。
 
 [安装与更新](Android/docs/INSTALL.md) · [构建与验证记录](Android/docs/BUILD_REPORT.md) · [Android 源码说明](Android/README.md)
 

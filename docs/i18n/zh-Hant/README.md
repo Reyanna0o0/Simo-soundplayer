@@ -6,7 +6,7 @@
 <p align="center"><strong>把喜歡的聲音，整理成一座屬於自己的媒體庫。</strong></p>
 <p align="center">個人獨立開發 · 全部功能免費 · 原始碼公開</p>
 
-<p align="center">iOS / iPadOS 18 或更新版本 · Android 10+ Beta 3</p>
+<p align="center">iOS / iPadOS 18 或更新版本 · Android 10+ Beta 4</p>
 
 **iOS 0.1.5 統一正式版 · build 60**
 
@@ -14,9 +14,9 @@
 
 本機播放、NAS 與作品目錄整合到同一個 App。可依來源查看收藏、收合資料夾群組，在作品中瀏覽插圖、腳本與翻譯。
 
-### Android 0.1.5 Beta 3
+### Android 0.1.5 Beta 4
 
-適用 Android 10 以上 ARM64 / ARMv7 手機的測試版。**[下載 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/Simo-0.1.5-android.7-dev.apk)** · [對應原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/simo-0.1.5-android-beta.3-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/SHA256SUMS.txt) · [發佈頁](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.3)。APK 使用開發除錯簽章，可直接安裝，不需要 iOS 自簽；Android 實機驗收仍未完成。
+適用 Android 10 以上 ARM64 / ARMv7 手機的測試版。**[下載 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/Simo-0.1.5-android.8-dev.apk)** · [對應原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/simo-0.1.5-android-beta.4-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/SHA256SUMS.txt) · [發佈頁](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.4)。APK 使用開發除錯簽章，可直接安裝，不需要 iOS 自簽；Android 實機驗收仍未完成。
 
 [安裝與更新](../../../Android/docs/i18n/zh-Hant/INSTALL.md) · [建置與驗證紀錄](../../../Android/docs/BUILD_REPORT.md) · [Android 原始碼說明](../../../Android/README.md)
 

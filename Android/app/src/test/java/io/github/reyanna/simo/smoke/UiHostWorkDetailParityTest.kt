@@ -77,6 +77,17 @@ class UiHostWorkDetailParityTest {
         assertEquals(4, commits.single().expected.size)
         capture("detail-direct-item-drop", 1f)
     }
+    @Test fun foldingKeepsTheOtherGroupVisibleAndDoesNotReorder() {
+        show()
+        compose.onNodeWithTag("workGroupToggle-main").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("workTrack-track:1").assertDoesNotExist()
+        compose.onNodeWithTag("workTrack-track:3").assertIsDisplayed()
+        compose.onNodeWithTag("workGroupToggle-main").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("workTrack-track:1").assertIsDisplayed()
+        assertTrue(commits.isEmpty())
+    }
     @Test fun directGroupDragMovesTheGroupAndPreservesMixedItemOrder() {
         show()
         drag("workGroup-bonus", "workGroup-main", after = false)

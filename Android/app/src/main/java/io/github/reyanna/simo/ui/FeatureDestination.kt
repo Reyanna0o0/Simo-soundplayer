@@ -4,6 +4,7 @@ package io.github.reyanna.simo.ui
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Process
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -137,7 +138,14 @@ private fun ScriptImportScreen(repository: SimoRepository, library: LibrarySnaps
     var preview by remember { mutableStateOf<Pair<String, List<ScriptLine>>?>(null) }
     var ordered by remember { mutableStateOf(false) }; var orderedIds by remember { mutableStateOf<List<Long>>(emptyList()) }
     var starts by remember { mutableStateOf<Map<Long, Int>>(emptyMap()) }; var boundaryFor by remember { mutableStateOf<Long?>(null) }
+    var applied by remember(workId) { mutableStateOf(false) }
+    var batch by remember(workId) { mutableStateOf(false) }
+    var versions by remember(workId) { mutableStateOf(false) }
+    var attachments by remember(workId) { mutableStateOf(false) }
+    val available = library.attachments.filter { it.workId == workId && it.fileName.substringAfterLast('.').lowercase() in AutomaticPDFScripts.supported }
+    val alternatives = remember(rows, tracks) { rows.map { ScriptRecordings.suggestions(it, tracks) } }
     fun present(loaded: List<ScriptDraft>) {
+        applied = false; versions = false; batch = false
         val names = mutableSetOf<String>()
         drafts = loaded.map { draft ->
             var name = draft.name; var suffix = 2
@@ -151,7 +159,7 @@ private fun ScriptImportScreen(repository: SimoRepository, library: LibrarySnaps
         rows = suggestions.map { file -> file.map { row -> if (row.trackId in competing) row.copy(trackId = null, explanation = "另有台本也可能对应这首，请确认。") else row } }
         activeDraft = 0; editingRow = null; preview = null; ordered = false; confirmPartial = false
     }
-    fun updateRows(updated: List<ScriptImportAssignment>) { rows = rows.mapIndexed { index, existing -> if (index == activeDraft) updated else existing } }
+    fun updateRows(updated: List<ScriptImportAssignment>) { applied = true; rows = rows.mapIndexed { index, existing -> if (index == activeDraft) updated else existing } }
     fun save() {
         if (busy) return
         val savedDrafts = drafts; val savedRows = rows; val switchToImported = activate
@@ -192,6 +200,12 @@ private fun ScriptImportScreen(repository: SimoRepository, library: LibrarySnaps
         return
     }
     val draft = drafts.getOrNull(activeDraft)
+    if (batch) {
+        ScriptBatchPage(drafts.map { it.name }, rows, tracks, { batch = false }) {
+            rows = it; applied = true; activeDraft = 0; batch = false
+        }
+        return
+    }
     if (ordered && draft != null) {
         val mapping = remember(draft) { OrderedScriptMapping(draft.sections) }
         val proposed = mapping.assignments(orderedIds, starts)
@@ -202,9 +216,13 @@ private fun ScriptImportScreen(repository: SimoRepository, library: LibrarySnaps
                 SimoText(tracks.firstOrNull { it.id == boundary }?.displayTitle.orEmpty(), Modifier.padding(16.dp))
                 androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f)) {
                     items(mapping.lines.size) { index ->
-                        SimoActionRow("${index + 1}. ${mapping.lines[index].text}", onClick = {
+                        val order = orderedIds.indexOf(boundary)
+                        val previous = orderedIds.take(order).mapNotNull { starts[it] }.maxOrNull() ?: 0
+                        val next = orderedIds.drop(order + 1).mapNotNull { starts[it] }.minOrNull() ?: mapping.lines.size
+                        val valid = index > previous && index < next && index >= order && mapping.lines.size - index >= orderedIds.size - order
+                        SimoActionRow((index + 1).toString() + ". " + mapping.lines[index].text, onClick = if (!valid) null else ({
                             starts = starts + (boundary to index); boundaryFor = null
-                        })
+                        }), trailing = { if (starts[boundary] == index) SimoText("✓") })
                     }
                 }
             } else {
@@ -212,10 +230,11 @@ private fun ScriptImportScreen(repository: SimoRepository, library: LibrarySnaps
                     SimoText(t.text("按台本顺序点选音轨；再次点选可移除。"), Modifier.padding(16.dp))
                     tracks.forEach { track ->
                         val position = orderedIds.indexOf(track.id)
-                        ChoiceRow((if (position >= 0) "${position + 1}. " else "") + (track.relativePath ?: track.displayTitle), position >= 0) {
-                            orderedIds = if (position >= 0) orderedIds - track.id else orderedIds + track.id
-                            starts = emptyMap()
-                        }
+                        SimoActionRow(track.relativePath ?: track.displayTitle, leading = { ScriptOrderBadge(position) },
+                            onClick = if (position < 0 && orderedIds.size >= mapping.lines.size) null else ({
+                                orderedIds = if (position >= 0) orderedIds - track.id else orderedIds + track.id
+                                starts = emptyMap()
+                            }))
                     }
                     if (orderedIds.size > 1 && !mapping.usesHeadings(orderedIds.size)) {
                         SimoText(t.text("章节数量与音轨不同，请指定每条后续音轨的起始行。"), Modifier.padding(16.dp))
@@ -244,11 +263,18 @@ private fun ScriptImportScreen(repository: SimoRepository, library: LibrarySnaps
                     SimoPillButton(t.text("选择文件"), { picker.launch(arrayOf("*/*")) }, enabled = !busy)
                     SimoPillButton("Scriptbin", { scriptbin = true }, enabled = !busy)
                 }
+                if (available.isNotEmpty()) SimoActionRow(t.text("从作品附件选择台本"), onClick = if (busy) null else ({
+                    attachments = true
+                }))
                 if (tracks.isEmpty()) SimoText(t.text("作品中没有可配对的音轨。"), Modifier.padding(16.dp))
                 if (busy) SimoControlText(t.text("正在处理台本…"), Modifier.padding(16.dp))
                 if (draft != null) {
+                    if (applied) SimoText(t.text("配对已更新，点右上角「导入」保存。"), Modifier.padding(16.dp))
+                    if (drafts.size > 1 && tracks.isNotEmpty()) SimoActionRow(t.text("按顺序点选音轨"), onClick = if (busy) null else ({ preview = null; batch = true }))
+                    if (alternatives.any { it.isNotEmpty() }) SimoActionRow(t.text("共用到其他版本…"), onClick = if (busy) null else ({ preview = null; versions = true }))
                     if (drafts.size > 1) drafts.forEachIndexed { index, file ->
-                        SimoActionRow(file.name, subtitle = if (index == activeDraft) "✓" else null,
+                        val paths = rows[index].mapNotNull { row -> tracks.find { it.id == row.trackId }?.let { it.relativePath ?: it.fileName } }
+                        SimoActionRow(file.name, subtitle = (if (index == activeDraft) "✓ " else "") + paths.joinToString(" · ", limit = 3).ifBlank { t.text("未选音轨") },
                             onClick = if (busy) null else ({ activeDraft = index; editingRow = null }))
                     }
                     SimoSectionLabel(draft.name)
@@ -270,6 +296,39 @@ private fun ScriptImportScreen(repository: SimoRepository, library: LibrarySnaps
                 }
             }
             preview?.let { (title, lines) -> ScriptPreviewPanel(title, lines, onClose = { preview = null }) }
+        }
+        if (attachments) {
+            var ids by remember { mutableStateOf(emptyList<Long>()) }
+            SimoChoiceDialog(t.text("从作品附件选择台本"), { if (!busy) attachments = false }, detent = SimoSheetDetent.Large) {
+                SimoPillButton(t.text("下一步"), {
+                    val selected = ids.mapNotNull { id -> available.find { it.id == id } }
+                    if (selected.isNotEmpty() && !busy) {
+                        busy = true
+                        scope.launch {
+                            try {
+                                val importer = ScriptDocumentImporter(context)
+                                val loaded = selected.map { doc ->
+                                    val location = repository.attachmentUri(doc.id)
+                                    val uri = if (location.startsWith("content:") || location.startsWith("file:")) location.toUri() else Uri.fromFile(File(location))
+                                    importer.readNamed(uri, doc.relativePath, AutomaticPDFScripts.scope(tracks, doc.relativePath, ""))
+                                }
+                                present(loaded)
+                                attachments = false
+                            } catch (cancelled: CancellationException) { throw cancelled }
+                            catch (failure: Exception) { onError(failure.message.orEmpty()) }
+                            finally { busy = false }
+                        }
+                    }
+                }, Modifier.padding(16.dp), enabled = ids.isNotEmpty() && !busy)
+                available.forEach { doc ->
+                    SimoActionRow(doc.relativePath, leading = { ScriptOrderBadge(ids.indexOf(doc.id)) }, onClick = if (busy) null else ({
+                        ids = if (doc.id in ids) ids - doc.id else ids + doc.id
+                    }))
+                }
+            }
+        }
+        if (versions) ScriptVersionsDialog(drafts.map { it.name }, alternatives, tracks, { versions = false }) { chosen ->
+            rows = rows.mapIndexed { index, old -> old + chosen[index] }; applied = true; versions = false
         }
         editingRow?.let { index ->
             val row = rows.getOrNull(activeDraft)?.getOrNull(index)

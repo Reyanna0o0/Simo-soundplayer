@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -98,10 +99,22 @@ fun WorkDetailScreen(work: WorkRecord, snapshot: LibrarySnapshot, actions: WorkD
     val currentMediaTitles by rememberUpdatedState(media.associate { it.ref to mediaTitle(it.ref) })
     val grouped = categories.associateWith { category -> media.filter { it.categoryKey == category }.sortedBy { it.sortOrder } }
     val shownCategories = categories.filter { grouped.getValue(it).isNotEmpty() || work.customCategories.any { custom -> custom.key == it } || orderingCategories }
+    var closedGroups by remember(work.id) { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(categories) { closedGroups = closedGroups.intersect(categories.toSet()) }
+    @Composable fun groupVisibility(onDone: () -> Unit) {
+        if (!personal && shownCategories.size > 1) {
+            if (shownCategories.any { it !in closedGroups }) ChoiceRow(text.text("收起所有分组")) {
+                closedGroups = closedGroups + shownCategories; onDone()
+            }
+            if (shownCategories.any { it in closedGroups }) ChoiceRow(text.text("展开所有分组")) {
+                closedGroups = closedGroups - shownCategories.toSet(); onDone()
+            }
+        }
+    }
     val dropRows = buildList {
         shownCategories.forEach { category ->
             add(DetailDropRow("group:$category", category))
-            grouped.getValue(category).forEach { add(DetailDropRow("media:${it.ref.key}", category, it.ref)) }
+            if (category !in closedGroups) grouped.getValue(category).forEach { add(DetailDropRow("media:${it.ref.key}", category, it.ref)) }
             add(DetailDropRow("end:$category", category, footer = true))
         }
     }.associateBy { it.key }
@@ -258,6 +271,7 @@ fun WorkDetailScreen(work: WorkRecord, snapshot: LibrarySnapshot, actions: WorkD
                     if (orderingCategories) item { SimoPillButton(text.text("完成"), { orderingCategories = false }, Modifier.padding(bottom = 10.dp)) }
                     shownCategories.forEach { category ->
                         val contents = grouped.getValue(category)
+                        val closed = category in closedGroups
                         item(key = "group:$category") {
                             val row = dropRows.getValue("group:$category")
                             DropLines(row) {
@@ -267,17 +281,31 @@ fun WorkDetailScreen(work: WorkRecord, snapshot: LibrarySnapshot, actions: WorkD
                                         if (index > 0) add(CustomAccessibilityAction(text.text("上移")) { commit(WorkDetailDragContent.Group(category), WorkDetailDropTarget.GroupEdge(categories[index - 1], false)); true })
                                         if (index < categories.lastIndex) add(CustomAccessibilityAction(text.text("下移")) { commit(WorkDetailDragContent.Group(category), WorkDetailDropTarget.GroupEdge(categories[index + 1], true)); true })
                                     } }, verticalAlignment = Alignment.CenterVertically) {
-                                    SimoSectionLabel(categoryTitle(category), Modifier.weight(1f))
+                                    val state = text.text(if (closed) "已收起" else "已展开")
+                                    Row(Modifier.weight(1f).heightIn(min = 48.dp).testTag("workGroupToggle-$category")
+                                        .semantics { stateDescription = state }
+                                        .clickable { closedGroups = if (closed) closedGroups - category else closedGroups + category }
+                                        .padding(vertical = 8.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Symbol(if (closed) Icons.Outlined.ChevronRight else Icons.Outlined.ExpandMore,
+                                            null, Modifier.size(21.dp), colors.secondary)
+                                        Symbol(Icons.Outlined.Folder, null, Modifier.size(20.dp), colors.secondary)
+                                        Spacer(Modifier.width(8.dp))
+                                        SimoControlText(categoryTitle(category), Modifier.weight(1f),
+                                            color = colors.secondary, style = SimoTheme.typography.subheadline)
+                                        SimoControlText(contents.size.toString(), Modifier.padding(start = 8.dp),
+                                            color = colors.secondary, style = SimoTheme.typography.caption)
+                                    }
                                     if (orderingCategories) CollectionOrderHandle(categories.indexOf(category), categories.size) { offset -> actions.onReorderCategories(categories.moving(categories.indexOf(category), offset)) }
                                     SymbolButton(Icons.Outlined.MoreHoriz, text.text("{#0}的分组操作", categoryTitle(category)), Modifier.testTag("workGroupOptions-$category")) { categoryMenu = category }
                                 }
                             }
                         }
-                        contents.forEachIndexed { index, entry -> item(key = "media:${entry.ref.key}") {
+                        if (!closed) contents.forEachIndexed { index, entry -> item(key = "media:${entry.ref.key}") {
                             DropLines(dropRows.getValue("media:${entry.ref.key}")) { MediaRow(entry.ref, index, category, index == 0, index == contents.lastIndex, true) }
                         } }
                         item(key = "end:$category") { DropLines(dropRows.getValue("end:$category")) {
-                            if (contents.isEmpty()) SimoControlText(text.text("空分组 · 可拖入音轨"), Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(colors.groupedCard).padding(horizontal = 16.dp, vertical = 14.dp), style = SimoTheme.typography.caption, color = colors.secondary)
+                            if (closed) Spacer(Modifier.fillMaxWidth().height(8.dp))
+                            else if (contents.isEmpty()) SimoControlText(text.text("空分组 · 可拖入音轨"), Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(colors.groupedCard).padding(horizontal = 16.dp, vertical = 14.dp), style = SimoTheme.typography.caption, color = colors.secondary)
                             else Spacer(Modifier.fillMaxWidth().height(16.dp))
                         } }
                     }
@@ -323,6 +351,7 @@ fun WorkDetailScreen(work: WorkRecord, snapshot: LibrarySnapshot, actions: WorkD
         ChoiceRow(text.text(if (ref is MediaRef.Track) "移除音轨" else "移除附件"), destructive = true) { removeMedia = null; actions.onRemoveMedia(ref) }
     } }
     categoryMenu?.let { category -> SimoChoiceDialog(categoryTitle(category), { categoryMenu = null }) {
+        groupVisibility { categoryMenu = null }
         ChoiceRow(text.text("重命名分组")) { categoryMenu = null; categoryEditor = category }
         ChoiceRow(text.text("新建分组…")) { categoryMenu = null; categoryEditor = "" }
         ChoiceRow(text.text("调整分组顺序")) { categoryMenu = null; orderingCategories = true }
@@ -337,6 +366,7 @@ fun WorkDetailScreen(work: WorkRecord, snapshot: LibrarySnapshot, actions: WorkD
             "导入作品台本…" to actions.onImportScript,
             (if (snapshot.sources.firstOrNull { it.id == work.sourceId }?.kind in setOf(SourceKind.SMB, SourceKind.HTTP, SourceKind.WEBDAV)) "管理网络来源…" to actions.onManageNetwork else "重新关联文件夹…" to actions.onRelink),
             (if (personal) "整理分类与顺序…" else "整理分组与顺序…") to actions.onOrganize, "通话显示" to actions.onCallProfile).forEach { (title, action) -> ChoiceRow(text.text(title)) { options = false; action() } }
+        groupVisibility { options = false }
         if (!personal) ChoiceRow(text.text("新建分组")) { options = false; categoryEditor = "" }
         ChoiceRow(text.text("从媒体库移除"), destructive = true) { options = false; removal = true }
     }

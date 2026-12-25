@@ -142,6 +142,7 @@ def build(abis):
         output_dir.mkdir(parents=True, exist_ok=True)
         output = output_dir / "libsimo_lame.so"
         command = [str(clang), "--target=" + targets[abi], "-std=gnu17", "-O2", "-fPIC", "-fvisibility=hidden", "-shared", "-DHAVE_CONFIG_H",
+            "-ffile-prefix-map=" + str(ROOT) + "=.", "-ffile-prefix-map=" + str(NDK.resolve()) + "=ndk",
             "-I" + str(config), "-I" + str(lame / "lame-4.0"), "-I" + str(lame / "lame-4.0/include"), "-I" + str(lame / "lame-4.0/libmp3lame"),
             *map(str, source_files), "-lm", "-Wl,-z,max-page-size=16384", "-Wl,-z,common-page-size=16384", "-Wl,-soname,libsimo_lame.so", "-o", str(output)]
         print("Building LAME", abi, flush=True)
@@ -186,7 +187,7 @@ def build_media(abis):
         command = [str(source / "configure"), "--target-os=android", "--arch=" + arch, "--enable-cross-compile",
             "--cc=" + str(toolchain / "bin" / (target + "-clang")), "--cxx=" + str(toolchain / "bin" / (target + "-clang++")),
             "--ar=" + str(toolchain / "bin/llvm-ar"), "--ranlib=" + str(toolchain / "bin/llvm-ranlib"), "--strip=" + str(toolchain / "bin/llvm-strip"),
-            "--sysroot=" + str(toolchain / "sysroot"), "--extra-cflags=-Os -fPIC -ffile-prefix-map=" + str(ROOT) + "=.",
+            "--sysroot=" + str(toolchain / "sysroot"), "--extra-cflags=-Os -fPIC -ffile-prefix-map=" + str(ROOT) + "=. -ffile-prefix-map=" + str(NDK.resolve()) + "=ndk",
             "--extra-ldflags=-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384", "--disable-everything", "--disable-autodetect",
             "--disable-programs", "--disable-doc", "--disable-debug", "--disable-network", "--disable-asm", "--disable-avdevice",
             "--disable-avfilter", "--disable-swscale", "--disable-static", "--enable-shared", "--enable-small", "--disable-symver",
@@ -196,6 +197,12 @@ def build_media(abis):
         print("Configuring LGPL FFmpeg", abi, flush=True)
         with (directory / "configure-build.log").open("w") as log:
             subprocess.run(command, cwd=directory, stdout=log, stderr=subprocess.STDOUT, check=True)
+            # FFmpeg embeds the configure command in its public version string.
+            # Retain flags and versions while removing machine-specific toolchain roots.
+            header = directory / "config.h"
+            lines = header.read_text().splitlines(keepends=True)
+            header.write_text("".join(line.replace(str(NDK.resolve()), "ndk").replace(str(ROOT), ".")
+                if line.startswith("#define FFMPEG_CONFIGURATION ") else line for line in lines))
             subprocess.run(["make", "-j4"], cwd=directory, stdout=log, stderr=subprocess.STDOUT, check=True)
         config = (directory / "config.h").read_text()
         if "#define CONFIG_GPL 0" not in config or "#define CONFIG_NONFREE 0" not in config:

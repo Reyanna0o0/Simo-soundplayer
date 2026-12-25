@@ -58,7 +58,10 @@ object ScriptImportPlan {
         val grouped = tracks.groupBy { ScriptSectioner.trackNumber(it.fileName) }; val frequencies = sections.mapNotNull { it.trackNumber }.groupingBy { it }.eachCount()
         val rows = mutableListOf<ScriptImportAssignment>()
         for (section in sections) {
-            val candidates = section.trackNumber?.let { grouped[it].orEmpty() } ?: tracks
+            val sameNumber = section.trackNumber?.let { grouped[it].orEmpty() } ?: tracks
+            val candidates = if (section.trackNumber != null && sameNumber.size > 1 && section.title.isNotBlank()) {
+                sameNumber.filter { ScriptRecordings.audioTitle(it) == ScriptRecordings.normal(section.title) }.ifEmpty { sameNumber }
+            } else sameNumber
             val match = if (section.trackNumber != null) frequencies[section.trackNumber] == 1 && sameRecording(candidates) else sections.size == 1 && sameRecording(tracks)
             val reason = if (match) section.trackNumber?.let { "已按轨道号 $it 匹配" } ?: "整份台本对应唯一录音"
                 else if (section.trackNumber == null) "没有轨道标记，请选择曲目" else if (candidates.isEmpty()) "没有找到同轨道号的音频，请选择曲目" else "存在重复轨道号，请选择对应曲目"
@@ -70,12 +73,11 @@ object ScriptImportPlan {
     internal fun sameRecording(tracks: List<TrackRecord>): Boolean {
         if (tracks.size <= 1) return tracks.size == 1
         if (tracks.map { it.fileType.lowercase() }.toSet().size != tracks.size) return false
-        return tracks.map { recordingPath(it) }.toSet().size == 1
+        val known = tracks.mapNotNull { it.durationMs?.takeIf { ms -> ms > 0 } }
+        if (known.isNotEmpty() && known.max() - known.min() > 1000L) return false
+        return tracks.all { ScriptRecordings.valid(it) } && tracks.map { it.workId to recordingPath(it) }.distinct().size == 1
     }
-    internal fun recordingPath(track: TrackRecord): String { val file = File(track.filePath); var parent = file.parentFile
-        if (parent?.name.equals(file.extension, true)) parent = parent?.parentFile
-        return File(parent, file.nameWithoutExtension).path
-    }
+    internal fun recordingPath(track: TrackRecord) = ScriptRecordings.key(track, false)
     fun cues(section: ScriptSection, durationMs: Long? = null): List<SubtitleCue> {
         val duration = durationMs?.takeIf { it > 0 } ?: Long.MAX_VALUE
         val frequencies = section.lines.mapNotNull { it.printedStartMs }.groupingBy { it }.eachCount(); var latest = -1L
@@ -140,7 +142,7 @@ object WorkScriptMatching {
     }
     fun recordingStem(name: String, script: Boolean): String {
         val stem = Normalizer.normalize(File(name).nameWithoutExtension, Normalizer.Form.NFKC).lowercase().trim()
-        return if (!script) stem else stem.replace(Regex("[\\s._\\-]*(?:(?:簡体中文|简体中文|繁体中文|繁體中文|簡体字?|简体字?|繁体字?|繁體字?|中文|日本語|英文)[\\s._\\-]*)?(?:台本|脚本|劇本|剧本|script)$", RegexOption.IGNORE_CASE), "").trim()
+        return if (!script) stem else stem.replace(Regex("[\\s._\\-]*(?:(?:簡体中文|简体中文|繁体中文|繁體中文|簡体字?|简体字?|繁体字?|繁體字?|中文|日本語|英文)[\\s._\\-]*)?(?:台本|脚本|劇本|剧本|script|翻译|翻譯|翻訳|译文|譯文|translation)$", RegexOption.IGNORE_CASE), "").trim()
     }
     fun singleTrackNumber(fileName: String): Int? {
         val title = recordingStem(fileName, true); val n = "(?:track|tr|トラック)?\\s*\\.?\\s*[0-9]{1,3}"

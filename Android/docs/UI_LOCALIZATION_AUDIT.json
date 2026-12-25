@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-05",
-  "source": "iOS build 46 full-feature baseline plus Android port additions / android.7-dev",
+  "date": "2026-12-25",
+  "source": "Android beta 4 / android.8-dev with selected iOS build 60 library and script tools",
   "scope": "UI and MainActivity direct literal text() calls; literal labels and error fallbacks inside dynamic text(...) expressions; LocalImportKind, StatisticsModule and SubtitlePipContentStatus enum labels; explicitly reviewed recovery, PiP, image/cache, import, relink, PDF, attachment/document, subtitle export, ordering and backup errors, including the nine allowed runtime audio templates. Arbitrary runtime errors, database values, user content, and Android system UI are outside this lexical audit.",
-  "directLiteralKeys": 618,
-  "dynamicLabelKeys": 378,
-  "requiredKeys": 913,
+  "directLiteralKeys": 632,
+  "dynamicLabelKeys": 380,
+  "requiredKeys": 929,
   "dynamicLabels": [
     "24 小时时段",
     "HTTP 请填写一个音频文件的直接地址，不支持网页列表。",
@@ -63,6 +63,7 @@
     "保留文件 App 中的原文件。",
     "停止试听",
     "允许此来源使用 HTTP",
+    "全选",
     "全部",
     "关闭",
     "关闭摄像头",
@@ -88,6 +89,7 @@
     "双语",
     "取景只影响通话显示，不改写作者头像或作品封面。",
     "取消",
+    "取消全选",
     "取消固定",
     "只浏览你指定的共享目录，不扫描整个服务器。",
     "只能移除自定义分组。",
@@ -388,31 +390,31 @@
   "locales": {
     "zh-Hans": {
       "originalKeys": 1594,
-      "androidKeys": 396,
+      "androidKeys": 409,
       "missing": [],
       "placeholderMismatches": []
     },
     "zh-Hant": {
       "originalKeys": 1594,
-      "androidKeys": 396,
+      "androidKeys": 409,
       "missing": [],
       "placeholderMismatches": []
     },
     "en": {
       "originalKeys": 1594,
-      "androidKeys": 396,
+      "androidKeys": 409,
       "missing": [],
       "placeholderMismatches": []
     },
     "ja": {
       "originalKeys": 1594,
-      "androidKeys": 396,
+      "androidKeys": 409,
       "missing": [],
       "placeholderMismatches": []
     },
     "ko": {
       "originalKeys": 1594,
-      "androidKeys": 396,
+      "androidKeys": 409,
       "missing": [],
       "placeholderMismatches": []
     }

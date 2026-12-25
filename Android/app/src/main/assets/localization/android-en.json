@@ -3,7 +3,7 @@
   "导出": "Export",
   "正在读取…": "Loading…",
   "整理曲目": "Organize tracks",
-  "全选": "Select all",
+  "全选": "Select All",
   "移动到分组": "Move to group",
   "正篇": "Main tracks",
   "新分组名称": "New group name",
@@ -394,5 +394,18 @@
   "网络来源请在 NAS 与网络来源中重新连接。": "Reconnect network sources in NAS & Network Sources.",
   "请选择全屏字幕封面。": "Please choose a fullscreen subtitle cover.",
   "请选择对应文件。": "Please choose the matching file.",
-  "请选择音轨或附件。": "Please choose a track or attachment."
+  "请选择音轨或附件。": "Please choose a track or attachment.",
+  "不同台本可选同一音轨。圆圈显示最近一次点选的序号。": "Different scripts can share a track. The circle shows the most recent selection number.",
+  "共用到其他版本…": "Use for Other Versions…",
+  "共用台本文字": "Reuse Script Text",
+  "其余段落将留空，可在核对页继续配对。已导入的台本不受影响。": "Other sections will be left unassigned for review. Previously imported scripts are unaffected.",
+  "取消全选": "Deselect All",
+  "只应用已点选的音轨？": "Apply only the selected tracks?",
+  "展开所有分组": "Expand All Groups",
+  "已展开": "Expanded",
+  "已收起": "Collapsed",
+  "收起所有分组": "Collapse All Groups",
+  "说明文件保留为附件，不自动配对。": "Information files stay in attachments and are skipped during matching.",
+  "请确认这些版本的台词相同。只共用文字和译文，不沿用时间轴。": "Check that the dialogue is the same. Only text and translations will be copied. Timing stays separate.",
+  "配对已更新，点右上角「导入」保存。": "Matches updated. Tap Import at the top right to save."
 }

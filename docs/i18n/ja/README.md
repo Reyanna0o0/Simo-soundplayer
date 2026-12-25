@@ -6,7 +6,7 @@
 <p align="center"><strong>好きな声を、自分だけのライブラリに。</strong></p>
 <p align="center">個人開発 · 個人の非商用利用は全機能無料 · ソース公開</p>
 
-<p align="center">iOS / iPadOS 18 以降 · Android 10+ Beta 3</p>
+<p align="center">iOS / iPadOS 18 以降 · Android 10+ Beta 4</p>
 
 **iOS 0.1.5 正式版 · build 60**
 
@@ -14,9 +14,9 @@
 
 ローカル再生、NAS、作品カタログが一つのアプリになりました。保存先ごとの表示、フォルダ単位の折りたたみ、作品内のイラスト・台本・翻訳の閲覧に対応します。
 
-### Android 0.1.5 Beta 3
+### Android 0.1.5 Beta 4
 
-Android 10 以降の ARM64 / ARMv7 スマートフォン向けベータ版。**[APK をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/Simo-0.1.5-android.7-dev.apk)** · [対応ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/simo-0.1.5-android-beta.3-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/SHA256SUMS.txt) · [リリースページ](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.3)。APK は開発用デバッグ署名で、そのままインストールできます。iOS の自己署名は不要です。Android 実機での受け入れ確認は未完了です。
+Android 10 以降の ARM64 / ARMv7 スマートフォン向けベータ版。**[APK をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/Simo-0.1.5-android.8-dev.apk)** · [対応ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/simo-0.1.5-android-beta.4-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/SHA256SUMS.txt) · [リリースページ](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.4)。APK は開発用デバッグ署名で、そのままインストールできます。iOS の自己署名は不要です。Android 実機での受け入れ確認は未完了です。
 
 [インストールと更新](../../../Android/docs/i18n/ja/INSTALL.md) · [ビルドと検証の記録](../../../Android/docs/BUILD_REPORT.md) · [Android ソース案内](../../../Android/README.md)
 

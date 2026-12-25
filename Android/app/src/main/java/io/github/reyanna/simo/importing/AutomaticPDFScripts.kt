@@ -7,8 +7,10 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import java.io.File
 
-/** Automatic imports require evidence of recording ownership; uncertain PDFs remain attachments. */
+/** Automatic imports require evidence of recording ownership; uncertain files remain attachments. */
 object AutomaticPDFScripts {
+    val supported = setOf("pdf", "txt", "md", "markdown")
+    private val notices = listOf("readme", "read me", "お読み", "利用規約", "注意事項", "使用说明", "使用說明", "版权声明", "著作権", "license", "credits", "staff")
     const val MAXIMUM_BYTES = 64L * 1024 * 1024
     data class Document(val relativePath: String, val assignments: List<ScriptImportAssignment>, val edition: ScriptEdition)
     data class Result(val documents: List<Document>, val forReview: Set<String>, val reasons: Map<String, String>)
@@ -17,11 +19,15 @@ object AutomaticPDFScripts {
                      load: suspend (ImportCandidate, List<TrackRecord>) -> ScriptDraft): Result {
         val reasons = linkedMapOf<String, String>(); val review = linkedSetOf<String>(); val documents = mutableListOf<Document>()
         val audio = tracks.filterNot { it.isVideo }
-        for (input in inputs.filter { it.type == "pdf" }.sortedWith { a, b -> MediaImportRules.naturalCompare(a.relativePath, b.relativePath) }) {
+        for (input in inputs.filter { it.type.lowercase() in supported }.sortedWith { a, b -> MediaImportRules.naturalCompare(a.relativePath, b.relativePath) }) {
             currentCoroutineContext().ensureActive()
             val relative = input.relativePath; val name = input.name.lowercase()
-            val scriptName = listOf("台本", "脚本", "script", "シナリオ", "台词", "セリフ").any(relative.lowercase()::contains)
-            val namedTrack = WorkScriptMatching.singleTrackNumber(name) != null && ScriptSectioner.parseMarker(name.substringBeforeLast('.')) != null
+            if (notices.any { it in name }) { reasons[relative] = "说明文件保留为附件，不自动配对。"; continue }
+            val scriptName = listOf("台本", "脚本", "script", "シナリオ", "台词", "台詞", "セリフ", "翻译", "翻譯", "翻訳", "译文", "譯文", "translation", "劇本", "剧本").any(relative.lowercase()::contains)
+            val stem = WorkScriptMatching.recordingStem(name, true)
+            val namedTrack = (WorkScriptMatching.singleTrackNumber(name) != null &&
+                ScriptSectioner.parseMarker(name.substringBeforeLast('.')) != null) ||
+                (input.type.lowercase() != "pdf" && stem.isNotEmpty() && audio.any { WorkScriptMatching.recordingStem(it.fileName, false) == stem })
             if (!scriptName && listOf("小说", "小説", "漫畫", "漫画", "novel", "artbook").any(relative.lowercase()::contains)) {
                 reasons[relative] = "文件名标为小说或画册，保留在作品附件中。"; continue
             }
@@ -47,7 +53,7 @@ object AutomaticPDFScripts {
                 }
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (failure: Exception) {
-                reasons[relative] = failure.message ?: "无法读取 PDF 台本。"; if (scriptName) review += relative
+                reasons[relative] = failure.message ?: "无法读取台本。"; if (scriptName) review += relative
             }
         }
         val editions = mutableMapOf<Long, MutableList<ScriptEdition>>()
@@ -72,6 +78,7 @@ object AutomaticPDFScripts {
             if (local.isNotEmpty()) { candidates = local; break }
             directory = directory.substringBeforeLast('/', "")
         }
+        candidates = ScriptRecordings.scope(candidates, if (workRoot.isEmpty()) path else path.removePrefix("$workRoot/"))
         val name = File(path).name.lowercase()
         if (listOf("後日談", "后日谈", "後日譚").none(name::contains) && listOf("mainstory", "main_story", "本編", "本篇", "正篇", "正片").any(name::contains))
             return candidates.filter { MediaImportRules.category(it.relativePath ?: it.fileName) == "main" }

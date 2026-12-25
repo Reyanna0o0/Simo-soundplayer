@@ -28,14 +28,14 @@
     {
       "abi": "arm64-v8a",
       "file": "app/src/main/jniLibs/arm64-v8a/libsimo_lame.so",
-      "bytes": 222296,
-      "sha256": "d668c257e53a8eb30d09cf80cd393cd3566f2d18d5f03aaf5e3c175f876ec81a"
+      "bytes": 221656,
+      "sha256": "536b0dfd335b64c83aaaf7d242bf7cc11d34166f88cc9ec1a3aa3b944a07882a"
     },
     {
       "abi": "armeabi-v7a",
       "file": "app/src/main/jniLibs/armeabi-v7a/libsimo_lame.so",
-      "bytes": 206044,
-      "sha256": "be8cab2721d9517380dfb4c407a2e97bccd9b3015834b72c849f21c2504e17b0"
+      "bytes": 205404,
+      "sha256": "6a529a47447b750186b52c90eee76da9247fbd94e824349819bbd4cab9ac74aa"
     }
   ]
 }

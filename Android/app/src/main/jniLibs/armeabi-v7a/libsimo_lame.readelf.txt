@@ -10,7 +10,7 @@ ELF Header:
   Version:                           0x1
   Entry point address:               0x0
   Start of program headers:          52 (bytes into file)
-  Start of section headers:          205084 (bytes into file)
+  Start of section headers:          204444 (bytes into file)
   Flags:                             0x5000200
   Size of this header:               52 (bytes)
   Size of program headers:           32 (bytes)
@@ -26,12 +26,12 @@ There are 10 program headers, starting at offset 52
 Program Headers:
   Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
   PHDR           0x000034 0x00000034 0x00000034 0x00140 0x00140 R   0x4
-  LOAD           0x000000 0x00000000 0x00000000 0x0980b 0x0980b R   0x4000
-  LOAD           0x009810 0x0000d810 0x0000d810 0x27e50 0x27e50 R E 0x4000
-  LOAD           0x031660 0x00039660 0x00039660 0x006d4 0x029a0 RW  0x4000
-  LOAD           0x031d34 0x0003dd34 0x0003dd34 0x00000 0x10a5c RW  0x4000
-  DYNAMIC        0x031b64 0x00039b64 0x00039b64 0x000d8 0x000d8 RW  0x4
-  GNU_RELRO      0x031660 0x00039660 0x00039660 0x006d4 0x029a0 R   0x1
+  LOAD           0x000000 0x00000000 0x00000000 0x09583 0x09583 R   0x4000
+  LOAD           0x009590 0x0000d590 0x0000d590 0x27e50 0x27e50 R E 0x4000
+  LOAD           0x0313e0 0x000393e0 0x000393e0 0x006d4 0x02c20 RW  0x4000
+  LOAD           0x031ab4 0x0003dab4 0x0003dab4 0x00000 0x10a5c RW  0x4000
+  DYNAMIC        0x0318e4 0x000398e4 0x000398e4 0x000d8 0x000d8 RW  0x4
+  GNU_RELRO      0x0313e0 0x000393e0 0x000393e0 0x006d4 0x02c20 R   0x1
   GNU_STACK      0x000000 0x00000000 0x00000000 0x00000 0x00000 RW  0x0
   NOTE           0x000174 0x00000174 0x00000174 0x00098 0x00098 R   0x4
   EXIDX          0x000914 0x00000914 0x00000914 0x00058 0x00058 R   0x4
@@ -49,7 +49,7 @@ Program Headers:
    08     .note.android.ident 
    09     .ARM.exidx 
    None   .comment .ARM.attributes .shstrtab 
-Dynamic section at offset 0x31b64 contains 27 entries:
+Dynamic section at offset 0x318e4 contains 27 entries:
   Tag        Type              Name/Value
   0x00000001 (NEEDED)          Shared library: [libm.so]
   0x00000001 (NEEDED)          Shared library: [libdl.so]
@@ -65,14 +65,14 @@ Dynamic section at offset 0x31b64 contains 27 entries:
   0x6fffe003 (ANDROID_RELRENT) 0x4
   0x00000017 (JMPREL)          0x96c
   0x00000002 (PLTRELSZ)        312 (bytes)
-  0x00000003 (PLTGOT)          0x39c8c
+  0x00000003 (PLTGOT)          0x39a0c
   0x00000014 (PLTREL)          REL
   0x00000006 (SYMTAB)          0x20c
   0x0000000b (SYMENT)          16 (bytes)
   0x00000005 (STRTAB)          0x5ec
   0x0000000a (STRSZ)           742 (bytes)
   0x6ffffef5 (GNU_HASH)        0x5ac
-  0x0000001a (FINI_ARRAY)      0x39b5c
+  0x0000001a (FINI_ARRAY)      0x398dc
   0x0000001c (FINI_ARRAYSZ)    8 (bytes)
   0x6ffffff0 (VERSYM)          0x50c
   0x6ffffffe (VERNEED)         0x56c
@@ -122,10 +122,10 @@ Symbol table '.dynsym' contains 48 entries:
     38: 00000000     0 FUNC    GLOBAL DEFAULT   UND memcpy@LIBC
     39: 00000000     0 FUNC    GLOBAL DEFAULT   UND memmove@LIBC
     40: 00000000     0 FUNC    GLOBAL DEFAULT   UND memset@LIBC
-    41: 000342a8   884 FUNC    GLOBAL DEFAULT    12 Java_io_github_reyanna_simo_mediaexport_LameNative_create
-    42: 0003461c   724 FUNC    GLOBAL DEFAULT    12 Java_io_github_reyanna_simo_mediaexport_LameNative_encode
-    43: 000348f0   336 FUNC    GLOBAL DEFAULT    12 Java_io_github_reyanna_simo_mediaexport_LameNative_flush
-    44: 00034a40   724 FUNC    GLOBAL DEFAULT    12 Java_io_github_reyanna_simo_mediaexport_LameNative_encodeFloat
-    45: 00034d14   368 FUNC    GLOBAL DEFAULT    12 Java_io_github_reyanna_simo_mediaexport_LameNative_tag
-    46: 00034e84   116 FUNC    GLOBAL DEFAULT    12 Java_io_github_reyanna_simo_mediaexport_LameNative_outputSampleRate
-    47: 00034ef8    48 FUNC    GLOBAL DEFAULT    12 Java_io_github_reyanna_simo_mediaexport_LameNative_close
+    41: 00034028   884 FUNC    GLOBAL DEFAULT    12 Java_io_github_reyanna_simo_mediaexport_LameNative_create
+    42: 0003439c   724 FUNC    GLOBAL DEFAULT    12 Java_io_github_reyanna_simo_mediaexport_LameNative_encode
+    43: 00034670   336 FUNC    GLOBAL DEFAULT    12 Java_io_github_reyanna_simo_mediaexport_LameNative_flush
+    44: 000347c0   724 FUNC    GLOBAL DEFAULT    12 Java_io_github_reyanna_simo_mediaexport_LameNative_encodeFloat
+    45: 00034a94   368 FUNC    GLOBAL DEFAULT    12 Java_io_github_reyanna_simo_mediaexport_LameNative_tag
+    46: 00034c04   116 FUNC    GLOBAL DEFAULT    12 Java_io_github_reyanna_simo_mediaexport_LameNative_outputSampleRate
+    47: 00034c78    48 FUNC    GLOBAL DEFAULT    12 Java_io_github_reyanna_simo_mediaexport_LameNative_close

@@ -14,6 +14,18 @@ class AutomaticImportRulesTest {
         AutomaticPDFScripts.read(documents.keys.map { pdf(it) }, tracks, root) { file, scoped ->
             ScriptDocumentImporter.fromText(file.name, documents.getValue(file.relativePath), scoped).copy(sourceDigest = digest(file.relativePath, documents.getValue(file.relativePath)))
         }
+    @Test fun plainTextAndMarkdownMatchButNotInstructions() = runBlocking<Unit> {
+        for (ext in listOf("txt", "md", "markdown")) {
+            val files = listOf("台本.$ext", "README.$ext").map { ImportCandidate(it, it, it, 12, ext) }
+            val loaded = mutableListOf<String>()
+            val r = AutomaticPDFScripts.read(files, listOf(track("01.wav", 1))) { file, scoped ->
+                loaded += file.name
+                ScriptDocumentImporter.fromText(file.name, "Track 01\nこんにちは。", scoped).copy(sourceDigest = "test")
+            }
+            assertEquals(listOf("台本.$ext"), loaded)
+            assertEquals(1L, r.documents.single().assignments.single().trackId)
+        }
+    }
     @Test fun sameDirectoryLanguageSidecarsBecomeOneJapanesePrimarySource() {
         val paths = listOf("disc/01.zh.srt", "disc/01.ja.srt")
         val selected = AutomaticSidecars.matches(listOf("disc/01.wav"), paths).getValue("disc/01.wav")

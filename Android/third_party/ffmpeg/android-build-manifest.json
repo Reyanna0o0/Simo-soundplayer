@@ -10,26 +10,26 @@
     {
       "abi": "arm64-v8a",
       "file": "app/src/main/jniLibs/arm64-v8a/libavutil.so",
-      "sha256": "5e0b4672ee692e414a1ee577e222d4cd374d5d546f0540fec3ef9d400de2ce4d",
-      "bytes": 462192
+      "sha256": "9f6b2f4b51a28c0713243870906c63f45afb39faf54847aad296f3ede327bbc5",
+      "bytes": 461840
     },
     {
       "abi": "arm64-v8a",
       "file": "app/src/main/jniLibs/arm64-v8a/libswresample.so",
-      "sha256": "0bf29ea88eae9e0fceaf0cd841b50601661dc03c65b0480c3b27e2408c62bb14",
-      "bytes": 65584
+      "sha256": "397289dca57c4813331ddd93b70672f489bbb1c3e25233dedfc0ebcc329a599f",
+      "bytes": 65232
     },
     {
       "abi": "arm64-v8a",
       "file": "app/src/main/jniLibs/arm64-v8a/libavcodec.so",
-      "sha256": "e95a5ce21bdb95a3c2a39c8c824ab653fd5ad8b7af1d15f9caa29b122bac3762",
-      "bytes": 1346464
+      "sha256": "7b2ed456da42f5bd12c56f413ace5ac4074e209d436313c04dd2c260a12785c7",
+      "bytes": 1346096
     },
     {
       "abi": "arm64-v8a",
       "file": "app/src/main/jniLibs/arm64-v8a/libavformat.so",
-      "sha256": "7bad3e2198f367254d8bbb2778c736cf26a31317da264f82e540f5244f345ca4",
-      "bytes": 598584
+      "sha256": "014ed24a35d3b4a6cc5370bc047763b0a9519c4fd40bdb858f21aa39906dd3aa",
+      "bytes": 598232
     },
     {
       "abi": "arm64-v8a",
@@ -40,26 +40,26 @@
     {
       "abi": "armeabi-v7a",
       "file": "app/src/main/jniLibs/armeabi-v7a/libavutil.so",
-      "sha256": "81d2e2a6fab30a9478caaf935e60680c493717a816a7838de2b0ae208bd3cb48",
-      "bytes": 434444
+      "sha256": "e7321cfc6ef7bf52d2c1386248fc6a317769d4c0030555ff0a2ac5cef0b8f4bc",
+      "bytes": 434092
     },
     {
       "abi": "armeabi-v7a",
       "file": "app/src/main/jniLibs/armeabi-v7a/libswresample.so",
-      "sha256": "031c592c0e97360833cf0ca2c83bb48894a428b1f2fa433f96d0991795ae6d74",
-      "bytes": 68036
+      "sha256": "6e0d4d9367b3651354e63f1a47eb5163606dc3c15df345e6bc0ce2abacc9a46c",
+      "bytes": 67700
     },
     {
       "abi": "armeabi-v7a",
       "file": "app/src/main/jniLibs/armeabi-v7a/libavcodec.so",
-      "sha256": "a9118737c1f0278a928e290083aa6bea9f0fad832d763a912d5f720380bc8aa0",
-      "bytes": 1329380
+      "sha256": "5a70a63dd64ad49cd333fc5583774d9fd730e11e29151fa7ad24ec884e3ba988",
+      "bytes": 1329028
     },
     {
       "abi": "armeabi-v7a",
       "file": "app/src/main/jniLibs/armeabi-v7a/libavformat.so",
-      "sha256": "267c8594b544ed6c8d88a87715f64cb424b94bf941f097d092b43e7d2cf2750d",
-      "bytes": 597756
+      "sha256": "3a10ecc2328cdf83d36bd9b0015de06dc6eb514ee7afa661f0d3a04ddbd6ac28",
+      "bytes": 597404
     },
     {
       "abi": "armeabi-v7a",
