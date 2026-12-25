@@ -1,21 +1,33 @@
-# 厮磨 Android 0.1.5 Beta 4
+# 厮磨 Android 0.1.5 Beta 5
 
-适用于 Android 10 及以上 ARM64 / ARMv7 手机，构建标识 `0.1.5-android.8-dev`，versionCode 8。
+适用于 Android 10 及以上的 ARM64 / ARMv7 手机，构建标识 `0.1.5-android.9-dev`，versionCode 9。
 
-[下载 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/Simo-0.1.5-android.8-dev.apk) · [安装与更新](https://github.com/Reyanna0o0/Simo-soundplayer/blob/v0.1.5-android-beta.4/Android/docs/INSTALL.md) · [验证记录](https://github.com/Reyanna0o0/Simo-soundplayer/blob/v0.1.5-android-beta.4/Android/docs/BUILD_REPORT.md)
+**这是预发布测试版。Android 真机登录、实际 DLsite Play 同步、真实 NAS 和播放表现仍待验证。** 使用开发签名。请保留原始文件并先备份，同签名旧版可尝试直接覆盖更新。安装提示签名冲突时请保留旧版。
 
-## 作品分组与台本
+[下载 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/Simo-0.1.5-android.9-dev.apk) · [安装与更新](https://github.com/Reyanna0o0/Simo-soundplayer/blob/v0.1.5-android-beta.5/Android/docs/INSTALL.md) · [验证记录](https://github.com/Reyanna0o0/Simo-soundplayer/blob/v0.1.5-android-beta.5/Android/docs/BUILD_REPORT.md)
 
-- 在作品详情点分组名折叠或展开，也可以一次收起或展开多个分组。加大文件夹和展开图标，长标题能换行，右侧保留操作菜单。
-- 从作品附件选取台本，支持 PDF、TXT、Markdown。自动配对会参考目录、碟号、音效版本和轨道名称。说明文件和证据不足的 PDF 留在附件中。
-- 一次选择多份台本后，可以按顺序点选音轨。左侧圆圈显示序号，支持跳过、撤销和只应用已选部分。应用后返回核对页，确认导入后才写入。
-- 同一录音的多种格式可以一起匹配。不同音效版本可手动确认共用台本文字和译文，避免直接套用另一版的时间轴。
-- 使用项目保留的源码重新编译两套 ARM 音频库，移除了编译机的个人目录路径。
+## 从哪里开始
 
-本次同步聚焦于分组和台本。Android 沿用已有 NAS 功能，尚未包含 iOS 统一版的 DLsite 登录、跨来源作品目录和 NAS 附件全量索引。
+1. 在底栏进入「作品目录」，点右上角的设置按钮。也可从「设置 → 作品目录与 DLsite」进入。
+2. 选「登录 DLsite」，在官方网页完成登录后点「已登录，开始同步」。可在目录设置中再次同步或断开。也支持导入离线清单。
+3. 在「NAS 与网络来源」添加或选择 SMB / WebDAV 来源。回到「NAS 作品索引」，选定作品所在的文件夹。每个来源可以设置一个目录。
+4. 首次可用「快速索引已购作品」按当前层文件夹编号匹配。平时用「检查新增作品」。子文件夹较多或旧作品缺附件时，用「完整刷新」。也可以只核对单部作品的音轨和附件。
+5. 打开作品，在「作品文件」逐层浏览或搜索。选一个版本作为本篇加入媒体库，其余音轨按文件夹分组。所有版本和附件都保留，原文件留在 NAS。
 
-## 更新前
+## 作品、封面与附件
 
-已核对应用标识和签名证书与 Beta 3 相同。请先备份，再直接覆盖安装，保留旧 App。Android 备份仅供 Android 使用。此 APK 采用开发调试签名。验证在电脑上完成，尚未在 Android 真机上验收覆盖安装、音频播放及 NAS 访问。
+- 按作品、社团、声优和收藏浏览。右上角可调整范围，查看本机、媒体库、NAS、已购、已购未找到文件或 NAS 未入库。支持购买日、发售日、更新日和标题排序。
+- 同一编号合并到一张目录卡，仍可区分多个文件来源。缺少有效详情的购买编号列为「待核实」，不计入已购或缺文件数。关闭按编号关联后，已购清单分开显示。同步清单不会自动下载音频。
+- 匹配后优先使用官网资料，保留用户手动修改，可在编辑中恢复官网资料。封面可设为不加载、浏览时加载、加载并缓存，缓存上限最高 5 GB。
+- NAS 索引只读，保留日文文件名、作品编号和目录结构。完整刷新可为路径匹配的旧社团作品补齐附件。新增音轨用「补入新增文件」，保留原有分组和播放进度。
+- TXT、PDF、Markdown、插画及其他文件可在索引中找到。打开时才取临时副本，单个预览文件上限 512 MiB。能否直接查看取决于文件格式和手机上可用的阅读应用。
 
-**English** · This Android beta adds collapsible groups, script selection from work attachments, ordered track assignment and optional text sharing across editions. Physical Android testing is pending.
+## 账号与备份
+
+登录使用独立的 DLsite 网页会话。厮磨通过会话读取购买资料，无需向厮磨提供密码。会话过期、同步中途切换账号或记录不完整时保留原结果。切换前请先断开旧账号。断开会清除本机登录状态、已购清单和封面缓存，保留已入库作品及 NAS 文件。
+
+Android 整库备份不含此登录会话、已购清单、目录索引或 NAS 原文件。恢复后需重新登录、连接来源并建立索引。Android 整库恢复会替换本机媒体库，与 iOS 备份不互通。
+
+## 验证范围
+
+自动测试采用虚构购买记录、临时数据库和本机 WebDAV 服务，检查账号切换、重复与缺失详情、目录筛选、多版本入库、附件补齐和按需读取。宿主界面测试检查了页面跳转与登录入口，未使用真实账号。请参阅[真机验收清单](https://github.com/Reyanna0o0/Simo-soundplayer/blob/v0.1.5-android-beta.5/Android/docs/DEVICE_ACCEPTANCE.md)。反馈时请隐去账号、登录信息、地址和私人文件名。

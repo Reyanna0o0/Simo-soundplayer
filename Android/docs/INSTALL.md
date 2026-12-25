@@ -1,14 +1,18 @@
 # Android 安装与更新
 
-> 厮磨 Android 0.1.5 Beta 4 · `0.1.5-android.8-dev`（versionCode 8）· [发布标签 `v0.1.5-android-beta.4`](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.4)
+> 厮磨 Android 0.1.5 Beta 5 · `0.1.5-android.9-dev`（versionCode 9）· [发布标签 `v0.1.5-android-beta.5`](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.5)
 
-**[下载 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/Simo-0.1.5-android.8-dev.apk)** · [对应源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/simo-0.1.5-android-beta.4-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/SHA256SUMS.txt)
+**[下载 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/Simo-0.1.5-android.9-dev.apk)** · [对应源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/simo-0.1.5-android-beta.5-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/SHA256SUMS.txt)
 
 [繁體中文](i18n/zh-Hant/INSTALL.md) · [English](i18n/en/INSTALL.md) · [日本語](i18n/ja/INSTALL.md) · [한국어](i18n/ko/INSTALL.md)
 
+新增 DLsite 官网登录与已购同步、跨来源作品目录和 NAS 附件索引。**Android 真机登录、在线同步和真实 NAS 待验证。**
+
+从底栏「作品目录」进入目录设置。可同步已购作品，也可仅选择 SMB 或 WebDAV 目录。完整刷新会检查子文件夹。登录状态、购买清单和索引不随整库备份迁移，恢复后需重新连接。
+
 需要 Android 10 或更新版本，ARM64 或 ARMv7 手机。Android 安装文件是 **APK**；iOS 的 IPA 与源码 ZIP 不能直接安装到安卓手机。
 
-1. 下载 [Simo-0.1.5-android.8-dev.apk](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/Simo-0.1.5-android.8-dev.apk)，按 [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/SHA256SUMS.txt) 中同名文件的 SHA-256 核对。源码 ZIP 用于自行构建，不是手机安装文件。
+1. 下载 [Simo-0.1.5-android.9-dev.apk](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/Simo-0.1.5-android.9-dev.apk)，按 [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/SHA256SUMS.txt) 中同名文件的 SHA-256 核对。源码 ZIP 用于自行构建，不是手机安装文件。
 2. 在手机文件管理器或下载列表打开 APK。如果 Android 要求授权，允许正在使用的浏览器或文件管理器“安装未知应用”，再返回安装。
 3. 已装同签名厮磨 Android 开发版时选择覆盖更新。**不要先卸载**；卸载会删除 App 内保存的数据。若系统提示签名不符或无法覆盖，先保留原 App 和完整错误信息，核对安装包来源与签名。
 4. 打开厮磨，用可保留原件的测试音频检查导入、播放、字幕与摘选。文件访问由系统选择器授权；网络来源在设置中单独添加。

@@ -46,7 +46,7 @@ def balanced(value, start, opening='(', closing=')'):
     return value[start:end]
 
 keys, dynamic = set(), set()
-for path in sorted((SOURCE / 'ui').rglob('*.kt')) + [SOURCE / 'MainActivity.kt']:
+for path in sorted((SOURCE / 'ui').rglob('*.kt')) + sorted((SOURCE / 'catalog').glob('*.kt')) + [SOURCE / 'MainActivity.kt']:
     source = path.read_text()
     for match in LITERAL.finditer(source):
         try:
@@ -56,7 +56,7 @@ for path in sorted((SOURCE / 'ui').rglob('*.kt')) + [SOURCE / 'MainActivity.kt']
     for match in re.finditer(r'\.text\((?!\")', source):
         dynamic.update(literals(balanced(source, match.end())))
     # These enums provide labels through text(value.title), not text("literal").
-    for match in re.finditer(r'enum class (?:LocalImportKind|StatisticsModule|SubtitlePipContentStatus)\b[^\{]*\{', source):
+    for match in re.finditer(r'enum class (?:LocalImportKind|StatisticsModule|SubtitlePipContentStatus|CatalogSort)\b[^\{]*\{', source):
         dynamic.update(literals(balanced(source, match.end(), '{', '}')))
 
 reviewed = {
@@ -216,6 +216,8 @@ reviewed.update({
 })
 reviewed.update({'分类名称已存在。', '分类已变化，请重新打开。'})
 dynamic.update(reviewed)
+for path in sorted((SOURCE / 'catalog').glob('*.kt')) + [SOURCE / 'ui' / 'CatalogScreen.kt']:
+    dynamic.update(label for label in literals(path.read_text()) if "|" not in label)
 required = keys | dynamic
 
 def placeholders(value):
@@ -223,7 +225,7 @@ def placeholders(value):
 
 report = {
     'date': '2026-12-25',
-    'source': 'Android beta 4 / android.8-dev with selected iOS build 60 library and script tools',
+    'source': 'Android beta 5 / android.9-dev with DLsite, catalog and NAS file indexing',
     'scope': 'UI and MainActivity direct literal text() calls; literal labels and error fallbacks inside dynamic text(...) expressions; LocalImportKind, StatisticsModule and SubtitlePipContentStatus enum labels; explicitly reviewed recovery, PiP, image/cache, import, relink, PDF, attachment/document, subtitle export, ordering and backup errors, including the nine allowed runtime audio templates. Arbitrary runtime errors, database values, user content, and Android system UI are outside this lexical audit.',
     'directLiteralKeys': len(keys), 'dynamicLabelKeys': len(dynamic), 'requiredKeys': len(required),
     'dynamicLabels': sorted(dynamic), 'locales': {},

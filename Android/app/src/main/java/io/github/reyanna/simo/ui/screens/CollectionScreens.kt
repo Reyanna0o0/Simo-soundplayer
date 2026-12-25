@@ -490,6 +490,7 @@ fun SettingsScreen(
     onCallProfile: () -> Unit,
     onStatistics: () -> Unit,
     modifier: Modifier = Modifier,
+    onCatalog: (() -> Unit)? = null,
 ) {
     val text = LocalStrings.current
     var languageChooser by remember { mutableStateOf(false) }
@@ -525,6 +526,8 @@ fun SettingsScreen(
             item {
                 SimoSectionLabel(text.text("媒体与数据"))
                 SimoGroupedCard {
+                    if(onCatalog!=null) SimoActionRow(text.text("作品目录与 DLsite"),onClick=onCatalog,
+                        leading={ Symbol(Icons.Outlined.LibraryBooks,null) },trailing={Symbol(Icons.Outlined.ChevronRight,null)})
                     SimoActionRow(text.text("NAS 与网络来源"), onClick = onNetwork, leading = { Symbol(Icons.Outlined.Dns, null) }, trailing = { Symbol(Icons.Outlined.ChevronRight, null) })
                     SimoSeparator(Modifier.padding(start = 52.dp))
                     SimoActionRow(text.text("整库备份与恢复"), onClick = onBackup, leading = { Symbol(Icons.Outlined.Backup, null) }, trailing = { Symbol(Icons.Outlined.ChevronRight, null) })

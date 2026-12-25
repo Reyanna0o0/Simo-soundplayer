@@ -13,6 +13,10 @@ class SimoApplication : Application() {
     val repositoryOpened get() = repositoryDelegate.isInitialized()
     override fun onCreate() {
         super.onCreate()
+        if (getProcessName().endsWith(":purchases")) {
+            android.webkit.WebView.setDataDirectorySuffix("dlsite")
+            return
+        }
         startupMessage = AndroidBackupManager.applyPendingBeforeDatabaseOpen(this)
     }
 }

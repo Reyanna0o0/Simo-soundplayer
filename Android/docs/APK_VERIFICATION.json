@@ -1,10 +1,10 @@
 {
-  "apk": "Simo-0.1.5-android.8-dev.apk",
-  "bytes": 252125514,
-  "sha256": "1469a804a0bfdb59aab0c867f48cd4c7fc9b7af51305e9f5cc783bc0aaf58f5e",
+  "apk": "Simo-0.1.5-android.9-dev.apk",
+  "bytes": 252973518,
+  "sha256": "01266ec34f5e5eec806998b745e605cbb18b11a4cc1c97d6d426c23a9dffb63b",
   "applicationId": "io.github.reyanna.simo.android",
-  "versionCode": 8,
-  "versionName": "0.1.5-android.8-dev",
+  "versionCode": 9,
+  "versionName": "0.1.5-android.9-dev",
   "minSdk": 29,
   "targetSdk": 36,
   "signature": [
@@ -37,82 +37,7 @@
         16384,
         16384
       ],
-      "zipDataOffset": 86491136
-    },
-    {
-      "name": "lib/arm64-v8a/libonnxruntime.so",
-      "bytes": 36307784,
-      "sha256": "cdb41e8b7d0e3cb5e000c705e9904979c3b11de6e4614d2e4398e04ae8dcb1bb",
-      "elfLoadAlignments": [
-        16384,
-        16384,
-        16384
-      ],
-      "zipDataOffset": 88948736
-    },
-    {
-      "name": "lib/arm64-v8a/libonnxruntime4j_jni.so",
-      "bytes": 122192,
-      "sha256": "9fcb6da1a9f6e76949a3a4e5902010d67c3db359b6b3e319b7c3b92c5db2e86e",
-      "elfLoadAlignments": [
-        16384,
-        16384
-      ],
-      "zipDataOffset": 125272064
-    },
-    {
-      "name": "lib/arm64-v8a/libsimo_media.so",
-      "bytes": 14896,
-      "sha256": "1271ebcd16674129ab135fe1694c6c544b3c422eabf054e8d3390147e995d35a",
-      "elfLoadAlignments": [
-        16384,
-        16384,
-        16384
-      ],
-      "zipDataOffset": 125632512
-    },
-    {
-      "name": "lib/armeabi-v7a/libandroidx.graphics.path.so",
-      "bytes": 7252,
-      "sha256": "41399eba6fc2a60f6f14642375c1824f3cf25eb8fec7397d753730a3ceda3e2b",
-      "elfLoadAlignments": [
-        16384,
-        16384,
-        16384
-      ],
-      "zipDataOffset": 125730816
-    },
-    {
-      "name": "lib/armeabi-v7a/libonnxruntime.so",
-      "bytes": 25791836,
-      "sha256": "082422326f55cf41b97818a319175489cff44aadbc745d629ad30098079c8b55",
-      "elfLoadAlignments": [
-        16384,
-        16384,
-        16384
-      ],
-      "zipDataOffset": 128139264
-    },
-    {
-      "name": "lib/armeabi-v7a/libonnxruntime4j_jni.so",
-      "bytes": 89588,
-      "sha256": "62d0904ed2d3f8e3875542a71ead1018c3f82471ac3ae60eaf5d14162bde61f1",
-      "elfLoadAlignments": [
-        16384,
-        16384
-      ],
-      "zipDataOffset": 153944064
-    },
-    {
-      "name": "lib/armeabi-v7a/libsimo_media.so",
-      "bytes": 12856,
-      "sha256": "0e1e200716582d89746db1438f476cd9f15588cdca5214a8ff62695ba5b70dd0",
-      "elfLoadAlignments": [
-        16384,
-        16384,
-        16384
-      ],
-      "zipDataOffset": 154255360
+      "zipDataOffset": 87113728
     },
     {
       "name": "lib/arm64-v8a/libavcodec.so",
@@ -124,7 +49,7 @@
         16384,
         16384
       ],
-      "zipDataOffset": 86507520
+      "zipDataOffset": 87130112
     },
     {
       "name": "lib/arm64-v8a/libavformat.so",
@@ -136,7 +61,7 @@
         16384,
         16384
       ],
-      "zipDataOffset": 87867392
+      "zipDataOffset": 88489984
     },
     {
       "name": "lib/arm64-v8a/libavutil.so",
@@ -148,7 +73,28 @@
         16384,
         16384
       ],
-      "zipDataOffset": 88473600
+      "zipDataOffset": 89096192
+    },
+    {
+      "name": "lib/arm64-v8a/libonnxruntime.so",
+      "bytes": 36307784,
+      "sha256": "cdb41e8b7d0e3cb5e000c705e9904979c3b11de6e4614d2e4398e04ae8dcb1bb",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 89571328
+    },
+    {
+      "name": "lib/arm64-v8a/libonnxruntime4j_jni.so",
+      "bytes": 122192,
+      "sha256": "9fcb6da1a9f6e76949a3a4e5902010d67c3db359b6b3e319b7c3b92c5db2e86e",
+      "elfLoadAlignments": [
+        16384,
+        16384
+      ],
+      "zipDataOffset": 125894656
     },
     {
       "name": "lib/arm64-v8a/libsimo_lame.so",
@@ -160,7 +106,18 @@
         16384,
         16384
       ],
-      "zipDataOffset": 85622784
+      "zipDataOffset": 126025728
+    },
+    {
+      "name": "lib/arm64-v8a/libsimo_media.so",
+      "bytes": 14896,
+      "sha256": "1271ebcd16674129ab135fe1694c6c544b3c422eabf054e8d3390147e995d35a",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 126255104
     },
     {
       "name": "lib/arm64-v8a/libswresample.so",
@@ -171,7 +128,18 @@
         16384,
         16384
       ],
-      "zipDataOffset": 85852160
+      "zipDataOffset": 126271488
+    },
+    {
+      "name": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+      "bytes": 7252,
+      "sha256": "41399eba6fc2a60f6f14642375c1824f3cf25eb8fec7397d753730a3ceda3e2b",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 126337024
     },
     {
       "name": "lib/armeabi-v7a/libavcodec.so",
@@ -183,7 +151,7 @@
         16384,
         16384
       ],
-      "zipDataOffset": 125747200
+      "zipDataOffset": 126353408
     },
     {
       "name": "lib/armeabi-v7a/libavformat.so",
@@ -195,7 +163,7 @@
         16384,
         16384
       ],
-      "zipDataOffset": 127090688
+      "zipDataOffset": 127696896
     },
     {
       "name": "lib/armeabi-v7a/libavutil.so",
@@ -207,7 +175,28 @@
         16384,
         16384
       ],
-      "zipDataOffset": 127696896
+      "zipDataOffset": 128303104
+    },
+    {
+      "name": "lib/armeabi-v7a/libonnxruntime.so",
+      "bytes": 25791836,
+      "sha256": "082422326f55cf41b97818a319175489cff44aadbc745d629ad30098079c8b55",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 128745472
+    },
+    {
+      "name": "lib/armeabi-v7a/libonnxruntime4j_jni.so",
+      "bytes": 89588,
+      "sha256": "62d0904ed2d3f8e3875542a71ead1018c3f82471ac3ae60eaf5d14162bde61f1",
+      "elfLoadAlignments": [
+        16384,
+        16384
+      ],
+      "zipDataOffset": 154550272
     },
     {
       "name": "lib/armeabi-v7a/libsimo_lame.so",
@@ -219,7 +208,18 @@
         16384,
         16384
       ],
-      "zipDataOffset": 125403136
+      "zipDataOffset": 154648576
+    },
+    {
+      "name": "lib/armeabi-v7a/libsimo_media.so",
+      "bytes": 12856,
+      "sha256": "0e1e200716582d89746db1438f476cd9f15588cdca5214a8ff62695ba5b70dd0",
+      "elfLoadAlignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "zipDataOffset": 154861568
     },
     {
       "name": "lib/armeabi-v7a/libswresample.so",
@@ -230,7 +230,7 @@
         16384,
         16384
       ],
-      "zipDataOffset": 85917696
+      "zipDataOffset": 154877952
     }
   ],
   "commonmark": {

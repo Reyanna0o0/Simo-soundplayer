@@ -50,7 +50,7 @@ private data class DetailDropRow(val key: String, val category: String, val ref:
 
 @Composable
 fun WorkDetailScreen(work: WorkRecord, snapshot: LibrarySnapshot, actions: WorkDetailActions, modifier: Modifier = Modifier,
-    directLinks: List<WorkDirectLink> = emptyList()) {
+    directLinks: List<WorkDirectLink> = emptyList(),onCatalogFiles:(()->Unit)?=null) {
     val text = LocalStrings.current
     val context = LocalContext.current
     val colors = SimoTheme.colors
@@ -256,6 +256,10 @@ fun WorkDetailScreen(work: WorkRecord, snapshot: LibrarySnapshot, actions: WorkD
                             work.circleName?.takeIf { it.isNotBlank() }?.let { SimoControlText(it, color = colors.secondary, style = SimoTheme.typography.subheadline) }
                             if (work.seiyuuNames.isNotEmpty()) SimoControlText(work.seiyuuNames.joinToString("/"), color = colors.secondary, style = SimoTheme.typography.subheadline)
                         }
+                        if(onCatalogFiles!=null) SimoControlText(text.text("作品文件与来源"),
+                            Modifier.padding(vertical=8.dp).clip(RoundedCornerShape(24.dp))
+                                .border(1.dp,colors.iconTint,RoundedCornerShape(24.dp)).clickable(onClick=onCatalogFiles)
+                                .padding(horizontal=14.dp,vertical=8.dp),color=colors.iconTint,style=SimoTheme.typography.subheadline)
                         SimoControlText(listOfNotNull(work.rjCode, workFacts(work)).joinToString(" · "), color = colors.secondary, style = SimoTheme.typography.caption)
                         if (personal) Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             SimoPillButton(text.text("编辑资料"), actions.onEditWork, Modifier.weight(1f).testTag("personalInfoEditMetadata"))

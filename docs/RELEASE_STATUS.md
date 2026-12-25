@@ -4,11 +4,17 @@
 
 [更新说明、安装与验证范围](RELEASE_BUILD60.md) · [GitHub Release](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5)
 
+## Android 0.1.5 Beta 5 · versionCode 9
+
+[新增功能与验证范围](../Android/docs/RELEASE_BETA5.md) · [GitHub 预发布](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.5)
+
+真机登录、在线同步、真实 NAS 读取与播放仍待验证。
+
+以下为历史版本记录。
+
 ## Android 0.1.5 Beta 4 · versionCode 8
 
 [Android 更新与验证范围](../Android/docs/RELEASE_BETA4.md) · [GitHub 预发布](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.4)
-
-以下为历史版本记录。
 
 ## build 45 正式版、build 46 NAS 测试版与 Android Beta 3（2026-12-05）
 

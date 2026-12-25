@@ -92,6 +92,7 @@ private fun RememberingAttachmentText(text: String, id: Long, settings: Map<Stri
     val latestPosition by rememberUpdatedState(position)
     val latestLength by rememberUpdatedState(text.length)
     LaunchedEffect(id, position) {
+        if (id==0L) return@LaunchedEffect
         val offset = position ?: return@LaunchedEffect
         delay(200)
         try { repository.setPreference(key, JSONObject().put("offset", offset).put("length", text.length).toString()); positionError = null }
@@ -100,6 +101,7 @@ private fun RememberingAttachmentText(text: String, id: Long, settings: Map<Stri
     }
     val owner = LocalLifecycleOwner.current
     fun flushPosition() {
+        if (id==0L) return
         latestPosition?.let { offset -> runCatching { runBlocking(Dispatchers.IO) {
             repository.setPreference(key, JSONObject().put("offset", offset).put("length", latestLength).toString())
         } } }

@@ -6,7 +6,7 @@
 <p align="center"><strong>좋아하는 목소리를, 나만의 라이브러리로.</strong></p>
 <p align="center">개인 개발 · 개인의 비상업적 이용은 모든 기능 무료 · 소스 공개</p>
 
-<p align="center">iOS / iPadOS 18 이상 · Android 10+ Beta 4</p>
+<p align="center">iOS / iPadOS 18 이상 · Android 10+ Beta 5</p>
 
 **iOS 0.1.5 정식 버전 · build 60**
 
@@ -14,9 +14,11 @@
 
 로컬 재생, NAS, 작품 목록을 한 앱에서 이용할 수 있습니다. 저장 위치별로 작품을 보고 폴더 그룹을 접거나 작품 안에서 삽화와 대본, 번역을 열 수 있습니다.
 
-### Android 0.1.5 Beta 4
+### Android 0.1.5 Beta 5
 
-Android 10 이상의 ARM64 / ARMv7 휴대폰용 베타입니다. **[APK 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/Simo-0.1.5-android.8-dev.apk)** · [해당 소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/simo-0.1.5-android-beta.4-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/SHA256SUMS.txt) · [릴리스 페이지](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.4). APK는 개발용 디버그 서명을 사용하며 바로 설치할 수 있습니다. iOS 자체 서명은 필요하지 않습니다. Android 실기기 인수 검증은 아직 완료되지 않았습니다.
+DLsite 로그인 및 구매 동기화, 통합 작품 목록과 NAS 첨부 파일 색인을 추가했습니다. **Android 실기기 로그인, 온라인 동기화와 실제 NAS 동작은 아직 검증하지 않았습니다.**
+
+Android 10 이상의 ARM64 / ARMv7 휴대폰용 베타입니다. **[APK 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/Simo-0.1.5-android.9-dev.apk)** · [해당 소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/simo-0.1.5-android-beta.5-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/SHA256SUMS.txt) · [릴리스 페이지](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.5). APK는 개발용 디버그 서명을 사용하며 바로 설치할 수 있습니다. iOS 자체 서명은 필요하지 않습니다. Android 실기기 인수 검증은 아직 완료되지 않았습니다.
 
 [설치 및 업데이트](../../../Android/docs/i18n/ko/INSTALL.md) · [빌드 및 검증 기록](../../../Android/docs/BUILD_REPORT.md) · [Android 소스 안내](../../../Android/README.md)
 
@@ -174,7 +176,7 @@ iOS 버전은 App Store가 아닌 자신의 계정으로 서명하여 설치하�
 
 버그를 발견하거나 기능·화면에 대한 제안이 있다면 [GitHub Issues](https://github.com/Reyanna0o0/Simo-soundplayer/issues)에 남겨 주세요. 기기 OS, 앱 버전과 재현 방법을 적고, 스크린샷의 개인 작품명이나 계정 정보는 가려 주세요. [버그 신고](https://github.com/Reyanna0o0/Simo-soundplayer/issues/new?template=bug-report.yml)
 
-현재는 iOS / iPadOS 버전을 제공합니다. 후속 업데이트와 Android 지원 계획은 GitHub에 기록하지만, **Android 버전의 출시 일정은 아직 정해지지 않았습니다**. **Star**로 프로젝트를 저장하고, 업데이트 알림이 필요하면 **Watch → Custom → Releases**에서 릴리스를 구독할 수 있습니다.
+iOS / iPadOS 정식 버전과 Android 베타를 다운로드할 수 있습니다. **Watch → Custom → Releases**에서 업데이트를 구독하세요.
 
 개선에 참여하고 싶다면 [빌드 안내](../../BUILD.md), [검증 기록](../../RELEASE_STATUS.md), [이전 수정 내역](../../AI_REVIEW_FIXES.md)을 읽고 Issues에서 논의한 뒤 변경을 제안해 주세요. 상세 문서와 신고 양식은 현재 중국어 간체로 제공됩니다.
 

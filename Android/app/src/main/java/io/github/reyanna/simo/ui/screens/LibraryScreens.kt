@@ -455,6 +455,7 @@ fun WorkEditorScreen(
     onCreateCreator: (((Long) -> Unit) -> Unit)? = null,
     callProfileContent: (@Composable (WorkRecord) -> Unit)? = null,
     canSaveProfile: Boolean = true,
+    official: io.github.reyanna.simo.catalog.Purchase? = null,
 ) {
     val text = LocalStrings.current
     var title by remember(work.id) { mutableStateOf(work.title) }
@@ -476,6 +477,11 @@ fun WorkEditorScreen(
             seiyuuNames = actors.map(String::trim).filter(String::isNotEmpty), coverAssetPath = cover, playerCoverMode = coverMode, creatorId = creatorId)) }
             catch (failure: Exception) { error = failure.message } finally { saving = false } }
     }, modifier) {
+        if (official!=null) SimoActionRow(text.text("恢复官网资料"),subtitle=official.code,onClick={
+            title=official.title; rj=official.code; official.circle?.let {circle=it}
+            if(official.voices.isNotEmpty()) actors=official.voices
+            if(official.cover!=null) cover=null
+        })
         EditorSection(text.text("作品名称")) { SimoField(title, { title = it }, text.text("作品名称"), singleLine = false) }
         EditorSection(text.text("封面")) {
             if (work.libraryKind == LibraryKind.COLLECTION) {
@@ -662,6 +668,16 @@ fun SymbolButton(icon: ImageVector, description: String, modifier: Modifier = Mo
 
 @Composable
 fun MediaCover(model: Any?, modifier: Modifier = Modifier, obscured: Boolean = LocalCoverPrivacy.current, contentScale: ContentScale = ContentScale.Crop) {
+    if(model is io.github.reyanna.simo.catalog.Artwork) {
+        val context=androidx.compose.ui.platform.LocalContext.current
+        val loaded by produceState<Any?>(null,model,obscured) {
+            value=null
+            if(!obscured) try { value=io.github.reyanna.simo.catalog.CatalogArtwork.get(context,model) }
+            catch(e:kotlinx.coroutines.CancellationException){throw e} catch(_:Exception){value=null}
+        }
+        MediaCover(loaded,modifier,obscured,contentScale)
+        return
+    }
     Box(modifier.clip(RoundedCornerShape(10.dp)).background(SimoTheme.colors.surface), contentAlignment = Alignment.Center) {
         if (model != null && obscured) key(model) { ObscuredArtwork(model, Modifier.fillMaxSize(), contentScale) }
         else if (model != null) AsyncImage(model, null, Modifier.fillMaxSize(), contentScale = contentScale)

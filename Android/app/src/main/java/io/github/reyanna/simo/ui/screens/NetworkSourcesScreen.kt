@@ -45,6 +45,7 @@ fun NetworkSourcesScreen(
     onBack: () -> Unit,
     onImported: (Long) -> Unit,
     onError: (String) -> Unit,
+    onCatalog: (() -> Unit)? = null,
 ) {
     val strings = LocalStrings.current
     val context = LocalContext.current
@@ -69,7 +70,10 @@ fun NetworkSourcesScreen(
                 NetworkBrowser(repository, snapshot, source, access, onImported, onError)
             } else LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item {
-                    SimoGroupedCard { SimoActionRow(strings.text("添加网络来源"), onClick = { editor = null; showEditor = true }) }
+                    SimoGroupedCard {
+                        SimoActionRow(strings.text("添加网络来源"), onClick = { editor = null; showEditor = true })
+                        if (onCatalog!=null) SimoActionRow(strings.text("NAS 作品索引"), onClick=onCatalog)
+                    }
                     SimoText(strings.text("连接 NAS、电脑共享目录或网络音频后，手动选择作品导入个人音声或社团作品。只有选中的文件会加入媒体库。"), Modifier.padding(10.dp), style = SimoTheme.typography.footnote, color = SimoTheme.colors.secondary)
                     SimoSectionLabel(strings.text("已保存的来源"))
                 }

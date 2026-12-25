@@ -6,7 +6,7 @@
 <p align="center"><strong>A personal library for the voices you love.</strong></p>
 <p align="center">Independently developed · All features free for personal, non-commercial use · Source available</p>
 
-<p align="center">iOS / iPadOS 18 or later · Android 10+ Beta 4</p>
+<p align="center">iOS / iPadOS 18 or later · Android 10+ Beta 5</p>
 
 **iOS 0.1.5 Stable · build 60**
 
@@ -14,9 +14,11 @@
 
 Local playback, NAS and the catalog now share one app. Browse by source, collapse folder groups and open artwork, scripts and translations within a work.
 
-### Android 0.1.5 Beta 4
+### Android 0.1.5 Beta 5
 
-Beta for Android 10+ ARM64 / ARMv7 phones. **[Download APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/Simo-0.1.5-android.8-dev.apk)** · [Corresponding source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/simo-0.1.5-android-beta.4-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/SHA256SUMS.txt) · [Release page](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.4). The APK uses a development/debug signing key and installs directly, without iOS self-signing. Physical Android device acceptance testing remains incomplete.
+Adds DLsite sign-in, purchase sync, a combined catalog and NAS attachment indexing. **Sign-in on an Android device, live sync and a real NAS still need testing.**
+
+Beta for Android 10+ ARM64 / ARMv7 phones. **[Download APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/Simo-0.1.5-android.9-dev.apk)** · [Corresponding source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/simo-0.1.5-android-beta.5-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/SHA256SUMS.txt) · [Release page](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.5). The APK uses a development/debug signing key and installs directly, without iOS self-signing. Physical Android device acceptance testing remains incomplete.
 
 [Installation and updates](../../../Android/docs/i18n/en/INSTALL.md) · [Build and validation report](../../../Android/docs/BUILD_REPORT.md) · [Android source guide](../../../Android/README.md)
 
@@ -174,7 +176,7 @@ Keep separate copies of important original files. The app does not include audio
 
 Report bugs or suggest improvements through [GitHub Issues](https://github.com/Reyanna0o0/Simo-soundplayer/issues). Include your device OS, app version and reproduction steps, and hide private work titles and account information in screenshots. [Report a bug](https://github.com/Reyanna0o0/Simo-soundplayer/issues/new?template=bug-report.yml)
 
-The available app runs on iOS and iPadOS. Updates and plans for Android will be recorded on GitHub; **there is no Android release schedule yet**. Star the project to bookmark it, or subscribe to releases under **Watch → Custom → Releases** for update notifications.
+The stable iOS / iPadOS app and the Android beta are available. Subscribe to updates under **Watch → Custom → Releases**.
 
 To contribute, read the [build guide](../../BUILD.md), [validation record](../../RELEASE_STATUS.md) and [fix history](../../AI_REVIEW_FIXES.md), then discuss your proposed change in Issues. These detailed documents and issue templates are currently in Simplified Chinese.
 

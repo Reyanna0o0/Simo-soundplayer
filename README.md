@@ -12,7 +12,7 @@
   <a href="https://github.com/Reyanna0o0/Simo-soundplayer/releases"><strong>版本更新</strong></a>
 </p>
 
-<p align="center">iOS 统一正式版 0.1.5 · Android Beta 4 &nbsp; | &nbsp; iOS / iPadOS 18+ · Android 10+</p>
+<p align="center">iOS 统一正式版 0.1.5 · Android Beta 5 &nbsp; | &nbsp; iOS / iPadOS 18+ · Android 10+</p>
 <p align="center"><strong>简体中文</strong> · <a href="docs/i18n/zh-Hant/README.md">繁體中文</a> · <a href="docs/i18n/en/README.md">English</a> · <a href="docs/i18n/ja/README.md">日本語</a> · <a href="docs/i18n/ko/README.md">한국어</a></p>
 
 厮磨是一款以作品整理与沉浸式播放为核心的音声播放器，提供 iOS 版与 Android 测试版。个人音声与社团作品分库管理，音频、视频、封面、台本和收听记录集中在同一个地方。无需注册账户，导入自己的收藏，就可以开始收听。
@@ -25,9 +25,11 @@
 
 本地播放、NAS 与作品目录合并到同一个 App。可以按来源查看收藏，按文件夹折叠分组，在作品内浏览插图、台本和翻译。 [新版使用指南](docs/RELEASE_BUILD60.md)
 
-### Android 0.1.5 Beta 4
+### Android 0.1.5 Beta 5
 
-Android 10 及以上 ARM64 / ARMv7 手机测试版。**[下载 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/Simo-0.1.5-android.8-dev.apk)** · [对应源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/simo-0.1.5-android-beta.4-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.4/SHA256SUMS.txt) · [发布页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.4)。APK 使用开发调试签名，可直接安装，无需 iOS 自签；真实安卓设备验收仍待完成。
+新增 DLsite 官网登录与已购同步、跨来源作品目录和 NAS 附件索引。**Android 真机登录、在线同步和真实 NAS 待验证。**
+
+Android 10 及以上 ARM64 / ARMv7 手机测试版。**[下载 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/Simo-0.1.5-android.9-dev.apk)** · [对应源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/simo-0.1.5-android-beta.5-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/SHA256SUMS.txt) · [发布页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.5)。APK 使用开发调试签名，可直接安装，无需 iOS 自签；真实安卓设备验收仍待完成。
 
 [安装与更新](Android/docs/INSTALL.md) · [构建与验证记录](Android/docs/BUILD_REPORT.md) · [Android 源码说明](Android/README.md)
 
@@ -178,7 +180,7 @@ iOS 版目前通过自签方式安装，不是 App Store 下载。
 
 发现 Bug，或对功能和界面有新的想法，欢迎通过 [GitHub Issues](https://github.com/Reyanna0o0/Simo-soundplayer/issues) 反馈。描述设备系统、App 版本和复现步骤，截图中请遮住私人作品与账户信息。[提交 Bug](https://github.com/Reyanna0o0/Simo-soundplayer/issues/new?template=bug-report.yml)
 
-目前提供 iOS / iPadOS 版本。后续更新与 Android 适配计划会在 GitHub 记录，**Android 版暂无发布时间表**。点击 **Star** 收藏项目；需要更新通知时，可在 **Watch → Custom → Releases** 中订阅发行版。
+iOS / iPadOS 正式版和 Android 测试版均可下载。可在 **Watch → Custom → Releases** 订阅版本更新。
 
 想参与改进，可以先阅读[构建说明](docs/BUILD.md)、[验证记录](docs/RELEASE_STATUS.md)和[历轮修复说明](docs/AI_REVIEW_FIXES.md)，通过 Issues 交流后提交修改。
 

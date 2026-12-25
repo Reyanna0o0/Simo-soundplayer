@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.media3.session.MediaController
 import io.github.reyanna.simo.data.*
+import io.github.reyanna.simo.catalog.*
 import io.github.reyanna.simo.importing.*
 import io.github.reyanna.simo.playback.*
 import io.github.reyanna.simo.ui.components.*
@@ -42,7 +43,16 @@ fun SimoRoot(repository: SimoRepository, controller: MediaController?, pip: Bool
              connectionError: String?, onPip: () -> Unit, onSubtitlePip: (Int, Int) -> Unit = { _, _ -> onPip() }) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val library by repository.state.collectAsState()
+    val rawLibrary by repository.state.collectAsState()
+    val catalog=remember(repository) { CatalogController(context,repository,scope) }
+    var catalogKey by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(rawLibrary.loading, rawLibrary.networkSources) { if (!rawLibrary.loading) catalog.load() }
+    val metadata=catalog.data
+    val link=rawLibrary.settings["catalog.link"]!="false"
+    val (library,catalogItems)=remember(rawLibrary,metadata,link) {
+        metadata.presentation(rawLibrary,link)
+    }
+    val catalogRow=catalogItems.firstOrNull { it.key==catalogKey }
     val playback by PlaybackRuntime.state.collectAsState()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val navigation = rememberSaveable(saver = SimoPageNavigation.Saver) { SimoPageNavigation() }
@@ -98,7 +108,8 @@ fun SimoRoot(repository: SimoRepository, controller: MediaController?, pip: Bool
         if (key == "hibiki.playback.speakerProtection") PlaybackRuntime.protection(value == "true")
     }
     fun imageModel(path: String?): Any? = path?.takeIf { it.isNotBlank() }?.let {
-        if (it.startsWith('/') || it.contains("://")) it else repository.ownedAsset(it)
+        if (it.startsWith("catalog://")) catalog.artwork(metadata.receipts?.verified?.get(it.removePrefix("catalog://")),library.settings)
+        else if (it.startsWith('/') || it.contains("://")) it else repository.ownedAsset(it)
     }
     fun openDetail(target: String, workId: Long = selectedWork, creatorId: Long = selectedCreator, attachmentId: Long = selectedAttachment) {
         val current = DetailLocation(navigation.baseRoute, selectedWork, selectedCreator, selectedAttachment)
@@ -273,7 +284,15 @@ fun SimoRoot(repository: SimoRepository, controller: MediaController?, pip: Bool
                         onError = { problem = it }, imageModel = ::imageModel, pip = pip)
                     pip -> PlayerScreen(playback, playingWork, cues, imageModel(playingCover), controller,
                         PlayerActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}), pip = true, settings = library.settings, cueLoading = cueLoading || cuesOccurrence != playback.current?.occurrenceId, cueError = cueError)
+                    pageRoute == "network" -> NetworkSourcesScreen(repository,library,::backToParent,{backToParent()},{problem=it},
+                        onCatalog={openDetail("catalogSettings")})
+                    pageRoute == "catalogSettings" -> CatalogSettings(catalog,library,::backToParent,{openDetail("network")},::setting)
+                    pageRoute in setOf("catalogDetail","catalogFiles") && catalogRow!=null -> CatalogDetail(catalog,library,catalogRow,::backToParent,
+                        {openDetail("work",workId=it)}, {openPlayer(listOf(MediaRef.Track(it)))},{openDetail("catalogSettings")},::imageModel,
+                        startFiles=if(pageRoute=="catalogFiles") library.settings["catalog.root."+selectedWork] else null)
+                    pageRoute in setOf("catalogDetail","catalogFiles") -> NavigationBar(strings.text("返回作品目录"),::backToParent)
                     pageRoute == "root" -> when (tab) {
+                        4 -> CatalogScreen(catalog,library,catalogItems,{catalogKey=it;openDetail("catalogDetail")},{openDetail("catalogSettings")},::imageModel)
                         0 -> LibraryScreen(library, libraryActions)
                         1 -> PlaylistScreen(library, onPlayEntry = { entry -> entry.mediaRef?.let { openPlayer(listOf(it)) } },
                             onEntryAction = { entry, action -> if (action == PlaylistAction.Export) { exportEntryId = entry.id; route = "audioExport" } else sheet = "playlist:${entry.id}:${action.name}" },
@@ -284,7 +303,7 @@ fun SimoRoot(repository: SimoRepository, controller: MediaController?, pip: Bool
                             onReorderGroups = { clips, ids -> perform { repository.reorderPlaylistGroups(clips, library.playlistGroups.filter { it.isClips == clips }.map { it.id }, ids) } })
                         2 -> StatisticsScreen(library, onHistory = { route = "history" }, onReport = { reportPeriod = it; route = "report" },
                             onConfigure = { route = "statsSettings" }, onQueryChanged = { query -> statisticsQuery = query }, statistics = stats ?: library.statistics, trendStatistics = trendStats ?: library.statistics, onSettingChanged = ::setting)
-                        else -> SettingsScreen(library, onSettingChanged = ::setting, onNetwork = { route = "network" }, onBackup = { route = "backup" },
+                        else -> SettingsScreen(library, onCatalog={ openDetail("catalogSettings") }, onSettingChanged = ::setting, onNetwork = { route = "network" }, onBackup = { route = "backup" },
                             onLaunch = { route = "launchSettings" }, onPrivacy = { sheet = "privacy" }, onCallProfile = { route = "callProfile" }, cacheContent = { CacheSettingsSection(repository) { problem = it } }, onAbout = { route = "about" }, onStatistics = { route = "statsSettings" })
                     }
                     pageRoute == "work" && work != null -> WorkDetailScreen(work, library, WorkDetailActions(
@@ -306,14 +325,17 @@ fun SimoRoot(repository: SimoRepository, controller: MediaController?, pip: Bool
                         onRemoveMedia = { ref -> perform {
                             playback.queue.filter { it.mediaRef == ref }.forEach { PlaybackRuntime.removeOccurrence(it.occurrenceId) }
                             repository.removeMedia(work.id, ref)
-                        } }), directLinks = workLinks)
+                        } }), directLinks = workLinks, onCatalogFiles=catalogItems.firstOrNull { row ->
+                            row.works.any { it.id==work.id } && (row.nas.isNotEmpty() || row.purchase!=null)
+                        }?.let { row-> { catalogKey=row.key; openDetail("catalogFiles") } })
                     pageRoute == "editWork" && work != null -> {
                         val owner = ProfileOwner("work", work.id)
                         val profile = rememberCallProfileEditorState(owner)
                         val subtitleCover = remember(work.id) { SubtitleCoverEditorState() }
-                        WorkEditorScreen(work, library.creators, onSave = { draft ->
+                        val official=catalogItems.firstOrNull { row->row.works.any { it.id==work.id } }?.purchase
+                        WorkEditorScreen(work, library.creators, official=official, onSave = { draft ->
                             profile.saving = true
-                            try { subtitleCover.saving = true; repository.saveWorkWithCallProfile(draft, requireNotNull(profile.profile),requireNotNull(subtitleCover.profile)); profile.markCommitted(); subtitleCover.markCommitted(); navigation.dismiss(pageRoute) }
+                            try { subtitleCover.saving = true; repository.saveWorkWithCallProfile(draft, requireNotNull(profile.profile),requireNotNull(subtitleCover.profile),official); profile.markCommitted(); subtitleCover.markCommitted(); navigation.dismiss(pageRoute) }
                             finally { profile.saving = false; subtitleCover.saving = false }
                         }, onCancel = { navigation.dismiss(pageRoute) }, onChooseImage = ::chooseImage, imageModel = ::imageModel,
                             onChooseWorkImage = { receive -> chooseWorkImage(listOf(work.id), 4f / 3f, receive) }, onChoosePhoto = ::choosePhoto,
@@ -379,12 +401,17 @@ fun SimoRoot(repository: SimoRepository, controller: MediaController?, pip: Bool
                     }
                     Column(Modifier.fillMaxSize().then(if (pip) Modifier else Modifier.safeDrawingPadding())) {
                         Box(Modifier.weight(1f)) {
-                            pageStates.SaveableStateProvider(DetailLocation(navigation.baseRoute, selectedWork, selectedCreator, selectedAttachment).stateKey) { Destination(navigation.baseRoute) }
+                            val location=DetailLocation(navigation.baseRoute, selectedWork, selectedCreator, selectedAttachment)
+                            val stateKey=if (navigation.baseRoute in setOf("catalogDetail","catalogFiles"))
+                                location.stateKey+"|"+catalogKey else location.stateKey
+                            pageStates.SaveableStateProvider(stateKey) { Destination(navigation.baseRoute) }
                         }
                         if (navigation.baseRoute == "root" && !pip) {
                             MiniPlayer(playback, imageModel(playingCover), { openDetail("player") }, onQueue = { sheet = "queue" })
                             Row(Modifier.fillMaxWidth().background(colors.groupedCard).heightIn(min = 54.dp), horizontalArrangement = Arrangement.SpaceAround) {
-                                listOf("媒体库" to Icons.Default.GridView, "播放列表" to Icons.Default.QueueMusic, "统计" to Icons.Default.BarChart, "设置" to Icons.Default.Settings).forEachIndexed { index, item ->
+                                listOf("媒体库" to Icons.Default.GridView, "作品目录" to Icons.Default.LibraryBooks,
+                                    "播放列表" to Icons.Default.QueueMusic, "统计" to Icons.Default.BarChart, "设置" to Icons.Default.Settings).forEachIndexed { position, item ->
+                                    val index=listOf(0,4,1,2,3)[position]
                                     Column(Modifier.weight(1f).clickable { tab = index; if (index == 2) perform { repository.refresh() } }.padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                         Icon(item.second, strings.text(item.first), Modifier.size(24.dp), tint = if (tab == index) colors.iconTint else colors.secondary)
                                         SimoControlText(strings.text(item.first), style = SimoTheme.typography.caption2, color = if (tab == index) colors.iconTint else colors.secondary)

@@ -98,6 +98,36 @@ internal class HttpResourceAccess(
         }
     }
 
+    /** Documents are opened whole. A basic WebDAV GET works without HEAD or byte ranges.
+     * The playback session still requires accurate byte ranges for seeking. */
+    fun copyPreview(resource: io.github.reyanna.simo.data.NetworkTrackResource, dest: java.io.File) {
+        val limit = minOf(512L * 1024 * 1024, dest.parentFile!!.usableSpace - 32L * 1024 * 1024)
+        val expected = resource.expectedRevision
+        if ((expected?.size ?: resource.byteCount ?: 0L) !in 0..limit) throw NetworkAccessException(NetworkFailure.LIMIT)
+        execute(request("GET", resource.relativePath)).use { response ->
+            checkStatus(response, 200)
+            requireIdentity(response)
+            val revision = metadata(response).revision
+            requireUnchanged(expected, revision)
+            if ((revision.size ?: 0L) !in 0..limit) throw NetworkAccessException(NetworkFailure.LIMIT)
+            val input = response.body?.byteStream() ?: throw NetworkAccessException(NetworkFailure.INVALID_RESPONSE)
+            var total = 0L
+            dest.outputStream().buffered().use { out ->
+                val buffer = ByteArray(65536)
+                while (true) {
+                    cancellation.check()
+                    val n = input.read(buffer)
+                    if (n < 0) break
+                    total += n
+                    if (total > limit) throw NetworkAccessException(NetworkFailure.LIMIT)
+                    out.write(buffer, 0, n)
+                }
+            }
+            requireUnchanged(expected, revision.copy(size = total))
+            if (revision.size != null && revision.size != total) throw NetworkAccessException(NetworkFailure.INVALID_RESPONSE)
+        }
+    }
+
     fun readRange(path: String, offset: Long, length: Int, expected: ResourceRevision): ByteArray {
         require(length in 1..MAX_RANGE_BYTES && offset >= 0 && offset <= Long.MAX_VALUE - length)
         val last = offset + length - 1

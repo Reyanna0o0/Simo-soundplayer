@@ -46,14 +46,15 @@ import java.io.File
 import java.util.UUID
 
 @Composable
-fun AttachmentScreen(repository: SimoRepository, library: LibrarySnapshot, attachmentId: Long, onBack: () -> Unit, onError: (String) -> Unit) {
-    val item = library.attachments.firstOrNull { it.id == attachmentId }
+fun AttachmentScreen(repository: SimoRepository, library: LibrarySnapshot, attachmentId: Long, onBack: () -> Unit, onError: (String) -> Unit,
+    temporary:AttachmentRecord?=null, resolve:(suspend ()->String)?=null) {
+    val item = temporary ?: library.attachments.firstOrNull { it.id == attachmentId }
     val context = LocalContext.current; val scope = rememberCoroutineScope(); val t = LocalStrings.current
     var uri by remember(attachmentId) { mutableStateOf<Uri?>(null) }; var readError by remember(attachmentId) { mutableStateOf<String?>(null) }
     var sharing by remember(attachmentId) { mutableStateOf(false) }
     SimoSheetDismissGuard(enabled = !sharing)
     LaunchedEffect(attachmentId) { try {
-        uri = Uri.parse(repository.attachmentUri(attachmentId))
+        uri = Uri.parse(resolve?.invoke() ?: repository.attachmentUri(attachmentId))
     } catch (cancelled: CancellationException) { throw cancelled } catch (e: Exception) { readError = e.message; onError(e.message.orEmpty()) } }
     val extension = item?.fileName?.substringAfterLast('.', "")?.lowercase().orEmpty()
     fun openCompatibleApp() {
@@ -90,6 +91,8 @@ fun AttachmentScreen(repository: SimoRepository, library: LibrarySnapshot, attac
                 SimoText(t.text("附件会交给本机兼容的应用打开，不会上传。"))
                 SimoPillButton(t.text("打开附件"), ::openCompatibleApp, enabled = !sharing)
             }
+            item?.kind=="other" && extension !in io.github.reyanna.simo.core.MediaClassification.subtitleTypes && (temporary!=null || library.settings.containsKey("networkAttachment."+attachmentId)) ->
+                SimoText(t.text("无法在 App 中预览这个文件。可通过导出按钮保存。"), Modifier.padding(20.dp))
             item?.kind in setOf("text", "other") || extension == "txt" -> AttachmentTextReader(uri!!, repository, attachmentId, library.settings, Modifier.weight(1f))
             else -> SimoText(t.text("无法在 App 中预览这个文件。可通过导出按钮保存。"), Modifier.padding(20.dp))
         }

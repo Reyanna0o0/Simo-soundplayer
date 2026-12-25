@@ -1,15 +1,15 @@
 {
-  "aggregateSha256": "c922f7c8b98def37af8c62cb23144435fa8ba41d326ef07dbeffdda67ba37a29",
+  "aggregateSha256": "5b3348d73b29bd19a1dd4cec33d0cbb3f75a848bd6ee11b6b4e7de88f05925cd",
   "files": [
     {
       "path": "app/build.gradle.kts",
       "bytes": 8293,
-      "sha256": "8f7b8b640d7b038d8ab294a4e0ed54ab2d05dfe87e88ffb4ab36ef0c4da56178"
+      "sha256": "d5c73f8747087179c77a3e3b07ec391a07da47714e6cca01e1180c5342d36877"
     },
     {
       "path": "app/src/main/AndroidManifest.xml",
-      "bytes": 1904,
-      "sha256": "94ebcc14fed37fd78a29acc4ac9a88a2c72eeb2ec1e49cf9d30c2bfcae884619"
+      "bytes": 2109,
+      "sha256": "1d36dedbb8f09d9e6f633396f73681a036e8dc83626df403d9d2b328616dd1e1"
     },
     {
       "path": "app/src/main/assets/database/manifest.json",
@@ -233,28 +233,28 @@
     },
     {
       "path": "app/src/main/assets/localization/android-en.json",
-      "bytes": 31737,
-      "sha256": "77b8b768b92f587e573080e38f5deab6281a5021e170015dd32a13540795d17d"
+      "bytes": 39835,
+      "sha256": "2452d4db396bec5acf3e519cea5d941e418876a90c21d843e22f7ee452f5f0c8"
     },
     {
       "path": "app/src/main/assets/localization/android-ja.json",
-      "bytes": 39741,
-      "sha256": "28b61da5facfadf789dbb146452390e2c86f7da2513d02add9d1c2edcaed3081"
+      "bytes": 49884,
+      "sha256": "8f2209b72a7776f84c890207ab95e7f73d11941b4e079e8368e5ee7db5a790ea"
     },
     {
       "path": "app/src/main/assets/localization/android-ko.json",
-      "bytes": 36973,
-      "sha256": "1c4706c7d90a0135264f19128c0bea7325fbb3a03fddf07866e8ead83063eb41"
+      "bytes": 46183,
+      "sha256": "1c3a7a01f89d8345d1ae83de1b464021312ac18e24acf7a616c51710fe63c332"
     },
     {
       "path": "app/src/main/assets/localization/android-zh-Hans.json",
-      "bytes": 29719,
-      "sha256": "3373e9faec4bc56a0b32d05ab1e4c02b92b6bb186e4c0c387e696919b4a2a643"
+      "bytes": 37805,
+      "sha256": "ef648646f62871e3ae8ad3e33222fd8a9e14fc5feff1168f12fa7a3ac9ed361b"
     },
     {
       "path": "app/src/main/assets/localization/android-zh-Hant.json",
-      "bytes": 29896,
-      "sha256": "ce2cfddbd5a1c6e89c8d8759dced1d04bfc6e50e73ab3b20c4c868d28341fac5"
+      "bytes": 38037,
+      "sha256": "d1a1da523efc8f20f056ca63b47e42bad2052c5d86a506d5b25fd5da9b28af6b"
     },
     {
       "path": "app/src/main/assets/localization/en.json",
@@ -338,8 +338,8 @@
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/SimoApplication.kt",
-      "bytes": 701,
-      "sha256": "6ce28fe43ee30cd8a6161ba7251803c2f7cd20ce0c668a862f313e53b3b88b0e"
+      "bytes": 853,
+      "sha256": "bad1ebc84cae5fdad019301e7acf1ce02d163b736ff71a200962d8cf26daf4c3"
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/backup/AndroidBackupManager.kt",
@@ -360,6 +360,31 @@
       "path": "app/src/main/java/io/github/reyanna/simo/backup/RestoreSwap.kt",
       "bytes": 3328,
       "sha256": "73599b8475598b60c258ec1e9c2200cd4c2ba986fbb94ce50bca98139b0df67f"
+    },
+    {
+      "path": "app/src/main/java/io/github/reyanna/simo/catalog/CatalogController.kt",
+      "bytes": 13074,
+      "sha256": "146cfd9fa253a734e2519125e7d59eadc247d77040a86eed8ef4aab22ee2180b"
+    },
+    {
+      "path": "app/src/main/java/io/github/reyanna/simo/catalog/CatalogDisk.kt",
+      "bytes": 3648,
+      "sha256": "ce5499e34c11355fad998eca397f6f6610fab2c4a03223b312266cb1828fa303"
+    },
+    {
+      "path": "app/src/main/java/io/github/reyanna/simo/catalog/DLsiteActivity.kt",
+      "bytes": 11036,
+      "sha256": "2575f80c97994f2fef57604064c7e6ce2b412d18dffe4b86d72b219f9cc30b8b"
+    },
+    {
+      "path": "app/src/main/java/io/github/reyanna/simo/catalog/DLsiteFeed.kt",
+      "bytes": 9311,
+      "sha256": "4266175ea6299b13177ee6ae326a4a04e1e6d5e54171f50409ff2fbccb1ea4e5"
+    },
+    {
+      "path": "app/src/main/java/io/github/reyanna/simo/catalog/NasIndex.kt",
+      "bytes": 11062,
+      "sha256": "a49b3f2ae495edc5a301ccc678252c07914f259e68c405e732ec2c3514bf3613"
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/core/BilingualScript.kt",
@@ -438,8 +463,8 @@
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/data/SimoRepository.kt",
-      "bytes": 82083,
-      "sha256": "bf0ce4fd939264dffac866fc741d2f3fd39ec27678ccd0c77534a62f7c37c1e3"
+      "bytes": 91220,
+      "sha256": "2af14f39c3a1c7aabfdf5d36bcd06fb556446145063fa457553afc9aed26eecb"
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/data/SourceScanPlan.kt",
@@ -548,8 +573,8 @@
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/network/HttpResourceAccess.kt",
-      "bytes": 12930,
-      "sha256": "3c9ae94c2bd9d179133222a3986cac677d615ef766a7a62d1d4cb0e84afe054d"
+      "bytes": 14638,
+      "sha256": "285f21badf2dc8dec1713b8ebc67885fdf43aab50d09c944f716517ae45bb7aa"
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/network/NetworkContracts.kt",
@@ -558,8 +583,8 @@
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/network/NetworkResourceAccess.kt",
-      "bytes": 10142,
-      "sha256": "dc6aad2f4d8ffb159acc3dbc3ad8714738fc249367ba977eaa7dac8827da05ab"
+      "bytes": 12366,
+      "sha256": "62d3e45d560289113c04ea5f068acdc2f79efde9037d03aeebb3ca069a1f77ab"
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/network/SmbResourceAccess.kt",
@@ -623,8 +648,8 @@
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/ui/AttachmentDocuments.kt",
-      "bytes": 14195,
-      "sha256": "b9342eb8e1098de57c006dde8bd8d45adcf4329e8a280f5ec71407b330a08325"
+      "bytes": 14206,
+      "sha256": "f30d768f363d5aaa4f1d00692bfb7c95f12597c92187b9006c47dd9f8667b300"
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/ui/AttachmentImagePreview.kt",
@@ -633,8 +658,8 @@
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/ui/AttachmentTextReader.kt",
-      "bytes": 9169,
-      "sha256": "b239289514dd1748c23eedea8caafe20626b980b130a1e0dd6bb2b4ded9c8114"
+      "bytes": 9238,
+      "sha256": "3a7d0ef39bec405b53ab32347d417069a78b192b5a573d8c051504beae9c8c81"
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/ui/AttachmentVideoPreview.kt",
@@ -645,6 +670,21 @@
       "path": "app/src/main/java/io/github/reyanna/simo/ui/BackupScreen.kt",
       "bytes": 6284,
       "sha256": "5f6a3610368097eb572da5d473e674730292f7412cc07debcba337f7f1b2c035"
+    },
+    {
+      "path": "app/src/main/java/io/github/reyanna/simo/ui/CatalogDetail.kt",
+      "bytes": 12448,
+      "sha256": "a2f234b90abfce5d550cec663af5d2c3af527f5e605013aa7d03ee02e43be436"
+    },
+    {
+      "path": "app/src/main/java/io/github/reyanna/simo/ui/CatalogScreen.kt",
+      "bytes": 12728,
+      "sha256": "2c6e1ba3db5353a52ba71605546ece835f285cd339cb8e78978716195bb657bd"
+    },
+    {
+      "path": "app/src/main/java/io/github/reyanna/simo/ui/CatalogSettings.kt",
+      "bytes": 10835,
+      "sha256": "45f2f090c31a0c450001c32cf910dde39cc78e6909ee815ed38129f09b0dad87"
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/ui/ClipPreview.kt",
@@ -668,8 +708,8 @@
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/ui/MediaFeatures.kt",
-      "bytes": 26633,
-      "sha256": "8fd8332af37024ce44da95e608befd912de8762570bf8bcaa442694102e4eab2"
+      "bytes": 27073,
+      "sha256": "fa89bfea85b8f8b7e5abbb780b00d3f05d81a05b4a8e56d3b18111deba464803"
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/ui/MediaSelectionSession.kt",
@@ -713,8 +753,8 @@
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/ui/SimoRoot.kt",
-      "bytes": 39701,
-      "sha256": "df6f7abbffebfc68ca9b4d167b00321fcced8dcd23ba1d2ddce8bdfe45723b61"
+      "bytes": 42308,
+      "sha256": "60adf5f7f52f2ff49a8c0af31e3509a364990582b56c8e30b2a6981bc94bcf83"
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/ui/SubtitleExport.kt",
@@ -783,8 +823,8 @@
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/ui/screens/CollectionScreens.kt",
-      "bytes": 44376,
-      "sha256": "83a774c0147e13a841153fbd11d9eadb66339faff0114b6b75cd0d1ad300501a"
+      "bytes": 44652,
+      "sha256": "b2bb2e4a49a8b7bb3eeb469c0adba4ea41a30d48c824db6897515defa1b5edae"
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/ui/screens/DirectReorderGesture.kt",
@@ -808,8 +848,8 @@
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/ui/screens/LibraryScreens.kt",
-      "bytes": 61126,
-      "sha256": "023e61f7387380be91b54328f1e34d6f90ec3f0b7b2441fde3f67f0d1069a106"
+      "bytes": 62019,
+      "sha256": "cea84e6da9b42f97400db2604efc59e8b93059166882689e738aa3a689fdece8"
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/ui/screens/LocalImportScreen.kt",
@@ -818,8 +858,8 @@
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/ui/screens/NetworkSourcesScreen.kt",
-      "bytes": 36579,
-      "sha256": "804d6d3302cfe43e4e9a5b583f75551651d2350a20f5f154254f6008cb9c7499"
+      "bytes": 36772,
+      "sha256": "a3b18fec75e091cda90c4e3f15c5c2d1f1f1553570db1ca2ba0cdb510f58f8f0"
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/ui/screens/PlaybackSheets.kt",
@@ -873,8 +913,8 @@
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/ui/screens/WorkDetailScreen.kt",
-      "bytes": 32746,
-      "sha256": "99b5b3a035896038f8a855b8132745d845807608b9db0a820bbed7e976e14ba8"
+      "bytes": 33228,
+      "sha256": "4ecc2abb96e50be4a53edda54fa0c26896ea036596c04a13c9c44a4a7fc3bc33"
     },
     {
       "path": "app/src/main/java/io/github/reyanna/simo/ui/screens/WorkMediaPickerScreen.kt",
@@ -995,6 +1035,16 @@
       "path": "app/src/test/java/io/github/reyanna/simo/backup/RestoreSwapTest.kt",
       "bytes": 4626,
       "sha256": "31a4e1dc374ce1e313bbe01822e934b8f50ede0a3c162a6580d0180c90afdf64"
+    },
+    {
+      "path": "app/src/test/java/io/github/reyanna/simo/catalog/CatalogFlowTest.kt",
+      "bytes": 9282,
+      "sha256": "ff2c4eaeb8e62b47dd4063c330308457964c413ceb71d09d5e5a6e8b87e21ec1"
+    },
+    {
+      "path": "app/src/test/java/io/github/reyanna/simo/catalog/CatalogImportTest.kt",
+      "bytes": 8502,
+      "sha256": "4a5b08fc7156be36d5ffb164638449304086638b57b497eeb9040b0abd82d0bc"
     },
     {
       "path": "app/src/test/java/io/github/reyanna/simo/core/ListeningStatisticsTest.kt",
@@ -1158,8 +1208,8 @@
     },
     {
       "path": "app/src/test/java/io/github/reyanna/simo/smoke/StartupSmokeTest.kt",
-      "bytes": 1815,
-      "sha256": "e694e0181fb450a269c8398affb8cbc1628fdde8c39c8bdfd05d93e139e7b7d3"
+      "bytes": 2569,
+      "sha256": "497968accc2bc925d1a8bcbdb12efd5df4681d198e6c4d585a7e3c041ae2ede9"
     },
     {
       "path": "app/src/test/java/io/github/reyanna/simo/smoke/UiHostAccessibilityTest.kt",
@@ -1185,6 +1235,11 @@
       "path": "app/src/test/java/io/github/reyanna/simo/smoke/UiHostCallProfileTest.kt",
       "bytes": 7910,
       "sha256": "b660cc8bbe395353d0d3d22e259df96cd7851e2cc0d7669eeb406787aa2efa61"
+    },
+    {
+      "path": "app/src/test/java/io/github/reyanna/simo/smoke/UiHostCatalogTest.kt",
+      "bytes": 5060,
+      "sha256": "bd2b6463548147e82cc1a19e1889595de9abcecd8f61ed1e50b21f66f6ca329f"
     },
     {
       "path": "app/src/test/java/io/github/reyanna/simo/smoke/UiHostEmbeddedCallDraftTest.kt",
@@ -1413,8 +1468,8 @@
     },
     {
       "path": "scripts/audit-ui-localization.py",
-      "bytes": 11289,
-      "sha256": "0d89b5bf69922f3f0b6969523a2af2cae2d3a246a075c229abf2f44ea59b3dc0"
+      "bytes": 11516,
+      "sha256": "be15c3899796d817395834193bf006c5a63a9cce7d3141669043721e630eda9d"
     },
     {
       "path": "scripts/build-native-audio.py",
@@ -1438,8 +1493,8 @@
     },
     {
       "path": "scripts/collect-validation.py",
-      "bytes": 8254,
-      "sha256": "904bdb8a338392622eea0a72c4ff657e9e21d05c959a86097df87c161cb34300"
+      "bytes": 8784,
+      "sha256": "f10eb9148be4cbfc74ca04a463d34da00c7168f29e99c7e0cfe4f6ef7b80de6f"
     },
     {
       "path": "scripts/env.sh",

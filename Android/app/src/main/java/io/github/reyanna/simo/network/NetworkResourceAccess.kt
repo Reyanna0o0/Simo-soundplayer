@@ -65,6 +65,44 @@ class NetworkResourceAccess(private val credentials: CredentialProvider) {
         }
     }
 
+    /** A scan owns one connection. Playback keeps its own session and is never queued behind a full refresh. */
+    internal suspend fun <T> withListing(source:NetworkSource, block:(io.github.reyanna.simo.catalog.Listing)->T):T = cancellable { token ->
+        validateNetworkSource(source)
+        var smb:SmbResourceAccess?=null
+        val dav=if(source.kind==SourceKind.WEBDAV) HttpResourceAccess(source,credentials,token) else null
+        try {
+            if (source.kind==SourceKind.SMB) smb=SmbResourceAccess(source,credentials,token)
+            block(io.github.reyanna.simo.catalog.Listing { path ->
+                token.check()
+                smb?.list(path) ?: dav?.list(path) ?: throw NetworkAccessException(NetworkFailure.INVALID_ADDRESS)
+            })
+        } finally { smb?.close() }
+    }
+
+    internal suspend fun copyPreview(source:NetworkSource, resource:NetworkTrackResource, dest:java.io.File) = cancellable { token ->
+        validateNetworkSource(source)
+        if (source.kind == SourceKind.WEBDAV) {
+            require(source.id == resource.sourceId)
+            return@cancellable HttpResourceAccess(source, credentials, token).copyPreview(resource, dest)
+        }
+        open(source,resource,token).use { session ->
+            val size=session.metadata.revision.size ?: resource.byteCount ?: throw NetworkAccessException(NetworkFailure.INVALID_RESPONSE)
+            if (size !in 0..512L*1024*1024 || dest.parentFile!!.usableSpace < size + 32L*1024*1024)
+                throw NetworkAccessException(NetworkFailure.LIMIT)
+            dest.outputStream().buffered().use { out ->
+                var offset=0L
+                while (offset<size) {
+                    token.check()
+                    val need=minOf(size-offset,524288L).toInt()
+                    val bytes=session.readRange(offset,need)
+                    if (bytes.isEmpty() || bytes.size>need) throw NetworkAccessException(NetworkFailure.INVALID_RESPONSE)
+                    out.write(bytes)
+                    offset+=bytes.size
+                }
+            }
+        }
+    }
+
     private suspend fun <T> cancellable(block: (NetworkCancellation) -> T): T = withContext(Dispatchers.IO) {
         suspendCancellableCoroutine { continuation ->
             val token = NetworkCancellation()
@@ -85,8 +123,8 @@ fun createSimoDataSourceFactory(
     val access = NetworkResourceAccess(credentials)
     return DataSource.Factory {
         val network = NetworkTrackDataSource(access,
-            resolve = { trackId ->
-                val resource = runBlocking { repository.networkTrackResource(trackId) } ?: throw NetworkAccessException(NetworkFailure.NOT_FOUND)
+            resolve = { trackId, attachment ->
+                val resource = runBlocking { if (attachment) repository.networkAttachmentResource(trackId) else repository.networkTrackResource(trackId) } ?: throw NetworkAccessException(NetworkFailure.NOT_FOUND)
                 val source = repository.state.value.networkSources.firstOrNull { it.id == resource.sourceId && it.enabled }
                     ?: throw NetworkAccessException(NetworkFailure.UNAVAILABLE)
                 source to resource
@@ -113,7 +151,7 @@ fun createSimoDataSourceFactory(
 
 private class NetworkTrackDataSource(
     private val access: NetworkResourceAccess,
-    private val resolve: (Long) -> Pair<NetworkSource, NetworkTrackResource>,
+    private val resolve: (Long, Boolean) -> Pair<NetworkSource, NetworkTrackResource>,
     private val isCurrent: (NetworkSource) -> Boolean,
 ) : BaseDataSource(true) {
     @Volatile private var token = NetworkCancellation()
@@ -132,9 +170,9 @@ private class NetworkTrackDataSource(
         val operation = token
         transferInitializing(dataSpec)
         val uri = dataSpec.uri
-        if (uri.host != "track" || uri.pathSegments.size != 1 || uri.query != null || uri.fragment != null) throw NetworkAccessException(NetworkFailure.INVALID_PATH)
+        if (uri.host !in setOf("track","attachment") || uri.pathSegments.size != 1 || uri.query != null || uri.fragment != null) throw NetworkAccessException(NetworkFailure.INVALID_PATH)
         val id = uri.lastPathSegment?.toLongOrNull()?.takeIf { it > 0 } ?: throw NetworkAccessException(NetworkFailure.INVALID_PATH)
-        val resolved = resolve(id)
+        val resolved = resolve(id, uri.host=="attachment")
         operation.check()
         val opened = access.open(resolved.first, resolved.second, operation)
         try {

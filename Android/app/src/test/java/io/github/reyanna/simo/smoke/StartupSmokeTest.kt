@@ -2,6 +2,7 @@ package io.github.reyanna.simo.smoke
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import io.github.reyanna.simo.MainActivity
@@ -37,5 +38,14 @@ class StartupSmokeTest {
         compose.waitForIdle()
         compose.onAllNodesWithText("个人音声").onFirst().assertExists().performClick()
         compose.waitForIdle()
+        compose.onAllNodesWithText("作品目录").onFirst().performClick()
+        compose.onNodeWithTag("catalogSettings").assertExists().performClick()
+        compose.onNodeWithTag("catalogLogin").assertExists().performClick()
+        compose.waitForIdle()
+        // Robolectric captures the launch intent. No network, WebView or user credentials.
+        val intent=org.robolectric.Shadows.shadowOf(compose.activity).nextStartedActivity
+        assertEquals(io.github.reyanna.simo.catalog.DLsiteActivity::class.java.name,intent.component?.className)
+        assertEquals("login",intent.getStringExtra("mode"))
+        assertTrue(intent.extras!!.keySet().all { it in setOf("mode","locale","palette") })
     }
 }

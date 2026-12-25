@@ -183,7 +183,7 @@ internal fun AttachmentDocumentReader(uri: Uri, extension: String, id: Long, rep
     if (choosing) SimoChoiceDialog(t.text("章节"), { choosing = false }, detent = SimoSheetDetent.Large) {
         document?.chapters?.forEachIndexed { index, item -> ChoiceRow("${index + 1} · ${item.title}", index == chapter) {
             chapter = index; choosing = false
-            scope.launch { try { repository.setPreference("attachment.document.chapter.$id", index.toString()) } catch (e: Exception) { failure = e.message } }
+            if(id!=0L) scope.launch { try { repository.setPreference("attachment.document.chapter.$id", index.toString()) } catch (e: Exception) { failure = e.message } }
         } }
     }
 }

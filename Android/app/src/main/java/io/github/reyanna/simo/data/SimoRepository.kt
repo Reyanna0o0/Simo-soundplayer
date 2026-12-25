@@ -1,5 +1,6 @@
 package io.github.reyanna.simo.data
 
+import io.github.reyanna.simo.catalog.*
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
@@ -62,7 +63,10 @@ class SimoRepository(context: Context) : Closeable {
         result
     }
     private fun publish(db: SQLiteDatabase) {
-        val settings = settingsDb(db)
+        val settings = settingsDb(db).toMutableMap()
+        db.rows("SELECT id FROM work WHERE title_override IS NOT NULL") { it.long("id")!! }.forEach { id ->
+            settings.putIfAbsent("catalog.manual.$id","title,circle,voices")
+        }
         var problem: String? = null
         val network = try { JsonCodec.networks(settings[NETWORK_SOURCES]) }
         catch (_: Exception) { problem = "网络来源配置无法读取，已保留原配置。"; emptyList() }
@@ -103,11 +107,17 @@ class SimoRepository(context: Context) : Closeable {
     suspend fun track(id: Long): TrackRecord? = read { it.rows("SELECT * FROM track WHERE id=?", listOf(id), ::trackRow).firstOrNull() }
     suspend fun attachments(workId: Long): List<AttachmentRecord> = read { attachmentsDb(it, workId) }
     suspend fun saveWork(work: WorkRecord): Long = write { saveWorkDb(it, work) }
-    suspend fun saveWorkWithCallProfile(work: WorkRecord, profile: CallProfile, subtitleCover: SubtitleCoverProfile? = null): Long = write { db ->
+    suspend fun saveWorkWithCallProfile(work: WorkRecord, profile: CallProfile, subtitleCover: SubtitleCoverProfile? = null, official:Purchase? = null): Long = write { db ->
         val current = if (work.id > 0) worksDb(db, work.id).singleOrNull() ?: error("作品已不存在。") else null
         val metadata = if (current == null) work else work.copy(favorite = current.favorite, listened = current.listened, rating = current.rating,
             customCategories = current.customCategories, categoryOrder = current.categoryOrder, categoryTitleOverrides = current.categoryTitleOverrides)
         val id = saveWorkDb(db, metadata)
+        val manual=if(official!=null && official.code==CatalogIdentity.code(work.rjCode)) buildList {
+            if (work.title!=official.title) add("title")
+            if (work.circleName!=official.circle) add("circle")
+            if (work.seiyuuNames!=official.voices) add("voices")
+        }.joinToString(",") else "title,circle,voices"
+        settingDb(db,"catalog.manual.$id",manual)
         ProfileData.save(db, ProfileOwner("work", id), profile)
         subtitleCover?.let { cover ->
             val old = SubtitleCoverData.get(db, id)
@@ -297,11 +307,117 @@ class SimoRepository(context: Context) : Closeable {
         attachments.forEach { saveAttachmentDb(db, it.copy(id = 0, workId = workId, sortOrder = order++)) }
         documentUris.forEach { (path, uri) -> validateAssetPath(path); require(uri.startsWith("content://")); settingDb(db, "android.document.$workId.$path", uri) }
     }
-    suspend fun attachmentUri(id: Long): String = read { db ->
-        val attachment = attachmentsDb(db).firstOrNull { it.id == id } ?: throw SimoDataException("附件已不存在。")
-        val work = worksDb(db, attachment.workId).first()
-        IndividualFileLinkData.uri(db,attachment.mediaRef) ?: attachment.assetRelativePath?.let { Uri.fromFile(ownedAsset(it)).toString() } ?: resolveRelativePath(db, work, attachment.relativePath)
+    private fun boundAttachment(db:SQLiteDatabase, id:Long):Pair<NetworkSource,NetworkTrackResource>? {
+        val encoded=settingDb(db,"networkAttachment.$id") ?: return null
+        val value=JSONObject(encoded)
+        val resource=JsonCodec.resource(encoded)
+        val source=JsonCodec.networks(settingDb(db,NETWORK_SOURCES)).singleOrNull { it.id==resource.sourceId && it.enabled }
+            ?: throw SimoDataException("网络来源暂时不可用，请检查连接。")
+        if (source.catalogScope()!=value.getString("scope")) throw SimoDataException("来源已变化，请重新确认。")
+        val linked=db.scalar("SELECT a.id FROM work_attachment a JOIN work w ON a.work_id=w.id WHERE a.id=? AND a.relative_path=? AND w.source_id=?",
+            id,resource.relativePath,source.librarySourceId)
+        require(linked==id)
+        return source to resource
     }
+    suspend fun networkAttachmentResource(id:Long):NetworkTrackResource? = read { boundAttachment(it,id)?.second }
+    suspend fun attachmentUri(id: Long): String {
+        val (uri,binding)=read { db ->
+            val a=db.rows("SELECT * FROM work_attachment WHERE id=?",listOf(id),::attachmentRow).singleOrNull()
+                ?: throw SimoDataException("附件已不存在。")
+            val work=worksDb(db,a.workId).single()
+            val local=IndividualFileLinkData.uri(db,a.mediaRef) ?: a.assetRelativePath?.let { Uri.fromFile(ownedAsset(it)).toString() }
+            val remote=if (local==null) boundAttachment(db,id) else null
+            (if (remote==null) local ?: resolveRelativePath(db,work,a.relativePath) else null) to remote
+        }
+        if (binding==null) return requireNotNull(uri)
+        val cached=NasFiles.local(app,binding.first,binding.second)
+        if (!read { boundAttachment(it,id)==binding }) throw SimoDataException("来源已变化，请重新确认。")
+        return cached
+    }
+
+    /** One transaction for all editions and attachments. Refresh never overwrites edits, progress, subtitle or track IDs. */
+    suspend fun importCatalogWork(source:NetworkSource, item:NasWork, mainFolder:String?, official:Purchase?=null,
+                                  existingId:Long?=null, attachmentsOnly:Boolean=false):Long = write(notify = !attachmentsOnly) { db ->
+        val current=JsonCodec.networks(settingDb(db,NETWORK_SOURCES)).singleOrNull { it.id==source.id }
+        require(current==source && source.enabled && item.matches(source) && item.checked) { "来源已变化，请重新确认。" }
+        require(official==null || official.confirmed && official.code==item.code)
+        require(item.files.size in 1..50000 && item.files.distinctBy { it.path }.size==item.files.size)
+        NetworkData.validatePath(item.root,true)
+        item.files.forEach { f-> NetworkData.validatePath(f.path);require(f.path.inside(item.root)) }
+        val existing=existingId?.let { worksDb(db,it).single() }
+        // Backfilling many works must not repeatedly parse the entire library's network settings.
+        val settings=if (attachmentsOnly) emptyMap() else settingsDb(db)
+        fun bound(key:String)=if (attachmentsOnly) settingDb(db,key) else settings[key]
+        if (existing!=null) {
+            require(existing.sourceId==source.librarySourceId && existing.folderPath.startsWith("network-work:"))
+            val binding=bound("catalog.root.$existingId")
+            if (binding!=null) require(binding==item.id) { "来源已变化，请重新确认。" }
+            else {
+                val original=tracksDb(db,existing.id).mapNotNull { bound("networkTrack."+it.id)?.let(JsonCodec::resource) }
+                val paths=item.audio.map { it.path }.toHashSet()
+                require(original.isNotEmpty() && original.all { it.sourceId==source.id && it.relativePath in paths }) { "无法确认原作品目录，已保留原记录" }
+            }
+        } else {
+            require(!attachmentsOnly && (item.audio.isEmpty() || mainFolder in item.versions))
+            require(settings.none { it.key.startsWith("catalog.root.") && it.value==item.id }) { "这部作品已在媒体库中" }
+        }
+        val occupied=settings.asSequence().filter { it.key.startsWith("networkTrack.") }.map { JsonCodec.resource(it.value) }
+            .filter { it.sourceId==source.id }.map { it.relativePath }.toHashSet()
+        val versions=if (attachmentsOnly) emptyList() else item.versions
+        val groups=versions.filter { it!=mainFolder }.mapIndexed { index,path ->
+            WorkCategory("custom_"+UUID.randomUUID().toString(),item.versionTitle(path),index+7)
+        }
+        val byFolder=versions.filter { it!=mainFolder }.zip(groups).toMap()
+        val key="network-work:"+UUID.randomUUID()
+        val workId=existingId ?: saveWorkDb(db, WorkRecord(title=official?.title ?: item.name,sourceId=source.librarySourceId,
+            rjCode=item.code,circleName=official?.circle,seiyuuNames=official?.voices.orEmpty(),folderPath=key,folderRelativePath=key,
+            customCategories=groups,categoryOrder=listOf("main")+groups.map { it.key }+"attachments"))
+        val excluded=db.rows("SELECT kind,relative_path FROM excluded_work_file WHERE work_id=?",listOf(workId)) {
+            it.text("kind") to it.text("relative_path")
+        }.toHashSet()
+        val oldTracks=if (attachmentsOnly) emptyList() else tracksDb(db,workId)
+        val existingTracks=oldTracks.mapNotNull { it.relativePath }.toSet()
+        val knownFolders=oldTracks.groupBy { it.relativePath?.parentPath() }
+        val extraGroups = if (existing==null) emptyList() else groups.filter { group ->
+            val path = byFolder.entries.first { it.value==group }.key
+            path !in knownFolders && existing.customCategories.none { it.title==group.title } &&
+                item.audio.any { it.folder==path && ("track" to it.path) !in excluded }
+        }
+        if (existing!=null && extraGroups.isNotEmpty()) {
+            val order=existing.categoryOrder.filter { it!="attachments" } + extraGroups.map { it.key } + "attachments"
+            requireUpdated(db.update("work",cv("custom_categories" to JsonCodec.categories(existing.customCategories+extraGroups),
+                "category_order" to JSONArray(order).toString()),"id=?",arrayOf(workId.toString())))
+        }
+        var order=nextMediaOrder(db,workId).toInt()
+        if (!attachmentsOnly) for (file in item.audio) {
+            if (file.path in existingTracks || ("track" to file.path) in excluded) continue
+            require(file.path !in occupied) { "所选文件已有作品，请保留原作品或取消选择。" }
+            val category=if(existing==null) byFolder[file.folder]?.key else
+                knownFolders[file.folder]?.firstOrNull()?.effectiveCategoryKey
+                    ?: existing.customCategories.firstOrNull { it.title==item.versionTitle(file.folder) }?.key
+                    ?: byFolder[file.folder]?.key ?: "other"
+            val id=saveTrackDb(db,TrackRecord(workId=workId,fileName=file.name,fileType=file.type,
+                filePath="network-track:"+UUID.randomUUID().toString(),relativePath=file.path,fileSize=file.size,fileMtimeMs=file.modified,
+                categoryOverride=category,sortOrder=order,trackIndex=order++))
+            settingDb(db,"networkTrack.$id",JsonCodec.resource(file.resource(source)))
+        }
+        val known=attachmentsDb(db,workId).associateBy { it.relativePath }
+        for (file in item.files) {
+            if (file.audio || ("attachment" to file.path) in excluded) continue
+            val old=known[file.path]
+            val previous=old?.let { bound("networkAttachment."+it.id) }
+            if(old!=null && (old.assetRelativePath!=null || previous==null)) continue
+            val id=old?.id ?: saveAttachmentDb(db,AttachmentRecord(workId=workId,relativePath=file.path,kind=file.kind,
+                byteCount=file.size ?: 0,sortOrder=order++))
+            if(old!=null && file.size!=null && file.size!=old.byteCount)
+                db.update("work_attachment",cv("byte_count" to file.size),"id=?",arrayOf(id.toString()))
+            val value=JSONObject(JsonCodec.resource(file.resource(source))).put("scope",item.scope)
+            if (previous!=value.toString()) settingDb(db,"networkAttachment.$id",value.toString())
+        }
+        if (bound("catalog.root.$workId")!=item.id) settingDb(db,"catalog.root.$workId",item.id)
+        workId
+    }
+
     private fun saveAttachmentDb(db: SQLiteDatabase, a: AttachmentRecord): Long {
         validateAssetPath(a.relativePath); a.assetRelativePath?.let(::validateAssetPath)
         val values = cv("work_id" to a.workId, "relative_path" to a.relativePath, "kind" to a.kind, "byte_count" to a.byteCount,
@@ -318,6 +434,9 @@ class SimoRepository(context: Context) : Closeable {
         val owned = listOfNotNull(work.coverAssetPath) + tracks.mapNotNull { it.assetRelativePath } + attachments.mapNotNull { it.assetRelativePath }
         db.execSQL("DELETE FROM playlist_entry WHERE clip_filename IS NULL AND track_id IN (SELECT id FROM track WHERE work_id=?)", arrayOf(id))
         tracks.forEach { db.delete("app_setting", "key=?", arrayOf("networkTrack.${it.id}")) }
+        attachments.forEach { settingDb(db, "networkAttachment."+it.id, null) }
+        settingDb(db,"catalog.root.$id",null)
+        settingDb(db,"catalog.manual.$id",null)
         db.insertWithOnConflict("excluded_source_work", null, cv("source_id" to work.sourceId, "folder_rel" to work.folderRelativePath), SQLiteDatabase.CONFLICT_IGNORE)
         db.delete("work", "id=?", arrayOf(id.toString())); owned
     }
@@ -328,6 +447,7 @@ class SimoRepository(context: Context) : Closeable {
             ?: throw SimoDataException("条目已变化。")
         db.insertWithOnConflict("excluded_work_file", null, cv("work_id" to workId, "kind" to if (ref is MediaRef.Track) "track" else "attachment", "relative_path" to path), SQLiteDatabase.CONFLICT_IGNORE)
         if (ref is MediaRef.Track) { db.delete("playlist_entry", "track_id=? AND clip_filename IS NULL", arrayOf(ref.id.toString())); db.delete("app_setting", "key=?", arrayOf("networkTrack.${ref.id}")) }
+        if (ref is MediaRef.Attachment) settingDb(db,"networkAttachment."+ref.id,null)
         requireUpdated(db.delete(table, "id=? AND work_id=?", arrayOf(ref.id.toString(), workId.toString())))
     }
     suspend fun reorderWorks(libraryKind: LibraryKind, expectedIds: List<Long>, orderedIds: List<Long>) = write { db ->
@@ -539,7 +659,8 @@ class SimoRepository(context: Context) : Closeable {
             val attachment = db.rows("SELECT * FROM work_attachment WHERE id=?", listOf(ref.id), ::attachmentRow).firstOrNull() ?: throw SimoDataException("附件已不存在。")
             require(attachment.kind == "video") { "此附件不是视频。" }
             val work = worksDb(db, attachment.workId).first()
-            val uri = IndividualFileLinkData.uri(db,attachment.mediaRef) ?: attachment.assetRelativePath?.let { Uri.fromFile(ownedAsset(it)).toString() } ?: resolveRelativePath(db, work, attachment.relativePath)
+            val uri = IndividualFileLinkData.uri(db,attachment.mediaRef) ?: attachment.assetRelativePath?.let { Uri.fromFile(ownedAsset(it)).toString() }
+                ?: boundAttachment(db,attachment.id)?.let { "simo-network://attachment/"+attachment.id } ?: resolveRelativePath(db, work, attachment.relativePath)
             QueueItem(ref, work.id, work.title, attachment.fileName, uri, attachment.fileName.substringAfterLast('.', ""), subtitle = work.subtitle, category = attachment.categoryKey)
         }
         is MediaRef.Clip -> {
@@ -602,6 +723,7 @@ class SimoRepository(context: Context) : Closeable {
         JSONObject(payload); upsertByKey(db, "subtitle_reading_position", "subtitle_track_id", subtitleTrackId, cv("payload" to payload, "updated_at" to now())) }
     suspend fun subtitleReadingPosition(subtitleTrackId: Long): String? = read { db -> db.rows("SELECT payload FROM subtitle_reading_position WHERE subtitle_track_id=?", listOf(subtitleTrackId)) { it.text("payload")!! }.firstOrNull() }
     suspend fun saveAttachmentReadingPosition(attachmentId: Long, kind: String, payload: String) = write(notify = false) { db ->
+        if (attachmentId==0L) return@write
         require(kind in setOf("pdf", "text")); JSONObject(payload)
         val values = cv("payload" to payload, "updated_at" to now())
         if (db.update("attachment_reading_position", values, "attachment_id=? AND kind=?", arrayOf(attachmentId.toString(), kind)) == 0)
@@ -673,7 +795,7 @@ class SimoRepository(context: Context) : Closeable {
 
     suspend fun preference(key: String): String? = read { settingDb(it, key) }
     suspend fun setPreference(key: String, value: String?) = write { db ->
-        require(!key.startsWith("networkTrack.") && key != NETWORK_SOURCES) { "Use the network transaction API for network configuration." }
+        require(!key.startsWith("networkTrack.") && !key.startsWith("networkAttachment.") && !key.startsWith("catalog.root.") && key != NETWORK_SOURCES) { "Use the network transaction API for network configuration." }
         settingDb(db, key, value)
     }
     suspend fun preferences(): Map<String, String> = read(::settingsDb)
