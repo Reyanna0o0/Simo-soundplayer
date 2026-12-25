@@ -143,6 +143,30 @@ enum AppTheme {
     }
 }
 
+/// SwiftUI's prominent style can force white text even when the app supplies
+/// pale graphite or lavender as its tint. Pair fill and ink in the same style.
+private struct PaletteProminentButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.controlSize) private var size
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .fontWeight(.semibold)
+            .padding(.horizontal, size == .large ? 20 : 14)
+            .padding(.vertical, size == .large ? 12 : 7)
+            .foregroundStyle(enabled ? AppTheme.onAccent : AppTheme.secondary)
+            .background(enabled ? AppTheme.emphasisIcon : AppTheme.surface, in: Capsule())
+            .contentShape(Capsule())
+            .opacity(configuration.isPressed ? 0.82 : 1)
+    }
+}
+
+extension View {
+    @ViewBuilder func appProminentButton() -> some View {
+        if AppTheme.isNative { buttonStyle(.borderedProminent) }
+        else { buttonStyle(PaletteProminentButtonStyle()) }
+    }
+}
+
 extension EnvironmentValues {
     @Entry var purpleViewport: CGRect = .zero
 }

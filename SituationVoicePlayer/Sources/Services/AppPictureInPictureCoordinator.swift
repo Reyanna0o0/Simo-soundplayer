@@ -379,7 +379,7 @@ final class AppPictureInPictureCoordinator: ObservableObject {
         refreshSubtitleFallback()
     }
 
-    private func refreshSubtitleBackground() {
+    func refreshSubtitleBackground() {
         guard let item = player?.currentItem, !item.isVideo,
               let store, let work = try? store.work(id: item.workID) else {
             subtitleRenderer.setBackground(path: nil, trackID: nil)
@@ -390,7 +390,8 @@ final class AppPictureInPictureCoordinator: ObservableObject {
         if work.libraryKind == .personal {
             path = store.creator(id: work.creatorID).flatMap { store.creatorAvatarPath($0) }
         } else { path = store.coverPath(forWorkID: work.id) }
-        subtitleRenderer.setBackground(path: path, trackID: item.trackID, revision: store.contentRevision) { [weak self] in
+        subtitleRenderer.setBackground(path: path, trackID: item.trackID, revision: store.contentRevision,
+                                       officialURL: work.dlsiteCoverURL) { [weak self] in
             guard let self else { return }
             self.refreshSubtitleFallback()
             if self.pip.configuredKind == .subtitles { self.pip.refreshFrame() }

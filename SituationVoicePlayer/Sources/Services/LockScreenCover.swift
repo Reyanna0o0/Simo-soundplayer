@@ -11,6 +11,9 @@ final class LockScreenCover {
     private struct Request: Equatable {
         let path: String?
         let obscured: Bool
+        let officialURL: URL?
+        let account: String?
+        let mode: DLsiteCoverMode
     }
 
     private var request: Request?
@@ -23,16 +26,27 @@ final class LockScreenCover {
         artwork = nil
     }
 
-    func current(path: String?, obscured: Bool, onChange: @escaping @MainActor () -> Void) -> MPMediaItemArtwork? {
-        let next = Request(path: path, obscured: obscured)
+    func current(path: String?, officialURL: URL? = nil, obscured: Bool, onChange: @escaping @MainActor () -> Void) -> MPMediaItemArtwork? {
+        let mode = DLsiteCoverMode.selected
+        let remote = obscured || mode == .never ? nil : officialURL
+        let next = Request(path: path, obscured: obscured, officialURL: remote,
+                           account: remote == nil ? nil : CatalogCoverLoader.activeAccount(), mode: mode)
         guard next != request else { return artwork }
         loading?.cancel()
         request = next
         // Replace the previous frame immediately, even if the new cover is on iCloud or unavailable.
         artwork = obscured ? Self.neutralArtwork : nil
-        if let path {
+        if path != nil || remote != nil {
             loading = Task { [weak self] in
-                let image = await CoverCache.shared.image(at: path, maxPixels: 600, obscured: obscured)
+                var image: UIImage?
+                if let remote, next.account != nil {
+                    image = await CatalogCoverLoader.shared.thumbnail(remote)
+                    guard next.account == CatalogCoverLoader.activeAccount(), DLsiteCoverMode.selected == mode,
+                          !UserDefaults.standard.bool(forKey: CoverPrivacy.settingKey) else { return }
+                }
+                if image == nil, let path {
+                    image = await CoverCache.shared.image(at: path, maxPixels: 600, obscured: obscured)
+                }
                 guard !Task.isCancelled, let self, self.request == next, let image else { return }
                 self.artwork = Self.makeArtwork(image)
                 onChange()

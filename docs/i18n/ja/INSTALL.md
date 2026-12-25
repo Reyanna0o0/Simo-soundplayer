@@ -4,13 +4,13 @@
 
 [简体中文](../../INSTALL.md) · [繁體中文](../zh-Hant/INSTALL.md) · [English](../en/INSTALL.md) · **日本語** · [한국어](../ko/INSTALL.md)
 
-**[安定版 IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-unsigned.ipa) · [ベータ版 IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-unsigned.ipa)** · [バージョンの選択](DOWNLOAD.md)
+**iOS 0.1.5 正式版 · build 60**
 
-[ダウンロードページ](DOWNLOAD.md)で安定版 v0.1.4（build 43）またはベータ版 v0.1.5（build 44）を選べます。同じ Apple Account・署名設定・アプリ識別子で更新し、**先に旧版を削除しないでください**。
+**[IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa)** · [更新内容](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) · [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-source.zip) · [チェックサム](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa.sha256)
 
-どちらも未署名の IPA で、自分の Apple Account による署名が必要です。同じアプリの二つのリリースから選べます。
+IPA は自己署名が必要です。バックアップを取り、アプリを削除せずに同じ署名アカウントとアプリ ID で上書き更新してください。
 
-**ベータ版はテスト用です。バックアップの復元は現在のライブラリ全体を置き換え、統合はしません。実機での全体復元と家庭用 NAS での受け入れ確認は未完了です。** 重要な元ファイルと既存のアプリを残してください。[ベータ版の対応範囲と制限（簡体字中国語）](../../RELEASE_BUILD44.md)
+復元するとライブラリ全体が置き換わります。外部・NAS ファイルは別途保管し、移行後に再接続してください。実機間の全体復元は未検証です。
 
 初回は以下の準備から始めてください。インストール済みの場合は[データを残して更新する](#update)へ進めます。
 
@@ -56,7 +56,7 @@ Apple Account へのサインインは署名ツール上で行います。Simo �
 
 - 署名切れやインストール失敗時はアプリを残し、エラー、アカウントの制限、接続状態を確認します。
 - アカウント、Team、識別子を変更すると別のアプリになったり、上書きできなくなったりします。データが自動で移るとは限りません。
-- 元の音声・動画・字幕は別途保管してください。重要なクリップは MP3 / WAV で書き出せます。安定版 v0.1.4 にはライブラリ全体のバックアップ・復元の項目はありません。ベータ版 v0.1.5 では設定に追加されていますが、復元は**ライブラリ全体の置き換えであり、統合ではありません**。実機での全体復元は未検証です。[ベータ版の説明（簡体字中国語）](../../RELEASE_BUILD44.md)
+- 復元するとライブラリ全体が置き換わります。外部・NAS ファイルは別途保管し、移行後に再接続してください。実機間の全体復元は未検証です。
 - フォルダから取り込んだ作品は元の場所を参照します。移動後は作品メニューから再関連付けしてください。再インストールでは参照先は直りません。
 
 ## よくある問題
@@ -73,12 +73,12 @@ Apple Account へのサインインは署名ツール上で行います。Simo �
 <a id="verify"></a>
 ## 任意：ダウンロードしたファイルを検証する
 
-同じリリースの `.ipa.sha256` を IPA と同じフォルダへ保存し、そのフォルダでターミナルまたは PowerShell を開きます。以下は build 43 の例です。他の版では実際のファイル名に置き換えてください。
+同じリリースから対応する `.ipa.sha256` をダウンロードし、IPA と同じフォルダで検証します。
 
 Mac：
 
 ```bash
-shasum -a 256 -c simo-0.1.4-build43-unsigned.ipa.sha256
+shasum -a 256 -c simo-0.1.5-build60-unsigned.ipa.sha256
 ```
 
 `OK` なら一致しています。`FAILED` の場合は、同じリリースから両方のファイルを取得し直してください。
@@ -86,12 +86,12 @@ shasum -a 256 -c simo-0.1.4-build43-unsigned.ipa.sha256
 Windows PowerShell：
 
 ```powershell
-Get-FileHash .\simo-0.1.4-build43-unsigned.ipa -Algorithm SHA256
+Get-FileHash .\simo-0.1.5-build60-unsigned.ipa -Algorithm SHA256
 ```
 
 `.sha256` をテキストエディタで開き、先頭の文字列を `Hash` と比較します。英字の大文字・小文字以外は完全に一致する必要があります。
 
-ベータ版から安定版へ戻す際のデータ互換性は未検証です。安定版 build 43 ではベータ版の全体バックアップを復元できません。
+旧版では新しいデータを読み込めない場合があります。ダウングレードは避けてください。
 
 ## 旧版で取り込めなかったトラックを追加する
 

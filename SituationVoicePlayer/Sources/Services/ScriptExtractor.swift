@@ -7,6 +7,7 @@ enum ScriptExtractor {
 
     enum Failure: LocalizedError {
         case unreadable
+        case emptyText
         case emptyPDF
         case scannedPDF
 
@@ -14,6 +15,8 @@ enum ScriptExtractor {
             switch self {
             case .unreadable:
                 return InterfaceLocalization.text("无法读取这个文件")
+            case .emptyText:
+                return InterfaceLocalization.text("文档里没有文字")
             case .emptyPDF:
                 return InterfaceLocalization.text("PDF 里没有文字")
             case .scannedPDF:
@@ -51,7 +54,7 @@ enum ScriptExtractor {
         guard let data = try? Data(contentsOf: url) else { throw Failure.unreadable }
         guard let text = SubtitleTextDecoder.decode(data: data) else { throw Failure.unreadable }
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw Failure.emptyPDF
+            throw Failure.emptyText
         }
         return ScriptDocument(text: text)
     }

@@ -202,8 +202,8 @@ public enum LibraryScanner {
         if options.grouping == .automatic, roots.count == 1, let only = roots.first,
            MediaExtensions.kind(forExtension: only) == .audio, !works.isEmpty {
             works[0].subtitlePaths = files.filter(\.isSubtitle).map(\.absolutePath)
-            let siblingPDFs = files.filter { $0.fileExtension == "pdf" }.map(\.absolutePath)
-            works[0].scriptCandidates = Array(Set(works[0].scriptCandidates + siblingPDFs)).sorted()
+            let siblingScripts = files.filter { ["pdf","txt","md","markdown"].contains($0.fileExtension) }.map(\.absolutePath)
+            works[0].scriptCandidates = Array(Set(works[0].scriptCandidates + siblingScripts)).sorted()
         }
         return works
     }
@@ -479,7 +479,7 @@ public enum LibraryScanner {
         // 5) 封面与台本
         let images = scoped.filter { $0.kind == .image && $0.size >= 4 * 1024 }
         let scripts = scoped.filter { file in
-            guard ["pdf", "txt", "docx", "epub"].contains(file.fileExtension) else { return false }
+            guard ["pdf", "txt", "md", "markdown", "docx", "epub"].contains(file.fileExtension) else { return false }
             // Readme / 说明文件不是台本
             let name = file.fileName.lowercased()
             if name.hasPrefix("readme") || name.hasPrefix("はじめに") || name.hasPrefix("お読み") {

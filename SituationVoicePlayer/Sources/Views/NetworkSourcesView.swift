@@ -25,14 +25,18 @@ struct NetworkSourcesView: View {
                     Label("添加网络来源", systemImage: "plus")
                 }.accessibilityIdentifier("networkAddSource")
             } footer: {
-                Text("连接 NAS、电脑共享目录或网络音频后，手动选择作品导入个人音声或社团作品。只有选中的文件会加入媒体库。")
+                Text("点已保存的 SMB 或 WebDAV 来源，选择要在作品目录中显示的文件夹，或手动选择音轨导入。默认只读，只有选中的作品会加入媒体库。")
             }
             Section {
                 ForEach(network.sources) { source in
                     HStack {
                         if source.enabled {
                             NavigationLink {
-                                NetworkImportView(source: source, store: store)
+                                if source.connection.kind == .http {
+                                    NetworkImportView(source: source, store: store)
+                                } else {
+                                    NASCatalogSettings(sourceID: source.id, store: store)
+                                }
                             } label: { sourceLabel(source) }
                         } else {
                             sourceLabel(source).frame(maxWidth: .infinity, alignment: .leading)

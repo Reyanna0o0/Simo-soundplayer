@@ -83,18 +83,31 @@ final class PlayerController: ObservableObject {
     struct ClipAudition: Equatable {
         let id = UUID()
         let itemID: UUID
+        let startMS: Int
         let endMS: Int
     }
-    @Published private(set) var clipAudition: ClipAudition?
+    @Published private(set) var clipAudition: ClipAudition? {
+        didSet {
+            // One AVPlayer item remains the sole playback owner. Never leave a
+            // preview boundary installed when the user returns to regular play.
+            if isNetworkAudio {
+                network.player.currentItem?.forwardPlaybackEndTime = clipAudition.map {
+                    CMTime(value: Int64($0.endMS), timescale: 1_000)
+                } ?? .invalid
+            }
+        }
+    }
 
     /// Schedule only the selected audio frames, so previewing the track's tail
     /// cannot advance the queue or trigger single-track repeat.
     func auditionClip(itemID: UUID, startMS: Int, endMS: Int) -> UUID? {
-        guard !libraryBackupLocksPlayback, currentItem?.id == itemID, !isVideo, !isNetworkAudio, videoPreviewToken == nil,
+        guard canCaptureClip, currentItem?.id == itemID, videoPreviewToken == nil,
               startMS >= 0, startMS < endMS, endMS <= durationMS else { return nil }
         pause(immediately: true)
-        seek(to: startMS)
-        let audition = ClipAudition(itemID: itemID, endMS: endMS)
+        // AVPlayer's seek is asynchronous. Submit only one seek on resume,
+        // without reporting an unconfirmed time or resuming at the old clock.
+        if !isNetworkAudio { seek(to: startMS) }
+        let audition = ClipAudition(itemID: itemID, startMS: startMS, endMS: endMS)
         clipAudition = audition
         resume()
         guard isPlaying else { clipAudition = nil; return nil }
@@ -106,8 +119,10 @@ final class PlayerController: ObservableObject {
         pause(immediately: true)
     }
     func markClipStart() {
-        guard let currentItem, !currentItem.isSavedClip, !currentItem.isVideo, !currentItem.isNetworkAudio else { return }
-        clipStartMS = capturePositionMS
+        guard canCaptureClip else { return }
+        let point = capturePositionMS
+        guard point < durationMS else { return }
+        clipStartMS = point
     }
     func clearClipStart() { clipStartMS = nil }
     var capturePositionMS: Int {
@@ -126,8 +141,14 @@ final class PlayerController: ObservableObject {
     var isVideo: Bool { currentItem?.isVideo == true }
     var isNetworkAudio: Bool { currentItem?.isNetworkAudio == true }
     @Published private(set) var isWaitingForNetwork = false
-    /// These operations still require a verified complete local file.
-    var hasCompleteLocalAudio: Bool { currentItem != nil && !isVideo && !isNetworkAudio }
+    var canCaptureClip: Bool {
+        guard let currentItem, !currentItem.isSavedClip, !isVideo, !libraryBackupLocksPlayback,
+              !isLoadingMedia, durationMS > 0 else { return false }
+        return !isNetworkAudio || (network.isReady && !network.hasFailed && !network.isSeeking && network.identityEvidence != nil)
+    }
+    var clipPlaybackIdentity: NetworkAudioPlaybackEngine.IdentityEvidence? {
+        isNetworkAudio ? network.identityEvidence : nil
+    }
     var videoPlayer: AVPlayer { movie.player }
     private var pendingMediaAutoplay = false
     private var needsMediaReload = false
@@ -140,6 +161,12 @@ final class PlayerController: ObservableObject {
     private var networkRecoveryPositionMS = 0
     private var networkRetryWantsPlayback = false
     private var networkPreviousIdentity: NetworkAudioPlaybackEngine.IdentityEvidence?
+    @Published private(set) var checkingChangedFile = false
+    @Published private(set) var networkVerificationPercent: Int?
+    func cancelNetworkVerification() { network.cancelVerification() }
+    var canReviewChangedFile: Bool {
+        isNetworkAudio && !isLoadingMedia && network.changedFileToken != nil
+    }
     private var networkListeningEvidence = NetworkPlaybackEvidence()
     private var attachmentRemovalSubscription: AnyCancellable?
     private var backupSubscription: AnyCancellable?
@@ -147,6 +174,7 @@ final class PlayerController: ObservableObject {
     @Published private(set) var currentItem: PlaybackQueueItem?
     @Published private(set) var currentWorkTitle = ""
     @Published private(set) var currentCoverPath: String?
+    @Published private(set) var currentOfficialCover: URL?
     @Published private(set) var isPlaying = false
     @Published private(set) var positionMS: Int = 0
     @Published private(set) var durationMS: Int = 0
@@ -287,6 +315,8 @@ final class PlayerController: ObservableObject {
             self.isLoadingMedia = false
             self.errorMessage = message
         }
+        network.onRelocated = { [weak self] in self?.libraryStore?.reload() }
+        network.onVerification = { [weak self] percent in self?.networkVerificationPercent = percent }
         network.onReady = { [weak self] duration in self?.networkBecameReady(durationMS: duration) }
         network.onStateChanged = { [weak self] in self?.networkPlaybackChanged() }
         network.onFinished = { [weak self] in
@@ -362,13 +392,15 @@ final class PlayerController: ObservableObject {
             guard let self, let store, let item = self.currentItem else { return }
             let title = store.displayWorkTitle(for: item)
             let cover = store.coverPath(forWorkID: item.workID)
+            let official = store.catalog.byWork[item.workID]?.dlsiteCoverURL
             let subtitle = store.displayWorkSubtitle(for: item)
-            guard title != self.currentWorkTitle || self.currentCoverPath != cover || subtitle != item.subtitle else { return }
+            guard title != self.currentWorkTitle || self.currentCoverPath != cover || self.currentOfficialCover != official || subtitle != item.subtitle else { return }
             var updatedItem = item
             updatedItem.subtitle = subtitle
             self.currentItem = updatedItem
             self.coverWorkID = item.workID
             self.currentCoverPath = cover
+            self.currentOfficialCover = official
             self.currentWorkTitle = title
             self.updateNowPlaying()
         }
@@ -615,6 +647,10 @@ final class PlayerController: ObservableObject {
         }
     }
 
+    func prepareForTimelineDrag() {
+        if isNetworkAudio { network.prepareForSeek() }
+    }
+
     func seek(to positionMS: Int) {
         guard !libraryBackupLocksPlayback, videoPreviewToken == nil else { return }
         if clipAudition != nil { clipAudition = nil }
@@ -790,7 +826,7 @@ final class PlayerController: ObservableObject {
                 interruptionState.requestPlayback(itemID: currentItem?.id)
                 network.rate = Float(AudioMath.clampRate(rate))
                 networkListeningEvidence.resetBaseline()
-                network.seek(to: position, playing: true)
+                network.seek(to: clipAudition?.startMS ?? position, playing: true)
             } catch { SpeakerProtection.shared.endPlayback(owner: "main"); releaseAudioSession(); throw error }
             return
         }
@@ -826,6 +862,7 @@ final class PlayerController: ObservableObject {
         currentItem = item
         currentWorkTitle = libraryStore?.displayWorkTitle(for: item) ?? item.workTitle
         currentCoverPath = libraryStore?.coverPath(forWorkID: item.workID)
+        currentOfficialCover = libraryStore?.catalog.byWork[item.workID]?.dlsiteCoverURL
         needsMediaReload = false
         errorMessage = nil
         waveformTask?.cancel(); waveform = .empty; clearClipStart()
@@ -845,21 +882,11 @@ final class PlayerController: ObservableObject {
         isPlaying = autoplay
         hasQueue = !queue.isEmpty
         queuePositionText = queue.progressDescription
-        let trackID = item.trackID
         network.load(previous: previous) {
             let service = NetworkLibraryService.shared
-            guard let reference = try service.resource(for: trackID),
-                  let source = service.sources.first(where: { $0.id == reference.sourceID && $0.enabled }) else {
-                throw ResourceAccessError.notFound
-            }
-            let adapter = try await service.adapter(for: reference.sourceID)
-            return .init(adapter: adapter, path: reference.path, expectedRevision: reference.expectedRevision,
-                validateBinding: {
-                    guard try service.resource(for: trackID) == reference,
-                          service.sources.first(where: { $0.id == reference.sourceID && $0.enabled })?.revision == source.revision else {
-                        throw ResourceAccessError.resourceChanged
-                    }
-                })
+            let binding = try service.binding(for: item)
+            let adapter = try await service.catalogAdapter(for: binding.source)
+            return .init(adapter: adapter, binding: binding)
         }
         updateNowPlaying()
     }
@@ -924,6 +951,81 @@ final class PlayerController: ObservableObject {
     func reconnectNetworkAudio() {
         guard !libraryBackupLocksPlayback, isNetworkAudio, !isLoadingMedia, videoPreviewToken == nil else { return }
         reloadNetworkAudio(autoplay: isPlaying || networkRetryWantsPlayback)
+    }
+
+    private func stillReviewing(_ id: UUID, item: PlaybackQueueItem) -> Bool {
+        !libraryBackupLocksPlayback && !isInCall && videoPreviewToken == nil && canReviewChangedFile
+            && network.changedFileToken == id && currentItem?.id == item.id
+            && currentItem?.trackID == item.trackID && currentItem?.workID == item.workID
+    }
+
+    var recoveryChoices: [NASRecoveryChoice] {
+        isNetworkAudio && !isLoadingMedia && network.hasFailed ? network.recoveryChoices : []
+    }
+
+    func acceptRecovery(_ choice:NASRecoveryChoice) async {
+        func valid() -> Bool {
+            !libraryBackupLocksPlayback && !isInCall && videoPreviewToken==nil &&
+            currentItem?.trackID==choice.binding.trackID && currentItem?.workID==choice.binding.workID &&
+            recoveryChoices.contains(where: { $0.id==choice.id })
+        }
+        guard valid(), !checkingChangedFile else { return }
+        checkingChangedFile=true
+        defer { checkingChangedFile=false }
+        do {
+            let service=NetworkLibraryService.shared
+            try service.validate(choice.binding)
+            let adapter=try await service.catalogAdapter(for:choice.binding.source)
+            let result=try await adapter.probe(at:choice.path)
+            guard result.capabilities.randomAccess == .supported, valid(),
+                  choice.metadata.map({ $0.revision.match(result.metadata.revision) != .different }) ?? true
+            else { throw NetworkLibraryError.changedDuringOperation }
+            _=try await service.relocate(choice,adapter:adapter,metadata:result.metadata,proof:nil,isCurrent:valid)
+            guard valid() else { return }
+            networkPreviousIdentity=nil
+            positionMS=0; networkRecoveryPositionMS=0; networkRestorePositionMS=0
+            clearClipStart()
+            libraryStore?.reload()
+            loadAndPlayCurrent(autoplay:true,advanceOnFailure:false,networkRestorePosition:0)
+        } catch {
+            if valid() { errorMessage=NetworkLibraryService.message(for:error) }
+        }
+    }
+
+
+    func reviewChangedFile() async -> NetworkTrackReview? {
+        guard !checkingChangedFile, let item = currentItem, let id = network.changedFileToken,
+              stillReviewing(id, item: item) else { return nil }
+        checkingChangedFile = true
+        defer { checkingChangedFile = false }
+        do {
+            let review = try await NetworkLibraryService.shared.reviewChangedTrack(item, failureID: id)
+            return stillReviewing(id, item: item) ? review : nil
+        } catch {
+            if stillReviewing(id, item: item) { errorMessage = NetworkLibraryService.message(for: error) }
+            return nil
+        }
+    }
+
+    func acceptChangedFile(_ review: NetworkTrackReview) async {
+        guard !checkingChangedFile, stillReviewing(review.id, item: review.item) else { return }
+        checkingChangedFile = true
+        defer { checkingChangedFile = false }
+        do {
+            try await NetworkLibraryService.shared.confirmChangedTrack(review) {
+                self.stillReviewing(review.id, item: review.item)
+            }
+            guard stillReviewing(review.id, item: review.item) else { return }
+            // The old clock must not be persisted back over the confirmed reset.
+            positionMS = 0
+            networkRestorePositionMS = 0
+            networkRecoveryPositionMS = 0
+            networkPreviousIdentity = nil
+            clearClipStart()
+            loadAndPlayCurrent(autoplay: true, advanceOnFailure: false, networkRestorePosition: 0)
+        } catch {
+            if stillReviewing(review.id, item: review.item) { errorMessage = NetworkLibraryService.message(for: error) }
+        }
     }
 
     private func reloadNetworkAudio(autoplay: Bool) {
@@ -1057,6 +1159,7 @@ final class PlayerController: ObservableObject {
         positionMS = queue.current.map(resumePosition) ?? 0
         durationMS = queue.current?.durationMS ?? 0
         currentWorkTitle = queue.current.map { libraryStore?.displayWorkTitle(for: $0) ?? $0.workTitle } ?? ""
+        currentOfficialCover = queue.current.flatMap { libraryStore?.catalog.byWork[$0.workID]?.dlsiteCoverURL }
         currentCoverPath = queue.current.flatMap { libraryStore?.coverPath(forWorkID: $0.workID) }
         hasQueue = !queue.isEmpty
         queuePositionText = queue.progressDescription
@@ -1513,6 +1616,7 @@ final class PlayerController: ObservableObject {
             lockScreenCover.clear()
             coverWorkID = nil
             currentCoverPath = nil
+            currentOfficialCover = nil
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
             return
         }
@@ -1520,6 +1624,7 @@ final class PlayerController: ObservableObject {
         if coverWorkID != item.workID {
             coverWorkID = item.workID
             currentCoverPath = libraryStore?.coverPath(forWorkID: item.workID)
+            currentOfficialCover = libraryStore?.catalog.byWork[item.workID]?.dlsiteCoverURL
         }
         let obscured = UserDefaults.standard.bool(forKey: CoverPrivacy.settingKey)
         var info: [String: Any] = [
@@ -1535,7 +1640,7 @@ final class PlayerController: ObservableObject {
             info[MPMediaItemPropertyAlbumTitle] = currentWorkTitle
             if let subtitle = item.subtitle, !subtitle.isEmpty { info[MPMediaItemPropertyArtist] = subtitle }
         }
-        info[MPMediaItemPropertyArtwork] = lockScreenCover.current(path: currentCoverPath, obscured: obscured) { [weak self] in
+        info[MPMediaItemPropertyArtwork] = lockScreenCover.current(path: currentCoverPath, officialURL: currentOfficialCover, obscured: obscured) { [weak self] in
             self?.updateNowPlaying()
         }
 

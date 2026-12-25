@@ -1,5 +1,65 @@
 import Foundation
 
+/// Transaction and product dates belong to the currently linked catalog.
+/// Keep them out of the media database and out of the personal library.
+enum MediaWorkOrder: String, CaseIterable {
+    case recentlyPlayed, addedRecently, title, custom
+    case purchaseNewest, purchaseOldest, updateNewest, updateOldest, releaseNewest, releaseOldest
+
+    static func choices(for library: MediaLibraryKind) -> [Self] {
+        library == .collection ? allCases : allCases.filter { $0.catalogDate == nil }
+    }
+
+    private var catalogDate: CatalogOrder? {
+        switch self {
+        case .purchaseNewest: return .purchaseNewest
+        case .purchaseOldest: return .purchaseOldest
+        case .updateNewest: return .updateNewest
+        case .updateOldest: return .updateOldest
+        case .releaseNewest: return .releaseNewest
+        case .releaseOldest: return .releaseOldest
+        default: return nil
+        }
+    }
+
+    var databaseOrder: WorkSortOrder {
+        switch self {
+        case .recentlyPlayed: return .recentlyPlayed
+        case .title: return .title
+        case .custom: return .custom
+        default: return .addedRecently
+        }
+    }
+
+    var displayName: String { catalogDate?.title ?? databaseOrder.displayName }
+
+    /// Sort after filtering. Resolve once per work through the same membership
+    /// as the catalog, including manual links and distinct language editions.
+    func applyingDates(to works: [WorkRecord], catalog: CatalogSnapshot) -> [WorkRecord] {
+        guard let order = catalogDate, let field = order.field, works.count > 1 else { return works }
+        let dated = works.map { work -> (work: WorkRecord, date: Date?) in
+            let sale = catalog.workKeys[work.id].flatMap { catalog.byKey[$0]?.purchase }
+            return (work, field.value(sale))
+        }
+        return dated.sorted { a, b in
+            switch (a.date, b.date) {
+            case let (x?, y?) where x != y: return order.newestFirst ? x > y : x < y
+            case (_?, nil): return true
+            case (nil, _?): return false
+            case (nil, nil):
+                // Preserve a consistent fallback after sign-out and resync.
+                if a.work.createdAt != b.work.createdAt { return a.work.createdAt > b.work.createdAt }
+                return a.work.id > b.work.id
+            default:
+                let lhs = catalog.byWork[a.work.id]?.title ?? a.work.title
+                let rhs = catalog.byWork[b.work.id]?.title ?? b.work.title
+                let comparison = lhs.localizedStandardCompare(rhs)
+                return comparison == .orderedSame ? a.work.id < b.work.id : comparison == .orderedAscending
+            }
+        }.map { $0.work }
+    }
+}
+
 /// Each library has its own selected sort and full custom order. IDs are stored
 /// as decimal strings so UserDefaults never rounds an Int64 through a Double.
 final class WorkOrderPreferences {
@@ -10,19 +70,17 @@ final class WorkOrderPreferences {
     static func sortKey(_ library: MediaLibraryKind) -> String { "library.workSort.\(library.rawValue)" }
     static func customKey(_ library: MediaLibraryKind) -> String { "library.customWorkOrder.\(library.rawValue)" }
 
-    func selectedSort(for library: MediaLibraryKind) -> WorkSortOrder {
-        guard let raw = defaults.string(forKey: Self.sortKey(library)),
-              let sort = WorkSortOrder(rawValue: raw) else { return .addedRecently }
-        return Self.currentSort(sort)
+    func selectedSort(for library: MediaLibraryKind) -> MediaWorkOrder {
+        guard let raw = defaults.string(forKey: Self.sortKey(library)) else { return .addedRecently }
+        if raw == "rjCode" { return .custom }
+        guard let sort = MediaWorkOrder(rawValue: raw), MediaWorkOrder.choices(for: library).contains(sort)
+        else { return .addedRecently }
+        return sort
     }
 
-    func setSelectedSort(_ sort: WorkSortOrder, for library: MediaLibraryKind) {
-        defaults.set(Self.currentSort(sort).rawValue, forKey: Self.sortKey(library))
-    }
-
-    private static func currentSort(_ sort: WorkSortOrder) -> WorkSortOrder {
-        // Compatibility with an earlier saved sort value; the picker no longer offers it.
-        sort.rawValue == "rjCode" ? .custom : sort
+    func setSelectedSort(_ sort: MediaWorkOrder, for library: MediaLibraryKind) {
+        guard MediaWorkOrder.choices(for: library).contains(sort) else { return }
+        defaults.set(sort.rawValue, forKey: Self.sortKey(library))
     }
 
     func hasCustomOrder(for library: MediaLibraryKind) -> Bool {

@@ -129,7 +129,7 @@ struct CreatorProfileView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Picker("排序", selection: $store.sortOrder) {
-                        ForEach(WorkSortOrder.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                        ForEach(MediaWorkOrder.choices(for: store.currentLibrary), id: \.self) { Text($0.displayName).tag($0) }
                     }
                 } label: { Image(systemName: "arrow.up.arrow.down") }
                 .accessibilityLabel("作品排序")

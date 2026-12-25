@@ -59,7 +59,7 @@ public struct WorkScriptMatching: Sendable {
             .folding(options: [.widthInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
             .precomposedStringWithCanonicalMapping
         guard isScript else { return stem.trimmingCharacters(in: .whitespacesAndNewlines) }
-        let suffix = #"(?i)[\s._\-]*(?:(?:簡体中文|简体中文|繁体中文|繁體中文|簡体字?|简体字?|繁体字?|繁體字?|中文|日本語|英文)[\s._\-]*)?(?:台本|脚本|劇本|剧本|script)$"#
+        let suffix = #"(?i)[\s._\-]*(?:(?:簡体中文|简体中文|繁体中文|繁體中文|簡体字?|简体字?|繁体字?|繁體字?|中文|日本語|英文)[\s._\-]*)?(?:台本|脚本|劇本|剧本|script|翻译|翻譯|翻訳|译文|譯文|translation)$"#
         return stem.replacingOccurrences(of: suffix, with: "", options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }

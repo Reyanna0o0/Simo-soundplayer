@@ -11,6 +11,9 @@ struct CoverImageView: View {
     var showsOriginal = false
     var playerCoverMode: PlayerCoverMode? = nil
     var crop: SubtitleCoverCrop? = nil
+    var officialURL: URL? = nil
+    var nasFallback: NASIndexedWork? = nil
+    @AppStorage(DLsiteCoverMode.key) private var coverMode:DLsiteCoverMode = .visible
     @AppStorage(CoverPrivacy.settingKey) private var privacyEnabled = false
 
     private struct Request: Equatable {
@@ -18,9 +21,16 @@ struct CoverImageView: View {
         let size: Int
         let obscured: Bool
         let crop: SubtitleCoverCrop?
+        let remote: URL?
+        let mode: DLsiteCoverMode
+        let account: String?
+        let nasID: String?
     }
     private var request: Request {
-        Request(path: path, size: maxPixels, obscured: privacyEnabled && !showsOriginal, crop: crop)
+        Request(path:path,size:maxPixels,obscured:privacyEnabled && !showsOriginal,crop:crop,
+                remote:privacyEnabled || coverMode == .never ? nil : officialURL,mode:coverMode,
+                account:officialURL == nil ? nil : CatalogCoverLoader.activeAccount(),
+                nasID:nasFallback.map { $0.id+"|"+($0.coverPath?.string ?? "") })
     }
 
     @State private var loaded: Request?
@@ -54,8 +64,18 @@ struct CoverImageView: View {
         }
         .task(id: request) {
             let asked = request
-            guard let path = asked.path else { image = nil; loaded = nil; return }
-            let result = await CoverCache.shared.image(at: path, maxPixels: asked.size, obscured: asked.obscured)
+            var result:UIImage?
+            if let url=asked.remote, asked.account != nil {
+                result=await CatalogCoverLoader.shared.thumbnail(url)
+            }
+            guard !Task.isCancelled else { return }
+            if result == nil,let path=asked.path {
+                result=await CoverCache.shared.image(at:path,maxPixels:asked.size,obscured:asked.obscured)
+            }
+            if result==nil, !privacyEnabled, let folder=nasFallback,!Task.isCancelled,
+               let bytes=try? await NASCatalog.shared.coverData(for:folder) {
+                result=CatalogCoverLoader.decode(bytes)
+            }
             guard !Task.isCancelled else { return }
             if let crop = asked.crop, crop.isValid, let pixels = result?.cgImage,
                let cropped = pixels.cropping(to: crop.rect(width: Double(pixels.width), height: Double(pixels.height))) {

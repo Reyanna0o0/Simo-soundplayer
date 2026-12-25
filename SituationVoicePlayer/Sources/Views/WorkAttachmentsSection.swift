@@ -6,6 +6,7 @@ struct WorkAttachmentRowView: View {
     let work: WorkRecord
     let store: LibraryStore
     @EnvironmentObject private var player: PlayerController
+    @State private var remote: NASAttachmentLocation?
     @State private var preview: AttachmentPreview?
     @State private var videoPreview: WorkVideoPreviewController?
     @State private var confirmRemoval = false
@@ -20,8 +21,14 @@ struct WorkAttachmentRowView: View {
 
     var body: some View {
         let file = record.attachment
+        let isRemote = work.folderPath.hasPrefix("network-work:") && record.assetRelativePath == nil
         HStack(spacing: 0) {
             Button {
+                if isRemote {
+                    do { remote = try store.nasLocation(record, in: work) }
+                    catch { errorMessage = error.localizedDescription }
+                    return
+                }
                 if file.kind == .video {
                     let items = store.queueItems(for: work)
                     guard let index = items.firstIndex(where: { $0.attachmentID == record.id }) else { return }
@@ -31,7 +38,6 @@ struct WorkAttachmentRowView: View {
                 }
                 do {
                     let opened = try store.openAttachment(record, in: work)
-                    if file.kind == .video { videoPreview = WorkVideoPreviewController(url: opened.url, playback: player) }
                     preview = AttachmentPreview(url: opened.url, lease: opened.lease)
                 } catch { errorMessage = error.localizedDescription }
             } label: {
@@ -39,7 +45,7 @@ struct WorkAttachmentRowView: View {
                     Image(systemName: file.kind.iconName).frame(width: 28).foregroundStyle(AppTheme.textStyle(.tint, AppTheme.emphasisIcon))
                     VStack(alignment: .leading, spacing: 3) {
                         Text(file.fileName).font(.subheadline).foregroundStyle(AppTheme.primaryText).lineLimit(2)
-                        Text("\(file.kind.title) · \(ByteCountFormatter.string(fromByteCount: file.byteCount, countStyle: .file))")
+                        Text(isRemote ? "\(file.kind.title) · NAS" : "\(file.kind.title) · \(ByteCountFormatter.string(fromByteCount: file.byteCount, countStyle: .file))")
                             .font(.caption).foregroundStyle(AppTheme.secondaryText)
                         if file.relativePath != file.fileName {
                             Text(file.relativePath).font(.caption2).lineLimit(1).truncationMode(.middle).foregroundStyle(AppTheme.secondaryText)
@@ -50,8 +56,10 @@ struct WorkAttachmentRowView: View {
                 }
             }
             .accessibilityIdentifier("attachment-\(file.relativePath)")
-            MediaFileLinkButton(mediaID: .attachment(record.id), name: file.fileName, work: work,
-                store: store, cache: store.fileLinkStatus) { showIndividualRelink = true }
+            if !isRemote {
+                MediaFileLinkButton(mediaID: .attachment(record.id), name: file.fileName, work: work,
+                    store: store, cache: store.fileLinkStatus) { showIndividualRelink = true }
+            }
             Menu {
                 if store.supportsIndividualFileRelinking(work) {
                     Button("重新关联这个文件…", systemImage: "link") { showIndividualRelink = true }
@@ -77,7 +85,10 @@ struct WorkAttachmentRowView: View {
                 catch { errorMessage = error.localizedDescription }
             }
             Button("取消", role: .cancel) {}
-        } message: { Text("保留文件 App 中的原文件。") }
+        } message: { Text(isRemote ? L10n.text("保留 NAS 上的原文件。") : L10n.text("保留文件 App 中的原文件。")) }
+        .sheet(item: $remote) { item in
+            NASTemporaryPreview(source: item.source, entry: item.entry, attachmentID: record.id, readingPositions: store.readingPositions)
+        }
         .sheet(item: $preview, onDismiss: {
             videoPreview?.close()
             videoPreview = nil

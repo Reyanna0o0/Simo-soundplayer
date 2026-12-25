@@ -83,7 +83,13 @@ extension LibraryStore {
         return result.mapValues { $0.sorted { NaturalSort.compare($0.relativePath, $1.relativePath) } }
     }
 
-    func refreshAttachments(for work: WorkRecord) async throws {
+    func refreshAttachments(for work: WorkRecord, rescan: Bool = false) async throws {
+        if work.folderPath.hasPrefix("network-work:") {
+            if sources.contains(where: { $0.id == work.sourceID && [.smb, .webdav].contains($0.type) }) {
+                try await refreshNASAttachments(for: work, rescan: rescan)
+            }
+            return
+        }
         let expectedRelinkRevision = fileRelinkRevision
         guard let repository else { throw LibraryEditingError.unavailable }
         guard let source = attachmentSource(for: work) else {

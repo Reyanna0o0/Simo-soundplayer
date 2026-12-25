@@ -11,11 +11,29 @@ import Foundation
 /// - 时间一律存**毫秒整数**，避免时区/浮点问题
 public enum Schema {
 
-    public static let currentVersion = 28
+    public static let currentVersion = 29
 
     public static var migrations: [Migration] {
-        [migration1, migration2, migration3, migration4, migration5, migration6, migration7, migration8, migration9, migration10, migration11, migration12, migration13, migration14, migration15, migration16, migration17, migration18, migration19, migration20, migration21, migration22, migration23, migration24, migration25, migration26, migration27, migration28]
+        [migration1, migration2, migration3, migration4, migration5, migration6, migration7, migration8, migration9, migration10, migration11, migration12, migration13, migration14, migration15, migration16, migration17, migration18, migration19, migration20, migration21, migration22, migration23, migration24, migration25, migration26, migration27, migration28, migration29]
     }
+
+    static let migration29 = Migration(version: 29, sql: """
+    \(CatalogTagRegistry.schemaSQL)
+    CREATE TABLE catalog_link (
+        work_id INTEGER PRIMARY KEY REFERENCES work(id) ON DELETE CASCADE,
+        edition TEXT NOT NULL CHECK(length(edition)>0)
+    );
+    CREATE INDEX catalog_link_edition ON catalog_link(edition);
+    CREATE TABLE catalog_favorite (
+        edition TEXT NOT NULL,
+        group_id INTEGER NOT NULL REFERENCES favorite_group(id) ON DELETE CASCADE,
+        PRIMARY KEY(edition,group_id)
+    );
+    CREATE TABLE catalog_wanted (edition TEXT PRIMARY KEY NOT NULL);
+    CREATE TRIGGER catalog_code_changed AFTER UPDATE OF rj_code_override ON work
+    WHEN NEW.rj_code_override IS NOT OLD.rj_code_override
+    BEGIN DELETE FROM catalog_link WHERE work_id=NEW.id; END;
+    """)
 
     static let migration28 = Migration(version: 28, sql: """
     CREATE TABLE media_file_link (

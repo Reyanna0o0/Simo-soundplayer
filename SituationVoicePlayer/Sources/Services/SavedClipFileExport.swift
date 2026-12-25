@@ -70,7 +70,9 @@ final class SavedClipFileExport: Identifiable, @unchecked Sendable {
         if format == .wav, estimated >= Double(UInt32.max) { throw SavedClipExportError.tooLarge }
         try FileManager.default.createDirectory(at: temporaryRoot, withIntermediateDirectories: true)
         let space = try temporaryRoot.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey])
-        if let free = availableBytes ?? space.volumeAvailableCapacityForImportantUsage ?? space.volumeAvailableCapacity.map(Int64.init),
+        let volumeFree = [space.volumeAvailableCapacityForImportantUsage, space.volumeAvailableCapacity.map(Int64.init)]
+            .compactMap { $0 }.max()
+        if let free = availableBytes ?? volumeFree,
            Double(free) < estimated + 10_485_760 { throw SavedClipExportError.insufficientSpace }
         let directory = temporaryRoot.appendingPathComponent("SimoClipExports", isDirectory: true)
             .appendingPathComponent(UUID().uuidString, isDirectory: true)

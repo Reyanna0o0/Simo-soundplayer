@@ -135,6 +135,8 @@ public struct WorkRecord: Identifiable, Equatable, Hashable, Sendable {
     /// 多位声优分别保存；旧记录保持为一个名字，不猜测名字里的分隔符。
     public var seiyuuNames: [String] = []
     public var coverPath: String?
+    /// Display-only account artwork. Never persist a remote URL as a local file path.
+    public var dlsiteCoverURL: URL?
     public var coverAssetPath: String?
     public var playerCoverMode: PlayerCoverMode = .original
     public var folderPath: String

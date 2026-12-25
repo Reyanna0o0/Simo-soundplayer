@@ -7,24 +7,19 @@ struct PlaylistCaptureControls: View {
     @EnvironmentObject private var player: PlayerController
     @State private var status: String?
     var body: some View {
-        if let item = player.currentItem, !item.isSavedClip {
-            if item.isNetworkAudio {
-                Text("网络试听暂不支持摘选和音频导出，需要完整本地文件。")
-                    .font(.caption).foregroundStyle(AppTheme.secondary)
-                    .accessibilityIdentifier("networkLocalFileRequired")
-            } else {
+        if let item = player.currentItem, !item.isSavedClip, !item.isVideo {
             VStack(spacing: 4) {
                 HStack(spacing: 12) {
                     if let start = player.clipStartMS {
                         Button {
                             let end = player.capturePositionMS
-                            guard end > start else { return }
+                            guard player.canCaptureClip, end > start else { return }
                             onClipRequest(SubtitleClipDraft(item: item, durationMS: player.durationMS,
-                                startMS: start, endMS: end))
+                                startMS: start, endMS: end, networkIdentity: player.clipPlaybackIdentity))
                         } label: {
                             Label { Text("标记终点") } icon: { DecorativeSymbol(name: "scissors") }
                         }
-                        .disabled(player.positionMS <= start)
+                        .disabled(!player.canCaptureClip || player.positionMS <= start)
                         .accessibilityIdentifier("saveClip")
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("标记终点")
@@ -42,7 +37,7 @@ struct PlaylistCaptureControls: View {
                         } label: {
                             Label { Text("标记起点") } icon: { DecorativeSymbol(name: "scissors") }
                         }
-                        .disabled(player.durationMS <= 0 || player.positionMS >= player.durationMS)
+                        .disabled(!player.canCaptureClip || player.positionMS >= player.durationMS)
                         .accessibilityIdentifier("markClipStart")
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("标记起点")
@@ -60,7 +55,6 @@ struct PlaylistCaptureControls: View {
             }
             .onChange(of: item.id) { status = nil }
             .onChange(of: savedToken) { status = L10n.text("已保存到摘选") }
-            }
         }
     }
 }

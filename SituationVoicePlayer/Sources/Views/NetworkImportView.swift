@@ -8,6 +8,9 @@ struct NetworkImportView: View {
     @State private var folder = ResourcePath.root
     @State private var entries: [ResourceEntry] = []
     @State private var selected = Set<ResourcePath>()
+    @State private var wholeFolder: NASIndexedWork?
+    @State private var scanTask:Task<Void,Never>?
+    @State private var confirmFolder=false
     @State private var busy = false
     @State private var message: String?
     @State private var importedMessage: String?
@@ -25,15 +28,22 @@ struct NetworkImportView: View {
                 if !folder.components.isEmpty {
                     Button("返回上级", systemImage: "arrow.up") {
                         folder = (try? ResourcePath(folder.components.dropLast().joined(separator: "/"))) ?? .root
-                    }.disabled(busy).accessibilityIdentifier("networkParentDirectory")
+                    }.disabled(busy || scanTask != nil).accessibilityIdentifier("networkParentDirectory")
                 }
                 Text(folder.string.isEmpty ? source.name : folder.string)
                     .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                 if busy { ProgressView("正在读取目录…") }
+                if let scanTask {
+                    ProgressView("正在核对作品文件…")
+                    Button("取消读取") { scanTask.cancel() }
+                } else if source.directHTTPPath == nil && selected.isEmpty && !busy && !entries.isEmpty {
+                    Button("导入整个文件夹",systemImage:"folder.badge.plus") { confirmFolder=true }
+                        .accessibilityIdentifier("networkImportFolder")
+                }
                 Button("刷新", systemImage: "arrow.clockwise") { refreshID = UUID() }
                     .disabled(busy).accessibilityIdentifier("networkRefreshDirectory")
             } footer: {
-                Text("点文件夹进入，勾选音频后作为一个作品导入。只读取当前这一层，不自动递归扫描。")
+                Text("勾选音轨可跨目录导入。点其他文件可查看或分享。要保留整部作品的目录结构，可使用「导入整个文件夹」。")
             }
             Section {
                 ForEach(entries, id: \.path) { entry in
@@ -60,12 +70,14 @@ struct NetworkImportView: View {
                             }.foregroundStyle(AppTheme.primaryText)
                         }.disabled(busy).accessibilityIdentifier("networkFile-\(entry.path.string)")
                             .accessibilityAddTraits(selected.contains(entry.path) ? .isSelected : [])
+                    } else {
+                        NASFileLink(source:source,entry:entry)
                     }
                 }
-                if !busy && entries.filter({ $0.metadata.isDirectory || isAudio($0.path) }).isEmpty {
-                    Text("当前目录没有 MP3、M4A 或 WAV 文件。").foregroundStyle(AppTheme.secondaryText)
+                if !busy && entries.isEmpty {
+                    Text("当前目录没有可浏览的文件。").foregroundStyle(AppTheme.secondaryText)
                 }
-            } header: { Text("文件") }
+            } header: { Text("文件") }.disabled(scanTask != nil)
             if !selected.isEmpty {
                 Section {
                     Text(L10n.text("已选择 \(selected.count) 个音频"))
@@ -79,8 +91,13 @@ struct NetworkImportView: View {
         }
         .appPageBackground().appNavigationColors().navigationTitle(source.name).navigationBarTitleDisplayMode(.inline)
         .task(id: "\(folder.string)|\(refreshID)") { await loadDirectory() }
-        .sheet(isPresented: $showImport) {
-            NetworkImportDetails(source: source, paths: selection, store: store) { library in
+        .onDisappear { scanTask?.cancel() }
+        .confirmationDialog("将当前文件夹作为一部作品？",isPresented:$confirmFolder,titleVisibility:.visible) {
+            Button("核对文件并继续") { inspectFolder() }
+            Button("取消",role:.cancel) {}
+        } message: { Text("会读取此文件夹和所有子目录。请先进入单部作品目录，避免将整个合集作为一部作品。") }
+        .sheet(isPresented: $showImport,onDismiss:{wholeFolder=nil}) {
+            NetworkImportDetails(source: source, paths: wholeFolder?.paths ?? selection, store: store,folder:wholeFolder) { library in
                 selected.removeAll()
                 importedMessage = L10n.text("已导入到\(library.displayName)。来源离线时仍可查看作品资料；音频播放需要连接来源。")
             }
@@ -91,6 +108,28 @@ struct NetworkImportView: View {
         .alert("导入完成", isPresented: Binding(get: { importedMessage != nil }, set: { if !$0 { importedMessage = nil } })) {
             Button("确定", role: .cancel) { importedMessage = nil }
         } message: { Text(importedMessage ?? "") }
+    }
+
+    @MainActor private func inspectFolder() {
+        let root=folder
+        scanTask=Task {
+            defer { scanTask=nil }
+            do {
+                let network=NetworkLibraryService.shared
+                let adapter=try await network.catalogAdapter(for:source)
+                let result=try await NASFolderListing.scan(adapter:adapter,root:root,singleWork:true,
+                    supported:NetworkLibraryService.supportedAudio)
+                try Task.checkCancellation()
+                guard root == folder, network.sources.contains(source), selected.isEmpty else { return }
+                guard let listing=result.folders.first else { message="文件夹中没有可导入的文件。";return }
+                let name=root.components.last ?? source.name
+                wholeFolder=NASIndexedWork(id:UUID().uuidString,sourceID:source.id,revision:source.revision,
+                    folder:root,title:name,rjCode:FolderNameParser.rjCode(from:name),paths:listing.audio,
+                    coverPath:listing.cover,unsupportedCount:listing.unsupportedCount,folderRevision:listing.revision,
+                    trackCheck:listing.audio.isEmpty ? .empty : nil,otherFiles:listing.otherFiles)
+                showImport=true
+            } catch { if !Task.isCancelled { message=NetworkLibraryService.message(for:error) } }
+        }
     }
 
     private func isAudio(_ path: ResourcePath) -> Bool {
@@ -114,7 +153,8 @@ struct NetworkImportView: View {
             } else { result = try await adapter.listChildren(at: requested) }
             try Task.checkCancellation()
             guard folder == requested, loadGeneration == generation else { return }
-            entries = result.sorted {
+            guard NetworkLibraryService.shared.sources.contains(source) else { throw NetworkLibraryError.changedDuringOperation }
+            entries = result.filter { NASFolderListing.isBrowsable($0.path) }.sorted {
                 if $0.metadata.isDirectory != $1.metadata.isDirectory { return $0.metadata.isDirectory }
                 return $0.path.string.localizedStandardCompare($1.path.string) == .orderedAscending
             }
@@ -125,6 +165,7 @@ struct NetworkImportView: View {
 private struct NetworkImportDetails: View {
     let source: NetworkLibrarySource
     let paths: [ResourcePath]
+    let folder: NASIndexedWork?
     @ObservedObject var store: LibraryStore
     let onImported: (MediaLibraryKind) -> Void
     @Environment(\.dismiss) private var dismiss
@@ -137,13 +178,17 @@ private struct NetworkImportDetails: View {
     @State private var message: String?
     @State private var task: Task<Void, Never>?
     @State private var committed = false
+    private let versions: NASVersionSelection
+    @State private var selectedVersion: String?
 
-    init(source: NetworkLibrarySource, paths: [ResourcePath], store: LibraryStore,
+    init(source: NetworkLibrarySource, paths: [ResourcePath], store: LibraryStore, folder: NASIndexedWork? = nil,
          onImported: @escaping (MediaLibraryKind) -> Void) {
-        self.source = source; self.paths = paths; self.store = store; self.onImported = onImported
+        self.source = source; self.paths = paths; self.store = store; self.folder=folder; self.onImported = onImported
         let suggested = paths.count == 1 ? ((paths.first?.components.last ?? "") as NSString).deletingPathExtension
             : paths.first?.components.dropLast().last ?? source.name
-        _title = State(initialValue: suggested)
+        let plan = NASVersionSelection(paths,folder:folder)
+        self.versions = plan
+        _title = State(initialValue: folder?.title ?? suggested)
         _library = State(initialValue: store.currentLibrary)
     }
 
@@ -164,6 +209,9 @@ private struct NetworkImportDetails: View {
                 } footer: {
                     Text("沿用现有媒体库分类；导入后可在作品详情继续编辑资料、分组和顺序。")
                 }
+                if versions.options.count > 0 {
+                    NASVersionSection(plan:versions,selected:$selectedVersion)
+                }
                 if library == .collection {
                     Section {
                         if let cover, let path = WorkAssetImporter.path(for: cover) {
@@ -180,7 +228,9 @@ private struct NetworkImportDetails: View {
                 Section {
                     ForEach(paths, id: \.self) { Text($0.string).font(.subheadline) }
                 } header: { Text(L10n.text("已选音频 · \(paths.count)")) } footer: {
-                    Text("保存作品资料和音频位置，播放时从来源读取。此次导入不会下载完整音频。")
+                    if let folder {
+                        Text("另有 \(folder.otherFiles?.count ?? 0) 个文件可在作品详情浏览。播放或预览时再读取原文件。")
+                    } else { Text("保存作品资料和音频位置，播放时从来源读取。此次导入不会下载完整音频。") }
                 }
                 if busy { Section { ProgressView("正在核对所选音频…") } }
             }
@@ -226,7 +276,7 @@ private struct NetworkImportDetails: View {
             do {
                 _ = try await NetworkLibraryService.shared.importSelection(source: source, paths: paths,
                     title: title, library: library, creatorID: creatorID,
-                    coverAssetPath: library == .collection ? cover : nil)
+                    coverAssetPath: library == .collection ? cover : nil, indexedFolder:folder,manualFolder:true,mainVersion:selectedVersion)
                 if library == .personal { discardCover() }
                 committed = true
                 store.reload(); onImported(library); dismiss()

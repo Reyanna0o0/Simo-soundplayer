@@ -398,5 +398,6 @@ runDirectLinkSuites(h)
 runFormalVideoSuites(h)
 runCallProfileSuites(h)
 runArtworkAndFileLinkSuites(h)
+runCatalogSuites(h)
 
 h.report()

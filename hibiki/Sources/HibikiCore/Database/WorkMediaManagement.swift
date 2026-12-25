@@ -79,6 +79,34 @@ extension LibraryRepository {
                          [.integer(workID), .text(kind)]).compactMap { $0.string("relative_path") })
     }
 
+    /// Network snapshots can be stale or incomplete. Never delete a previously
+    /// attached file, reset its reading position, or resurrect an excluded file.
+    public func addNetworkAttachments(workID: Int64, files: [WorkAttachment]) throws {
+        guard !files.isEmpty else { return }
+        try db.transaction {
+            guard let work = try work(id: workID), work.folderPath.hasPrefix("network-work:"),
+                  try setting("networkFiles." + work.folderPath) != nil else { throw LibraryEditingError.missingWork }
+            var seen = try excludedFiles(workID: workID, kind: "attachment")
+            seen.formUnion(try attachmentRecords(workID: workID).filter { $0.assetRelativePath == nil }.map { $0.attachment.relativePath })
+            var order = try nextMediaOrder(workID: workID)
+            var pending: [(Int64, String)] = []
+            for file in files where seen.insert(file.relativePath).inserted {
+                try insertAttachment(WorkAttachmentRecord(workID: workID, attachment: file), order: order)
+                if let folder = CatalogGrouping.directory(file.relativePath) {
+                    pending.append((db.lastInsertRowID, folder))
+                }
+                order += 1
+            }
+            let keys = try directoryKeys(workID: workID, names: Set(pending.map(\.1)))
+            for (id, folder) in pending {
+                if let key = keys[folder] {
+                    try db.execute("UPDATE work_attachment SET category_key=? WHERE id=? AND work_id=?",
+                                   [.text(key), .integer(id), .integer(workID)])
+                }
+            }
+        }
+    }
+
     public func replaceScannedAttachments(workID: Int64, files: [WorkAttachment]) throws {
         try db.transaction {
             guard try work(id: workID) != nil else { throw LibraryEditingError.missingWork }
@@ -146,7 +174,8 @@ extension LibraryRepository {
         func add(_ category: WorkCategory) {
             // Keep original track order for a v12 library with equal sort_order values.
             let items = (groups.removeValue(forKey: category.key) ?? []).sorted { $0.order < $1.order }
-            if includeEmpty || !items.isEmpty || !category.isBuiltin {
+            let generated = category.key.hasPrefix("custom_folder_") || CatalogGrouping.presets.contains(category.title) || category.title.hasPrefix("版本 · ")
+            if includeEmpty || !items.isEmpty || (!category.isBuiltin && !generated) {
                 sections.append(WorkMediaSection(category: category, items: items))
             }
         }
@@ -264,6 +293,9 @@ extension LibraryRepository {
                            [.integer(work.sourceID), .text(work.folderRelativePath)])
             try db.execute("DELETE FROM playlist_entry WHERE clip_filename IS NULL AND track_id IN (SELECT id FROM track WHERE work_id = ?)",
                            [.integer(workID)])
+            if work.folderPath.hasPrefix("network-work:") {
+                try db.execute("DELETE FROM app_setting WHERE key=?", [.text("networkFiles." + work.folderPath)])
+            }
             try deleteWork(id: workID)
             return owned
         }

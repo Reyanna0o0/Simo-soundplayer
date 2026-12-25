@@ -15,7 +15,7 @@ struct CollectionWorkListRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            CoverImageView(path: work.resolvedCoverPath ?? work.coverPath)
+            CoverImageView(path: work.resolvedCoverPath ?? work.coverPath, officialURL: work.dlsiteCoverURL)
                 .frame(width: 80, height: 60)
                 .overlay(alignment: .topTrailing) {
                     WorkFileLinkBadge(work: work, store: store).padding(4)

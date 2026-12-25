@@ -45,6 +45,8 @@ final class SubtitlePictureInPictureRenderer {
 
     private struct BackgroundRequest: Equatable {
         let path: String?
+        let officialURL: URL?
+        let account: String?
         let trackID: Int64?
         let revision: UInt
     }
@@ -76,16 +78,22 @@ final class SubtitlePictureInPictureRenderer {
 
     /// Called on source/revision changes, never from the frame timer. Clear the previous
     /// image immediately, then decode and blur away from the main actor.
-    func setBackground(path: String?, trackID: Int64?, revision: UInt = 0, onChange: (() -> Void)? = nil) {
-        let request = BackgroundRequest(path: path, trackID: trackID, revision: revision)
+    func setBackground(path: String?, trackID: Int64?, revision: UInt = 0, officialURL: URL? = nil, onChange: (() -> Void)? = nil) {
+        let remote = DLsiteCoverMode.selected != .never && !UserDefaults.standard.bool(forKey: CoverPrivacy.settingKey) ? officialURL : nil
+        let request = BackgroundRequest(path: path, officialURL: remote, account: remote == nil ? nil : CatalogCoverLoader.activeAccount(),
+                                        trackID: trackID, revision: revision)
         guard request != backgroundRequest else { return }
         backgroundRequest = request
         backgroundTask?.cancel(); backgroundTask = nil
         backgroundImage = nil
         backgroundRevision &+= 1
-        guard let path, trackID != nil else { return }
+        guard path != nil || remote != nil, trackID != nil else { return }
         backgroundTask = Task { [weak self] in
-            let image = await SubtitlePiPBackgroundCache.shared.image(at: path)
+            var image: CGImage?
+            if let remote, let thumb = await CatalogCoverLoader.shared.thumbnail(remote)?.cgImage {
+                image = await SubtitlePiPBackgroundCache.shared.blurred(thumb)
+            }
+            if image == nil, let path { image = await SubtitlePiPBackgroundCache.shared.image(at: path) }
             guard let self, !Task.isCancelled, self.backgroundRequest == request else { return }
             self.backgroundImage = image.map { UIImage(cgImage: $0) }
             self.backgroundLoadCount += 1
@@ -353,11 +361,15 @@ private actor SubtitlePiPBackgroundCache {
             kCGImageSourceThumbnailMaxPixelSize: 256]
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
-        let input = CIImage(cgImage: thumbnail)
-        let blur = input.clampedToExtent().applyingGaussianBlur(sigma: CGFloat(max(thumbnail.width, thumbnail.height)) * 0.08)
-        guard let image = context.createCGImage(blur, from: input.extent) else { return nil }
+        guard let image = blurred(thumbnail) else { return nil }
         images[key] = image; order.append(key)
         if order.count > 3 { images.removeValue(forKey: order.removeFirst()) }
         return image
+    }
+
+    func blurred(_ thumbnail: CGImage) -> CGImage? {
+        let input = CIImage(cgImage: thumbnail)
+        let blur = input.clampedToExtent().applyingGaussianBlur(sigma: CGFloat(max(thumbnail.width, thumbnail.height)) * 0.08)
+        return context.createCGImage(blur, from: input.extent)
     }
 }

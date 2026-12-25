@@ -3,6 +3,17 @@ import Combine
 import Foundation
 import ResourceAccessCore
 
+/// Opt-in development measurements for a single launch. No paths, titles,
+/// identifiers, credentials or error descriptions are ever logged.
+enum NetworkTiming {
+    static let enabled = ProcessInfo.processInfo.environment["SIMO_NETWORK_TIMING"] == "1"
+
+    static func mark(_ event: @autoclosure () -> String) {
+        guard enabled else { return }
+        print("SIMO_TIMING", Int(ProcessInfo.processInfo.systemUptime * 1_000), event())
+    }
+}
+
 /// AVPlayer transport only. PlayerController remains the sole owner of the
 /// audio session, remote commands, queue, sleep timer, progress and statistics.
 @MainActor
@@ -17,9 +28,8 @@ final class NetworkAudioPlaybackEngine {
     }
     struct Resource {
         let adapter: any ResourceAdapter
-        let path: ResourcePath
-        let expectedRevision: ResourceRevision?
-        let validateBinding: @MainActor () throws -> Void
+        let binding: NetworkLibraryService.TrackBinding
+        var path: ResourcePath { binding.reference.path }
     }
     struct IdentityEvidence {
         let sourceID: UUID
@@ -36,13 +46,33 @@ final class NetworkAudioPlaybackEngine {
     private(set) var identityEvidence: IdentityEvidence?
     private(set) var isReady = false
     private(set) var hasFailed = false
+    private(set) var changedFileToken: UUID?
+    private(set) var recoveryChoices: [NASRecoveryChoice] = []
+    var onRelocated: (() -> Void)?
     private var wantsPlayback = false
     private var generation = UUID()
+    private var scanSource: UUID?
+
+    private func updateScanBudget() {
+        guard let source = scanSource, !hasFailed else { return }
+        if !isReady || isSeeking || (wantsPlayback && player.timeControlStatus != .playing) {
+            NASReadBudget.shared.update(.buffering, source: source, session: generation)
+        } else if wantsPlayback {
+            NASReadBudget.shared.update(.playing, source: source, session: generation)
+        } else {
+            NASReadBudget.shared.end(generation)
+        }
+    }
+
     private var preparation: Task<Void, Never>?
     private var preparationTimeout: Task<Void, Never>?
     private var seekTimeout: Task<Void, Never>?
     private var seekQueue = NetworkSeekQueue()
     private var bridge: NetworkResourceLoader?
+    private var verifiedCopy: VerifiedAudioCopy?
+    private var verificationPercent: Int?
+    var onVerification: ((Int?) -> Void)?
+    private var lastPreparationProgress = ContinuousClock.now
     private var status: NSKeyValueObservation?
     private var playbackStatus: NSKeyValueObservation?
     private var protection: AnyCancellable?
@@ -73,8 +103,36 @@ final class NetworkAudioPlaybackEngine {
         player.audiovisualBackgroundPlaybackPolicy = .continuesIfPossible
         protection = SpeakerProtection.shared.$isMuted.sink { [weak self] value in self?.player.isMuted = value }
         playbackStatus = player.observe(\.timeControlStatus, options: [.new]) { [weak self] _, _ in
-            Task { @MainActor in self?.onStateChanged?() }
+            Task { @MainActor in
+                guard let self else { return }
+                // Some iOS versions deliver the notification without a newValue.
+                NetworkTiming.mark("state \(self.player.timeControlStatus.rawValue)")
+                self.updateScanBudget()
+                self.onStateChanged?()
+            }
         }
+    }
+
+    private func verificationProgress(_ received: Int64, _ total: Int64, token: UUID) throws {
+        guard generation == token, !hasFailed else { throw CancellationError() }
+        lastPreparationProgress = .now
+        let percent = Int(Double(received) / Double(total) * 100)
+        if percent != verificationPercent {
+            verificationPercent = percent
+            onVerification?(percent)
+        }
+    }
+
+    private func clearVerification() {
+        guard verificationPercent != nil else { return }
+        verificationPercent = nil
+        onVerification?(nil)
+    }
+
+    func cancelVerification() {
+        guard verificationPercent != nil else { return }
+        fail(ResourceAccessError.cancelled, message: InterfaceLocalization.text(
+            "已取消核对，原关联和续播位置已保留。可重新连接后继续核对。"))
     }
 
     /// Always prepares paused. Resolution is repeated for a reconnect, so changed
@@ -82,46 +140,163 @@ final class NetworkAudioPlaybackEngine {
     func load(previous: IdentityEvidence? = nil,
               resolve: @escaping @MainActor () async throws -> Resource) {
         stop()
+        NetworkTiming.mark("load")
         let token = generation
+        lastPreparationProgress = .now
         preparationTimeout = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 30_000_000_000)
-            guard !Task.isCancelled, let self, self.generation == token, !self.isReady else { return }
-            self.fail(ResourceAccessError.timedOut)
+            // Time out a stalled read, not a large file that is still advancing.
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(2))
+                guard !Task.isCancelled, let self, self.generation == token, !self.isReady else { return }
+                if self.lastPreparationProgress.duration(to: .now) >= .seconds(30) {
+                    self.fail(ResourceAccessError.timedOut)
+                    return
+                }
+            }
         }
         preparation = Task { [weak self] in
             do {
-                let resource = try await resolve()
+                var resource = try await resolve()
                 try Task.checkCancellation()
-                let metadata = try await resource.adapter.metadata(at: resource.path)
-                try Task.checkCancellation()
-                try resource.validateBinding()
-                if let expected = resource.expectedRevision, expected.match(metadata.revision) == .different {
-                    throw ResourceAccessError.resourceChanged
+                guard self?.generation == token, self?.hasFailed == false else { return }
+                self?.scanSource = resource.adapter.connection.id
+                self?.updateScanBudget()
+                let service = NetworkLibraryService.shared
+                let metadata: ResourceMetadata
+                var verified: VerifiedAudioCopy?
+                var relocated = false
+                do {
+                    metadata = try await resource.adapter.metadata(at: resource.path)
+                } catch ResourceAccessError.notFound {
+                    try Task.checkCancellation()
+                    let old = resource.binding.reference
+                    if let previous {
+                        guard previous.sourceID == resource.adapter.connection.id,
+                              previous.endpoint == resource.adapter.connection.endpoint,
+                              previous.path == resource.path, previous.revision == old.expectedRevision
+                        else { throw ResourceAccessError.resourceChanged }
+                    }
+                    let choices = try await service.recoveryChoices(resource.binding, adapter:resource.adapter)
+                    try Task.checkCancellation()
+                    guard let self, self.generation == token, !self.hasFailed else { return }
+                    guard !choices.isEmpty else { throw ResourceAccessError.notFound }
+                    self.recoveryChoices = choices
+                    guard choices.count==1, let candidate=choices.first,
+                          let digest=AudioRevisionCheck.digest(old.verifiedSHA256 ?? old.expectedRevision?.contentHash)
+                    else {
+                        self.fail(ResourceAccessError.notFound, message:InterfaceLocalization.text(
+                            "原音轨已移走。找到可能的新位置，请核对后重新关联。"))
+                        return
+                    }
+                    let actual=try await resource.adapter.metadata(at:candidate.path)
+                    guard actual.size==candidate.bytes, !actual.isDirectory,
+                          actual.revision.modifiedAt != nil, actual.revision.size==actual.size else {
+                        throw ResourceAccessError.notFound
+                    }
+                    do {
+                        verified=try await AudioRevisionCheck.verify(digest,adapter:resource.adapter,path:candidate.path,
+                            candidate:actual) { [weak self] done,total in
+                            guard let self else { throw CancellationError() }
+                            try await self.verificationProgress(done,total,token:token)
+                        }
+                    } catch ResourceAccessError.resourceChanged {
+                        self.fail(ResourceAccessError.notFound,message:InterfaceLocalization.text(
+                            "候选文件与原音轨的内容不一致，已保留原关联。"))
+                        return
+                    }
+                    let updated=try await service.relocate(candidate,adapter:resource.adapter,metadata:actual,proof:digest) {
+                        self.generation == token && !self.hasFailed
+                    }
+                    try Task.checkCancellation()
+                    guard self.generation==token, !self.hasFailed else { return }
+                    self.clearVerification()
+                    self.recoveryChoices=[]
+                    self.onRelocated?()
+                    resource=Resource(adapter:resource.adapter,binding:updated)
+                    metadata=actual
+                    relocated=true
+                    NetworkTiming.mark("relocated")
                 }
-                if let previous {
+                try Task.checkCancellation()
+
+                let binding = resource.binding
+                let ref = binding.reference
+                try service.validate(binding)
+                let plan = AudioRevisionCheck.plan(expected: ref.expectedRevision, byteCount: ref.byteCount,
+                    savedDigest: ref.verifiedSHA256, current: metadata)
+                if let previous, !relocated {
                     let sameLocation = previous.sourceID == resource.adapter.connection.id
                         && previous.endpoint == resource.adapter.connection.endpoint && previous.path == resource.path
                     let match = sameLocation ? previous.revision.match(metadata.revision)
                         : previous.revision.contentMatchAcrossLocations(metadata.revision)
-                    guard sameLocation ? match != .different : match == .same else {
+                    // Reconnect may still carry the old timestamp. Only this
+                    // exact version at this same location may use its proof.
+                    let verifyingOld = sameLocation && previous.revision == ref.expectedRevision && plan != .ordinary
+                    guard sameLocation ? match != .different || verifyingOld : match == .same else {
                         throw ResourceAccessError.resourceChanged
                     }
+                }
+                switch plan {
+                case .review:
+                    guard let self, self.generation == token else { return }
+                    if let old = ref.expectedRevision, old.size == metadata.size,
+                       old.modifiedAt != metadata.revision.modifiedAt,
+                       ref.verifiedSHA256 == nil, old.contentHash == nil {
+                        self.fail(ResourceAccessError.resourceChanged, message: InterfaceLocalization.text(
+                            "修改时间已改变，缺少原文件的完整校验记录。请核对当前文件，原播放位置已保留。"))
+                    } else {
+                        self.fail(ResourceAccessError.resourceChanged)
+                    }
+                    return
+                case .refresh:
+                    try Task.checkCancellation()
+                    guard self?.generation == token, self?.hasFailed == false else { return }
+                    try service.saveVerified(binding, revision: metadata.revision, digest: metadata.revision.contentHash)
+                    NetworkTiming.mark("verified server")
+                case .compare(let digest):
+                    NetworkTiming.mark("verify start")
+                    verified = try await AudioRevisionCheck.verify(digest, adapter: resource.adapter,
+                        path: resource.path, candidate: metadata) { [weak self] done, total in
+                        guard let self else { throw CancellationError() }
+                        try await self.verificationProgress(done, total, token: token)
+                    }
+                    try Task.checkCancellation()
+                    guard let self, self.generation == token, !self.hasFailed else { return }
+                    try service.saveVerified(binding, revision: metadata.revision, digest: digest)
+                    self.clearVerification()
+                    NetworkTiming.mark(verified == nil ? "verified stream" : "verified copy")
+                case .ordinary:
+                    break
                 }
                 guard let self, self.generation == token, !self.hasFailed else { return }
                 self.identityEvidence = IdentityEvidence(sourceID: resource.adapter.connection.id,
                     endpoint: resource.adapter.connection.endpoint, path: resource.path, revision: metadata.revision)
-                let bridge = try NetworkResourceLoader(adapter: resource.adapter, path: resource.path, metadata: metadata,
-                    onBytes: { _ in }, onFailure: { [weak self] error in
-                        Task { @MainActor in
-                            guard let self, self.generation == token else { return }
-                            // An invalidated or canceled individual loader request is
-                            // not a transport failure for the replacement item.
-                            if !(error is CancellationError) { self.fail(error) }
-                        }
-                    })
-                self.bridge = bridge
-                let asset = AVURLAsset(url: bridge.url)
-                asset.resourceLoader.setDelegate(bridge, queue: bridge.queue)
+                let asset: AVURLAsset
+                if let verified {
+                    self.verifiedCopy = verified
+                    asset = AVURLAsset(url: verified.url)
+                } else {
+                    let learn = plan == .ordinary && ref.verifiedSHA256 == nil && ref.expectedRevision == metadata.revision
+                    let bridge = try NetworkResourceLoader(adapter: resource.adapter, path: resource.path, metadata: metadata,
+                        collector: learn ? AudioDigestCollector(revision: metadata.revision) : nil,
+                        onDigest: { [weak self] hash in
+                            Task { @MainActor in
+                                guard let self, self.generation == token, !self.hasFailed else { return }
+                                do {
+                                    try NetworkLibraryService.shared.saveVerified(binding, revision: metadata.revision, digest: hash)
+                                    NetworkTiming.mark("baseline saved")
+                                } catch { /* Learning is optional. Never interrupt playback on a stale write. */ }
+                            }
+                        }, onBytes: { _ in }, onFailure: { [weak self] error in
+                            Task { @MainActor in
+                                guard let self, self.generation == token else { return }
+                                if !(error is CancellationError) { self.fail(error) }
+                            }
+                        })
+                    self.bridge = bridge
+                    asset = AVURLAsset(url: bridge.url)
+                    asset.resourceLoader.setDelegate(bridge, queue: bridge.queue)
+                }
                 let item = AVPlayerItem(asset: asset)
                 item.preferredForwardBufferDuration = Self.configuredForwardBufferSeconds
                 self.status = item.observe(\.status, options: [.initial, .new]) { [weak self] _, _ in
@@ -131,6 +306,7 @@ final class NetworkAudioPlaybackEngine {
                     forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { [weak self] _ in
                     Task { @MainActor in
                         guard let self, self.generation == token, self.wantsPlayback, !self.hasFailed else { return }
+                        NASReadBudget.shared.end(token)
                         self.onFinished?()
                     }
                 })
@@ -141,6 +317,12 @@ final class NetworkAudioPlaybackEngine {
                         self.fail(ResourceAccessError.temporarilyUnavailable)
                     }
                 })
+                if NetworkTiming.enabled {
+                    self.notifications.append(NotificationCenter.default.addObserver(
+                        forName: .AVPlayerItemPlaybackStalled, object: item, queue: .main) { _ in
+                        NetworkTiming.mark("stalled")
+                    })
+                }
                 self.player.replaceCurrentItem(with: item)
             } catch is CancellationError {} catch {
                 guard let self, self.generation == token else { return }
@@ -155,15 +337,25 @@ final class NetworkAudioPlaybackEngine {
         else if item.status == .readyToPlay, !isReady {
             isReady = true
             preparationTimeout?.cancel(); preparationTimeout = nil
+            NetworkTiming.mark("ready")
             onReady?(durationMS)
+            updateScanBudget()
             onStateChanged?()
         }
     }
 
+    func prepareForSeek() {
+        guard scanSource != nil, !hasFailed else { return }
+        NASReadBudget.shared.prepareForSeek(generation)
+        NetworkTiming.mark("drag")
+    }
+
     func seek(to milliseconds: Int, playing: Bool) {
         guard isReady, !hasFailed else { return }
+        NetworkTiming.mark("seek \(milliseconds) playing \(playing)")
         wantsPlayback = playing
         seekQueue.enqueue(milliseconds)
+        updateScanBudget()
         player.pause()
         onStateChanged?()
         drainSeek()
@@ -179,7 +371,9 @@ final class NetworkAudioPlaybackEngine {
                 self.seekTimeout?.cancel(); self.seekTimeout = nil
                 if self.seekQueue.pending != nil { self.drainSeek(); return }
                 guard completed else { self.fail(ResourceAccessError.temporarilyUnavailable); return }
+                NetworkTiming.mark("positioned \(self.positionMS)")
                 self.applyIntent()
+                self.updateScanBudget()
                 self.onStateChanged?()
             }
         }
@@ -194,6 +388,7 @@ final class NetworkAudioPlaybackEngine {
 
     func pause() {
         wantsPlayback = false
+        updateScanBudget()
         player.pause()
         onStateChanged?()
     }
@@ -205,26 +400,40 @@ final class NetworkAudioPlaybackEngine {
     }
 
     func stop() {
+        NASReadBudget.shared.end(generation)
+        scanSource = nil
+        recoveryChoices=[]
         generation = UUID()
         preparation?.cancel(); preparation = nil
         preparationTimeout?.cancel(); preparationTimeout = nil
         seekTimeout?.cancel(); seekTimeout = nil
         seekQueue.invalidate()
-        wantsPlayback = false; isReady = false; hasFailed = false
+        wantsPlayback = false; isReady = false; hasFailed = false; changedFileToken = nil
         status?.invalidate(); status = nil
         notifications.forEach(NotificationCenter.default.removeObserver); notifications.removeAll()
         player.pause(); player.currentItem?.cancelPendingSeeks(); player.replaceCurrentItem(with: nil)
         bridge?.invalidate(); bridge = nil
+        verifiedCopy = nil
+        clearVerification()
         identityEvidence = nil
     }
 
-    private func fail(_ error: Error) {
+    private func fail(_ error: Error, message: String? = nil) {
         guard !hasFailed else { return }
         hasFailed = true; wantsPlayback = false
+        clearVerification()
+        verifiedCopy = nil
+        NASReadBudget.shared.end(generation)
+        switch error {
+        case ResourceAccessError.resourceChanged, NetworkLoaderFailure.changedResource:
+            changedFileToken = UUID()
+        default: changedFileToken = nil
+        }
         preparation?.cancel(); preparationTimeout?.cancel(); seekTimeout?.cancel()
         // Retain the latest requested seek until PlayerController saves the recovery
         // target; cancel callbacks may return asynchronously after this notification.
-        onFailure?(Self.failureMessage(error))
+        NetworkTiming.mark(changedFileToken == nil ? "error" : "changed")
+        onFailure?(message ?? Self.failureMessage(error))
         seekQueue.invalidate()
         player.pause(); player.currentItem?.cancelPendingSeeks(); bridge?.invalidate()
         onStateChanged?()
@@ -239,7 +448,7 @@ final class NetworkAudioPlaybackEngine {
         case ResourceAccessError.notFound:
             return InterfaceLocalization.text("网络文件已移动或不存在，当前音轨和位置已保留。")
         case ResourceAccessError.resourceChanged, NetworkLoaderFailure.changedResource:
-            return InterfaceLocalization.text("网络文件内容或来源已变化，未自动继承原播放位置。请重新选择来源。")
+            return InterfaceLocalization.text("网络文件信息或来源与原记录不一致。请核对当前文件，原播放位置已保留。")
         case ResourceAccessError.timedOut:
             return InterfaceLocalization.text("网络读取或定位超时，当前位置已保留，可检查网络后重新连接。")
         default:
@@ -249,6 +458,7 @@ final class NetworkAudioPlaybackEngine {
     }
 
     deinit {
+        NASReadBudget.shared.end(generation)
         preparation?.cancel(); preparationTimeout?.cancel(); seekTimeout?.cancel()
         status?.invalidate(); playbackStatus?.invalidate()
         notifications.forEach(NotificationCenter.default.removeObserver)

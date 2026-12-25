@@ -447,7 +447,8 @@ public final class LibraryRepository {
     /// 用户资料与扫描资料分列，留空也视为明确的手动选择。
     public func updateWorkMetadata(workID: Int64, title: String? = nil, rjCode: String? = nil, circleName: String,
                                    seiyuuNames: [String], cover: WorkCoverUpdate = .unchanged,
-                                   playerCoverMode: PlayerCoverMode? = nil) throws {
+                                   playerCoverMode: PlayerCoverMode? = nil,
+                                   displayed: WorkRecord? = nil, restoreFields: Set<String> = []) throws {
         let title = title?.trimmingCharacters(in: .whitespacesAndNewlines)
         if let title, title.isEmpty { throw LibraryEditingError.blankTitle }
         let rj = rjCode.map { input -> String in
@@ -472,12 +473,34 @@ public final class LibraryRepository {
                 }
                 coverPath = relative
             }
+            let previous = try db.query("SELECT title_override,circle_name_override,seiyuu_names_override FROM work WHERE id=?",
+                                        [.integer(workID)]).first
+            let circle = circleName.trimmingCharacters(in: .whitespacesAndNewlines)
+            func value(_ field:String, _ proposed:String?, changed:Bool) -> String? {
+                if restoreFields.contains(field) { return nil }
+                return changed ? proposed : previous?.string(field)
+            }
+            let changedTitle = title != nil && (displayed == nil || displayed?.title != title)
+            let titleValue = value("title_override", title, changed:changedTitle)
+            let circleValue = value("circle_name_override",circle,changed:displayed == nil || circle != (displayed?.circleName ?? ""))
+            let actorChanged = displayed == nil || names != displayed?.seiyuuNames
+            let actorValue: String?
+            if restoreFields.contains("seiyuu_names_override") {
+                actorValue = try setting("catalog.importActors.\(workID)")
+            } else {
+                actorValue = value("seiyuu_names_override",encoded,changed:actorChanged)
+                if actorChanged {
+                    try db.execute("DELETE FROM app_setting WHERE key=?", [.text("catalog.importActors.\(workID)")])
+                }
+            }
+            let unchangedCode = rj == existing.rjCode || (rj == "" && existing.rjCode == nil) ||
+                (displayed != nil && rj == (displayed?.rjCode ?? ""))
             try db.execute("""
-                UPDATE work SET title_override = COALESCE(?, title_override), rj_code_override = COALESCE(?, rj_code_override), circle_name_override = ?,
+                UPDATE work SET title_override = ?, rj_code_override = COALESCE(?, rj_code_override), circle_name_override = ?,
                     seiyuu_names_override = ?, cover_asset_path = ?, updated_at = ? WHERE id = ?
-                """, [.optional(title), .optional(rj == existing.rjCode || (rj == "" && existing.rjCode == nil) ? nil : rj), .text(circleName.trimmingCharacters(in: .whitespacesAndNewlines)),
-                      .text(encoded), .optional(coverPath), SQLValue(Date()), .integer(workID)])
-            if let title, title != existing.title {
+                """, [.optional(titleValue), .optional(unchangedCode ? nil : rj), .optional(circleValue),
+                      .optional(actorValue), .optional(coverPath), SQLValue(Date()), .integer(workID)])
+            if let title, changedTitle || restoreFields.contains("title_override") {
                 // Keep the latest name on independent clips even if their source is later removed.
                 try db.execute("""
                     UPDATE playlist_entry SET work_title = ?
@@ -577,7 +600,7 @@ public final class LibraryRepository {
     public func categories(workID: Int64) throws -> [WorkCategory] {
         let custom = try customCategories(workID: workID)
         var list = WorkCategory.builtins + [.attachments]
-        let settings = try db.query("SELECT category_title_overrides, category_order FROM work WHERE id = ?", [.integer(workID)]).first
+        let settings = try db.query("SELECT category_title_overrides, category_order, folder_path FROM work WHERE id = ?", [.integer(workID)]).first
         let titles = settings?.string("category_title_overrides").flatMap {
             try? JSONDecoder().decode([String: String].self, from: Data($0.utf8))
         } ?? [:]
@@ -593,6 +616,11 @@ public final class LibraryRepository {
         }
         for index in list.indices where list[index].isBuiltin {
             if let title = titles[list[index].key] { list[index].title = title }
+        }
+        if settings?.string("folder_path")?.hasPrefix("network-work:") == true {
+            // Existing assignments and renamed groups remain accessible.
+            list.removeAll { ($0.key == "voiceMessage" || $0.key == "soundEffect") &&
+                !usedKeys.contains($0.key) && titles[$0.key] == nil }
         }
         let json = settings?.string("category_order")
         let saved = json.flatMap { try? JSONDecoder().decode([String].self, from: Data($0.utf8)) } ?? []
@@ -673,7 +701,7 @@ public final class LibraryRepository {
         }
     }
 
-    private func saveCustomCategories(workID: Int64, _ categories: [WorkCategory]) throws {
+    func saveCustomCategories(workID: Int64, _ categories: [WorkCategory]) throws {
         try db.execute(
             "UPDATE work SET custom_categories = ?, updated_at = ? WHERE id = ?",
             [.optional(CustomCategoryCodec.encode(categories)), SQLValue(Date()), .integer(workID)]

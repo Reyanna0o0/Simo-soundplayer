@@ -4,7 +4,7 @@ import ResourceAccessCore
 import UniformTypeIdentifiers
 
 /// AVPlayer byte bridge owned by the formal playback session. It does not implement a persistent cache.
-/// Our payload buffers are at most two 128 KiB reads; AVFoundation and the SMB
+/// Our payload buffers are at most two 512 KiB reads; AVFoundation and the SMB
 /// SDK manage additional buffers. An SDK read may finish after cancellation.
 final class NetworkResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @unchecked Sendable {
     static let scheme = "sumo-network-audio"
@@ -14,9 +14,12 @@ final class NetworkResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @unc
     private let path: ResourcePath
     private let metadata: ResourceMetadata
     private let contentType: String
+    private let collector: AudioDigestCollector?
+    private let onDigest: @Sendable (String) -> Void
     private let onBytes: @Sendable (Int64) -> Void
     private let onFailure: @Sendable (Error) -> Void
-    private let chunkSize = 128 * 1_024
+    private let firstChunkSize = 128 * 1_024
+    private let sequentialChunkSize = 512 * 1_024
     private let maximumWorkers = 2
     private var cumulativeBytes: Int64 = 0
     private var activeWorkers = 0
@@ -35,10 +38,14 @@ final class NetworkResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @unc
     }
 
     init(adapter: any ResourceAdapter, path: ResourcePath, metadata: ResourceMetadata,
+         collector: AudioDigestCollector? = nil,
+         onDigest: @escaping @Sendable (String) -> Void = { _ in },
          onBytes: @escaping @Sendable (Int64) -> Void,
          onFailure: @escaping @Sendable (Error) -> Void) throws {
         guard !metadata.isDirectory, let size = metadata.size, size > 0 else { throw NetworkLoaderFailure.invalidMetadata }
         self.adapter = adapter; self.path = path; self.metadata = metadata
+        self.collector = collector
+        self.onDigest = onDigest
         self.onBytes = onBytes; self.onFailure = onFailure
         let ext = (path.components.last.map { ($0 as NSString).pathExtension } ?? "").lowercased()
         let byExtension = ext.isEmpty ? nil : UTType(filenameExtension: ext)
@@ -121,9 +128,12 @@ final class NetworkResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @unc
         do {
             while offset < plan.endExclusive {
                 try Task.checkCancellation()
-                let length = plan.nextLength(at: offset, maximum: chunkSize)
-                let chunk = try await adapter.read(at: path, range: ByteRange(offset: offset, length: length),
-                                                   expectedRevision: metadata.revision)
+                // Keep the first response small for format detection and seeking.
+                // Grow only sustained, requested reads to amortize SMB round trips.
+                let limit = offset == plan.start ? firstChunkSize : sequentialChunkSize
+                let length = plan.nextLength(at: offset, maximum: limit)
+                let range = try ByteRange(offset: offset, length: length)
+                let chunk = try await read(range)
                 // Count all successful returned bytes, including rereads. Never call this unique coverage.
                 await countBytes(chunk.data.count)
                 try Task.checkCancellation()
@@ -131,10 +141,25 @@ final class NetworkResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @unc
                 if let total = chunk.totalLength, total != metadata.size { throw NetworkLoaderFailure.changedResource }
                 guard metadata.revision.match(chunk.revision) != .different else { throw NetworkLoaderFailure.changedResource }
                 guard await respond(chunk.data, id: id, token: token) else { throw CancellationError() }
+                // Feed the exact bytes already handed to AVPlayer, off the main
+                // actor. No additional reads for gaps skipped by a seek.
+                if let collector, let hash = await collector.accept(chunk) { onDigest(hash) }
                 offset += Int64(chunk.data.count)
             }
             finish(id: id, token: token, error: nil)
         } catch { finish(id: id, token: token, error: error) }
+    }
+
+    private func read(_ range: ByteRange) async throws -> ResourceChunk {
+        do { return try await adapter.read(at: path, range: range, expectedRevision: metadata.revision) }
+        catch ResourceAccessError.temporarilyUnavailable where adapter.connection.kind != .smb {
+            // Retry only the failed read, without appending partial bytes. The SMB
+            // session already retries a dropped connection once. A changed version
+            // and rejected credentials must always surface to the user.
+            try await Task.sleep(nanoseconds: 250_000_000)
+            try Task.checkCancellation()
+            return try await adapter.read(at: path, range: range, expectedRevision: metadata.revision)
+        }
     }
 
     private func countBytes(_ count: Int) async {
@@ -165,10 +190,13 @@ final class NetworkResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @unc
             if let pending = requests[id], pending.token == token {
                 requests[id] = nil
                 if !pending.request.isCancelled {
-                    if let error { pending.request.finishLoading(with: error) }
-                    else { pending.request.finishLoading() }
+                    if let error {
+                        // Deliver the precise cause before AVPlayer translates it to
+                        // a generic item failure. Superseded requests never poison a seek.
+                        if !(error is CancellationError), !invalidated { onFailure(error) }
+                        pending.request.finishLoading(with: error)
+                    } else { pending.request.finishLoading() }
                 }
-                if let error, !(error is CancellationError), !invalidated { onFailure(error) }
             }
             pump()
         }

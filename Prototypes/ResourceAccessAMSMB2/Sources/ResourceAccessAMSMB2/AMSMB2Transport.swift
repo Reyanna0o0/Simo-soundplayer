@@ -3,11 +3,12 @@ import AMSMB2
 import ResourceAccessCore
 import ResourceAccessSMB
 
-/// Optional real SMB2/3 backend; it is deliberately not linked into the main App/package.
-/// Each operation has its own connection, so cancellation cannot disconnect another source.
+/// An adapter owns one short-lived SMB read session. Writes remain one-shot
+/// and isolated. Diagnostic runs keep the per-operation connect/close trace.
 public struct AMSMB2Transport: SMBTransport {
     public let operationTimeout: TimeInterval
     private let diagnosticSink: SMBDiagnosticSink?
+    private let reads: SMBReadSession<SMB2Manager>?
 
     public init(operationTimeout: TimeInterval = 15, diagnosticSink: SMBDiagnosticSink? = nil) throws {
         guard operationTimeout.isFinite, operationTimeout > 0, operationTimeout <= 120 else {
@@ -15,6 +16,17 @@ public struct AMSMB2Transport: SMBTransport {
         }
         self.operationTimeout = operationTimeout
         self.diagnosticSink = diagnosticSink
+        reads = diagnosticSink == nil ? SMBReadSession(open: { request in
+            let manager = try Self.makeManager(request, timeout: operationTimeout)
+            do {
+                try await manager.connectShare(name: request.configuration.share,
+                                                encrypted: request.configuration.requiresEncryption)
+                return manager
+            } catch {
+                try? await manager.disconnectShare(gracefully: true)
+                throw error
+            }
+        }, close: { manager in try? await manager.disconnectShare(gracefully: true) }) : nil
     }
 
     public func stat(_ request: SMBRequest) async throws -> SMBFileInfo {
@@ -51,26 +63,34 @@ public struct AMSMB2Transport: SMBTransport {
         }
     }
 
+    private static func makeManager(_ request: SMBRequest, timeout: TimeInterval) throws -> SMB2Manager {
+        let credential: URLCredential?
+        let domain: String
+        switch request.credential {
+        case let .usernamePassword(username, password, suppliedDomain):
+            credential = URLCredential(user: username, password: password, persistence: .none)
+            domain = suppliedDomain ?? ""
+        case .bearer: throw SMBTransportError.unsupported
+        case nil: credential = nil; domain = ""
+        }
+        guard let manager = SMB2Manager(url: request.configuration.serverURL, domain: domain, credential: credential) else {
+            throw SMBTransportError.invalidResponse
+        }
+        // The SDK can encode its password. Never archive/encode/log this manager.
+        manager.timeout = timeout
+        return manager
+    }
+
     private func connected<Value: Sendable>(_ request: SMBRequest, operationKind: SMBOperation,
             operation: @Sendable (SMB2Manager, SMBCancellationFlag) async throws -> Value) async throws -> Value {
         let cancellation = SMBCancellationFlag()
         do {
             return try await withTaskCancellationHandler {
                 try Task.checkCancellation()
-                let credential: URLCredential?
-                let domain: String
-                switch request.credential {
-                case let .usernamePassword(username, password, suppliedDomain):
-                    credential = URLCredential(user: username, password: password, persistence: .none)
-                    domain = suppliedDomain ?? ""
-                case .bearer: throw SMBTransportError.unsupported
-                case nil: credential = nil; domain = ""
+                if operationKind != .rename, let reads {
+                    return try await reads.read(request) { try await operation($0, cancellation) }
                 }
-                guard let manager = SMB2Manager(url: request.configuration.serverURL, domain: domain, credential: credential) else {
-                    throw SMBTransportError.invalidResponse
-                }
-                // The SDK can encode its password. Never archive/encode/log this manager.
-                manager.timeout = operationTimeout
+                let manager = try Self.makeManager(request, timeout: operationTimeout)
                 let lifecycle = SMBDiagnosedLifecycle(operation: operationKind, sink: diagnosticSink)
                 return try await lifecycle.run(
                     connect: { try await manager.connectShare(name: request.configuration.share,
@@ -112,12 +132,23 @@ public struct AMSMB2Transport: SMBTransport {
             // The SDK also turns generic service() == -1 into EPERM(1), including
             // protocol/socket failures. Without a verified access-denied status,
             // do not tell the caller that the server rejected its permissions.
-            case Int(EPERM): return .invalidResponse
+            case Int(EPERM):
+                // libsmb2 reports a closed socket as service() == -1 (POSIX 1).
+                // Only match its fixed transport signals with no SMB rejection.
+                let reason = error.userInfo[NSLocalizedDescriptionKey] as? String ?? ""
+                if error.userInfo[SMB2ErrorMetadata.ntStatusKey] == nil &&
+                    (reason.contains("smb2_service: POLLHUP, socket error.") ||
+                     reason.contains("smb2_service: POLLERR, Unknown socket error.") ||
+                     reason.contains("smb2_service: socket error ")) {
+                    return .unavailable
+                }
+                return .invalidResponse
             case Int(ENOENT), Int(ENOTDIR): return .notFound
             case Int(ETIMEDOUT): return .timedOut
             case Int(ECANCELED): return .cancelled
             case Int(ENETDOWN), Int(ENETUNREACH), Int(EHOSTUNREACH), Int(EHOSTDOWN),
-                 Int(ECONNREFUSED), Int(ECONNRESET), Int(ENOTCONN), Int(EPIPE): return .unavailable
+                 Int(ECONNREFUSED), Int(ECONNRESET), Int(ENOTCONN), Int(EPIPE),
+                 Int(ECONNABORTED), Int(ENETRESET), Int(EBADF): return .unavailable
             case Int(ENOTSUP): return .unsupported
             default: return .invalidResponse
             }
@@ -149,4 +180,24 @@ private final class SMBCancellationFlag: @unchecked Sendable {
     private var cancelled = false
     var isCancelled: Bool { lock.lock(); defer { lock.unlock() }; return cancelled }
     func cancel() { lock.lock(); defer { lock.unlock() }; cancelled = true }
+}
+
+extension AMSMB2Transport: SMBNoReplaceRenameTransport {
+    public func renameDirectory(_ request: SMBRequest, to destination: ResourcePath) async throws {
+        let root = request.configuration.rootPath.components
+        guard let name = destination.components.last, request.path.components.starts(with:root),
+              request.path.components.count > root.count,
+              try request.path.siblingDirectory(named:name) == destination else {
+            throw ResourceAccessError.invalidPath("Rename outside selected directory")
+        }
+        try SMBConnectionConfiguration.validateComponent(name)
+        try await connected(request, operationKind:.rename) { manager, cancellation in
+            guard !cancellation.isCancelled else { throw CancellationError() }
+            let source = try await manager.attributesOfItem(atPath:request.path.string)
+            guard try Self.fileInfo(source).kind == .directory else { throw SMBTransportError.resourceChanged }
+            guard !cancellation.isCancelled else { throw CancellationError() }
+            // Pinned libsmb2's smb2_rename_async sends replace_if_exist = 0.
+            try await manager.moveItem(atPath:request.path.string, toPath:destination.string)
+        }
+    }
 }

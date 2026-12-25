@@ -8,6 +8,22 @@ struct TrackOrganizerSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @State private var pendingMainVersion: String?
+    @State private var regroupFolders = false
+    private var folders: [CatalogGrouping.Option] {
+        CatalogGrouping.folderOptions(versionTracks.filter { !$0.isVideo && $0.assetRelativePath == nil }.compactMap(\.relativePath))
+    }
+    private func applyFolders(_ selected: String?) {
+        do {
+            guard let repository = store.repository else { throw LibraryEditingError.unavailable }
+            try repository.groupByDirectories(workID: work.id, main: selected, expected: versionTracks.map(\.id),
+                                               includeAttachments: false)
+            store.reload()
+            refresh()
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    @State private var versionTracks: [TrackRecord] = []
     @State private var sections: [WorkMediaSection] = []
     @State private var collapsed = Set<String>()
     @State private var editorMode: CategoryEditorSheet.Mode?
@@ -56,6 +72,35 @@ struct TrackOrganizerSheet: View {
                     } label: { Label("新建分组", systemImage: "folder.badge.plus") }
                     .accessibilityIdentifier("organizerAddGroup")
                 }
+                if work.libraryKind == .collection || !folders.isEmpty {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Menu {
+                            Button("添加 MP3、WAV、有 SE、无 SE 分组") {
+                                do { try store.repository?.addCatalogPresets(work.id); store.reload(); refresh() }
+                                catch { errorMessage=error.localizedDescription }
+                            }
+                            if !folders.isEmpty {
+                                Button("按原文件夹重新分组") { regroupFolders = true }
+                                    .accessibilityIdentifier("regroupByFolder")
+                                Section("设为本篇") {
+                                    ForEach(folders) { option in
+                                        Button("\(option.title)（\(option.files.count) 轨）") { pendingMainVersion = option.id }
+                                    }
+                                }
+                            } else {
+                                let groups = CatalogGrouping.versions(versionTracks)
+                                if groups.count > 1 {
+                                    Section("设为本篇") {
+                                        ForEach(groups.keys.sorted(), id: \.self) { name in
+                                            Button("\(name)（\(groups[name]?.count ?? 0) 轨）") { pendingMainVersion = name }
+                                        }
+                                    }
+                                }
+                            }
+                        } label: { Label("音频版本",systemImage:"square.stack.3d.up") }
+                        .accessibilityIdentifier("catalogVersionMenu")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) { Button("完成") { dismiss() } }
             }
             .sheet(item: $editorMode) { mode in
@@ -74,6 +119,18 @@ struct TrackOrganizerSheet: View {
                 }
                 Button("取消", role: .cancel) {}
             } message: { _ in Text("音轨回到原分类，附件回到作品附件。") }
+            .confirmationDialog("按原文件夹重新分组？", isPresented: $regroupFolders, titleVisibility: .visible) {
+                Button("按文件夹分组") { applyFolders(nil) }
+                Button("取消", role: .cancel) {}
+            } message: { Text("按音轨所在的子目录重新分组。保留自建分组、附件和播放进度，不更改原文件。") }
+            .confirmationDialog("将所选版本放进本篇？", isPresented: Binding(get:{pendingMainVersion != nil},set:{ if !$0 {pendingMainVersion=nil} }),titleVisibility:.visible,presenting:pendingMainVersion) { name in
+                Button("设为本篇") {
+                    if !folders.isEmpty { applyFolders(name); return }
+                    do { try store.repository?.chooseMainVersion(name,workID:work.id,expected:versionTracks.map(\.id)); store.reload(); refresh() }
+                    catch { errorMessage=error.localizedDescription }
+                }
+                Button("取消",role:.cancel) {}
+            } message:{ name in Text("所选目录或格式为「\(name)」。其余音轨按原目录分组，保留全部文件和自建分组。") }
             .onAppear { reload() }
             .onChange(of: store.contentRevision) { dragSession.invalidate(); reload() }
             .onChange(of: scenePhase) { _, phase in if phase != .active { dragSession.invalidate() } }
@@ -86,14 +143,8 @@ struct TrackOrganizerSheet: View {
             Button {
                 if collapsed.remove(section.id) == nil { collapsed.insert(section.id) }
             } label: {
-                HStack {
-                    Image(systemName: collapsed.contains(section.id) ? "chevron.right" : "chevron.down")
-                        .font(.caption.weight(.semibold)).frame(width: 16)
-                    Text(section.category.localizedTitle).font(.headline)
-                    Text(section.items.isEmpty ? L10n.text("空分组") : L10n.text("\(section.items.count) 项"))
-                        .font(.caption).foregroundStyle(AppTheme.secondaryText)
-                    Spacer()
-                }
+                WorkGroupLabel(category: section.category, count: section.items.count,
+                               collapsed: collapsed.contains(section.id), organizing: true)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -192,6 +243,6 @@ struct TrackOrganizerSheet: View {
     }
 
     private func refresh() { reload(); onChanged() }
-    private func reload() { sections = store.organizedSections(for: work, includeEmpty: true) }
+    private func reload() { versionTracks=store.tracks(for:work); sections = store.organizedSections(for: work, includeEmpty: true) }
 }
 

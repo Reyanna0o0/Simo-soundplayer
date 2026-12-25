@@ -43,7 +43,7 @@ struct WorkCardView: View {
 
     private var cover: some View {
         ZStack(alignment: .bottomTrailing) {
-            CoverImageView(path: work.resolvedCoverPath ?? work.coverPath)
+            CoverImageView(path: work.resolvedCoverPath ?? work.coverPath, officialURL: work.dlsiteCoverURL)
 
             if work.favorite {
                 Image(systemName: "heart.fill")

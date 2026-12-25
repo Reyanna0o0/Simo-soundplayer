@@ -19,7 +19,7 @@ struct SMBDiagnosedLifecycle: Sendable {
                 try Task.checkCancellation()
             }
             let stage: SMBStage
-            switch operation { case .stat: stage = .stat; case .list: stage = .list; case .read: stage = .read }
+            switch operation { case .stat: stage = .stat; case .list: stage = .list; case .read: stage = .read; case .rename: stage = .rename }
             let value = try await diagnostics.stage(stage) {
                 try Task.checkCancellation()
                 let result = try await perform()

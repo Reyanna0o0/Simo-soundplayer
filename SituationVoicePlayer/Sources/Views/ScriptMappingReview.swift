@@ -65,12 +65,14 @@ private enum ScriptReviewEditor: Identifiable {
     case target(file: Int, row: Int)
     case ordered(file: Int)
     case batch
+    case versions
 
     var id: String {
         switch self {
         case .target(let file, let row): return "target-\(file)-\(row)"
         case .ordered(let file): return "ordered-\(file)"
         case .batch: return "batch"
+        case .versions: return "versions"
         }
     }
 }
@@ -87,6 +89,9 @@ struct ScriptMappingReview: View {
     @State private var saving = false
     @State private var errorMessage: String?
     @State private var confirmPartial = false
+    @State private var applied = false
+    @State private var alternatives: [ScriptVersionChoice] = []
+    @State private var versionIndex: ScriptVersionIndex?
 
     private var selectedCount: Int { Set(files.flatMap { $0.rows.compactMap(\.trackID) }).count }
     private var pending: Int { files.reduce(0) { $0 + $1.rows.filter { $0.trackID == nil }.count } }
@@ -100,6 +105,10 @@ struct ScriptMappingReview: View {
                     .disabled(tracks.isEmpty)
                     .accessibilityIdentifier("batchOrderedTracks")
             }
+            if !alternatives.isEmpty {
+                Button("共用到其他版本…", systemImage: "square.on.square") { open(.versions) }
+                    .accessibilityIdentifier("chooseScriptVersions")
+            }
             ForEach(files.indices, id: \.self) { index in
                 fileSection(index)
             }
@@ -111,6 +120,8 @@ struct ScriptMappingReview: View {
             }
         }
         .disabled(saving)
+        .onAppear { refreshAlternatives() }
+        .onChange(of: tracks) { _, _ in versionIndex = nil; refreshAlternatives() }
         .safeAreaInset(edge: .bottom) {
             if let preview {
                 ScriptPreviewPanel(content: preview) { self.preview = nil }
@@ -118,6 +129,11 @@ struct ScriptMappingReview: View {
                 ProgressView("正在保存台本…").scriptStatusBar()
             } else if let errorMessage {
                 Text(errorMessage).font(.footnote).foregroundStyle(.red).scriptStatusBar()
+            } else if applied {
+                Label(selectedCount > 0 ? L10n.text("配对已更新，点右上角「导入」保存。") : L10n.text("未选音轨"),
+                      systemImage: "checkmark.circle.fill")
+                    .font(.footnote).foregroundStyle(AppTheme.primaryText).scriptStatusBar()
+                    .accessibilityIdentifier("scriptAppliedNotice")
             }
         }
         .appNavigationColors().navigationTitle(L10n.text("核对台本与音轨"))
@@ -147,18 +163,28 @@ struct ScriptMappingReview: View {
                         files[file].rows[row].explanation = id == nil ? L10n.text("未选音轨") : L10n.text("手动对应")
                         files[file].orderedIDs = []
                         files[file].starts = [:]
-                        editor = nil
+                        finishEditing()
                     }
                 case .ordered(let index):
                     OrderedScriptTracksView(mapping: files[index].mapping, tracks: tracks, onApply: { rows, ids, starts in
                         files[index].rows = rows
                         files[index].orderedIDs = ids
                         files[index].starts = starts
+                        finishEditing()
                     }, selectedIDs: files[index].orderedIDs, starts: files[index].starts)
                 case .batch:
                     BatchScriptOrderView(files: files, tracks: tracks) { updated in
                         files = updated
-                        editor = nil
+                        finishEditing()
+                    }
+                case .versions:
+                    ScriptVersionPicker(choices: alternatives) { chosen in
+                        for item in chosen {
+                            files[item.file].rows.append(item.row)
+                            files[item.file].orderedIDs = []
+                            files[item.file].starts = [:]
+                        }
+                        finishEditing()
                     }
                 }
             }
@@ -216,6 +242,15 @@ struct ScriptMappingReview: View {
             Text(L10n.text("\(file.mapping.sections.count) 段 · 已对应 \(count) 轨") + (pending == 0 ? "" : L10n.text(" · \(pending) 项待选")))
                 .font(.caption).foregroundStyle(AppTheme.secondaryText)
                 .accessibilityIdentifier("scriptDocumentSummary-\(index)")
+            if files.count > 1 && !expanded.contains(index), count > 0 {
+                let names = file.rows.compactMap { $0.trackID }.prefix(3).compactMap { id in
+                    tracks.first { $0.id == id }.map { $0.relativePath ?? $0.fileName }
+                }
+                Text(names.joined(separator: " · ") + (count > 3 ? " …" : ""))
+                    .font(.subheadline).foregroundStyle(AppTheme.primaryText)
+                    .lineLimit(3).truncationMode(.middle)
+                    .accessibilityIdentifier("scriptTargets-\(index)")
+            }
             if bilingual > 0 {
                 Text(L10n.text("已识别 \(bilingual) 组双语") + (bilingual == file.mapping.lines.count
                      ? "" : L10n.text(" · 其余 \(file.mapping.lines.count - bilingual) 段保留原样")))
@@ -249,6 +284,25 @@ struct ScriptMappingReview: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("scriptAssignment-\(file)-\(row)")
+    }
+
+    private func finishEditing() {
+        editor = nil
+        applied = true
+        refreshAlternatives()
+    }
+
+    // 只在进入核对页或确实改变配对后计算，不在预览滚动时遍历全部音轨。
+    private func refreshAlternatives() {
+        let index = versionIndex ?? ScriptVersionIndex(tracks: tracks)
+        if versionIndex == nil { versionIndex = index }
+        let byID = Dictionary(tracks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        alternatives = files.indices.flatMap { file in
+            index.suggestions(for: files[file].rows).compactMap { row -> ScriptVersionChoice? in
+                guard let id = row.trackID, let track = byID[id] else { return nil }
+                return ScriptVersionChoice(file: file, path: files[file].displayPath, row: row, track: track)
+            }
+        }
     }
 
     private func open(_ action: ScriptReviewEditor) {
@@ -317,54 +371,63 @@ private struct ScriptTargetPicker: View {
     }
 }
 
-/// 逐个沿用附件、段落的点选顺序。点「应用」前，核对页保留原来的分配。
+/// 每份台本每个段落只问一次，已自动匹配的编码副本不额外占用点选步数。
 private struct BatchScriptOrderView: View {
     let files: [ScriptReviewFile]
     let tracks: [TrackRecord]
     let apply: ([ScriptReviewFile]) -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var selected: [Int64] = []
+    @State private var selected: [Int64?] = []
     @State private var preview: ScriptPreviewContent?
+    @State private var confirmPartial = false
 
     private struct Position {
         let file: Int
-        let row: Int
+        let row: ScriptImportAssignment
+    }
+    private struct SectionKey: Hashable {
+        let index: Int
+        let track: Int?
+        let title: String
+        init(_ section: ScriptSection) {
+            index = section.index; track = section.trackNumber; title = section.title
+        }
+    }
+    private let positions: [Position]
+
+    init(files: [ScriptReviewFile], tracks: [TrackRecord], apply: @escaping ([ScriptReviewFile]) -> Void) {
+        self.files = files
+        self.tracks = tracks
+        self.apply = apply
+        positions = files.indices.flatMap { index in
+            // 人工切出的新段落可能与保留原时间的完整章节同号，不能只按 index 去重。
+            var seen = Set<SectionKey>()
+            return files[index].rows.filter { seen.insert(SectionKey($0.section)).inserted }
+                .map { Position(file: index, row: $0) }
+        }
     }
 
-    private var positions: [Position] {
-        files.indices.flatMap { file in files[file].rows.indices.map { Position(file: file, row: $0) } }
-    }
+    private var current: Position? { positions.indices.contains(selected.count) ? positions[selected.count] : nil }
 
     var body: some View {
-        let positions = positions
-        let current = positions.indices.contains(selected.count) ? positions[selected.count] : nil
         AppList {
             if let current {
-                Section {
-                    ForEach(tracks) { track in
-                        let previous = selected.indices.first { positions[$0].file == current.file && selected[$0] == track.id }
-                        Button {
-                            selected.append(track.id)
-                            preview = nil
-                        } label: {
-                            HStack {
-                                ScriptOrderNumber(index: previous)
-                                ScriptFileLabel(path: track.relativePath ?? track.fileName)
-                                Spacer()
-                            }.contentShape(Rectangle())
-                        }
-                        .disabled(previous != nil)
-                        .accessibilityIdentifier("batchScriptTrack-\(track.id)")
-                    }
-                } header: { Text("点选对应音轨") }
+                trackList(current)
             } else {
                 Section("按点选顺序配对") {
                     ForEach(selected.indices, id: \.self) { index in
                         let part = positions[index]
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text(files[part.file].rows[part.row].section.localizedDisplayName)
-                            Text(tracks.first { $0.id == selected[index] }?.fileName ?? "").font(.subheadline)
-                                .foregroundStyle(AppTheme.secondaryText)
+                        HStack(spacing: 12) {
+                            ScriptOrderNumber(index: index)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(files[part.file].displayPath).font(.caption).foregroundStyle(AppTheme.secondaryText)
+                                Text(part.row.section.localizedDisplayName)
+                                if let track = tracks.first(where: { $0.id == selected[index] }) {
+                                    Text(track.relativePath ?? track.fileName).font(.subheadline)
+                                } else {
+                                    Text("未选音轨").foregroundStyle(AppTheme.secondaryText)
+                                }
+                            }
                         }
                     }
                 }
@@ -372,14 +435,19 @@ private struct BatchScriptOrderView: View {
         }
         .safeAreaInset(edge: .top) {
             if let current {
-                let file = files[current.file]
-                let section = file.rows[current.row].section
+                let section = current.row.section
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("第 \(selected.count + 1)/\(positions.count) 项 · \((file.displayPath as NSString).lastPathComponent)")
+                    Text("第 \(selected.count + 1)/\(positions.count) 项 · \(files[current.file].displayPath)")
                         .font(.caption).foregroundStyle(AppTheme.secondaryText).lineLimit(2)
+                        .truncationMode(.middle).accessibilityIdentifier("batchProgress")
                     Text(section.localizedDisplayName).font(.headline).lineLimit(2)
-                    ScriptPreviewButton(count: section.lines.count) {
-                        preview = ScriptPreviewContent(title: section.localizedDisplayName, lines: section.lines)
+                    HStack {
+                        ScriptPreviewButton(count: section.lines.count) {
+                            preview = ScriptPreviewContent(title: section.localizedDisplayName, lines: section.lines)
+                        }
+                        Spacer()
+                        Button("跳过这段") { pick(nil) }
+                            .font(.subheadline).accessibilityIdentifier("skipBatchTrack")
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal).padding(.vertical, 6).background(AppTheme.textStyle(.bar, AppTheme.card))
@@ -388,6 +456,7 @@ private struct BatchScriptOrderView: View {
         .safeAreaInset(edge: .bottom) {
             if let preview { ScriptPreviewPanel(content: preview) { self.preview = nil } }
         }
+        .sensoryFeedback(.selection, trigger: selected.count)
         .appNavigationColors().navigationTitle(L10n.text("按顺序点选音轨"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -401,18 +470,129 @@ private struct BatchScriptOrderView: View {
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button("应用") {
-                    guard positions.count == selected.count, !selected.isEmpty else { return }
-                    var result = files
-                    for (part, id) in zip(positions, selected) {
-                        result[part.file].rows[part.row].trackID = id
-                        result[part.file].rows[part.row].explanation = L10n.text("按点选顺序配对")
-                        result[part.file].orderedIDs = []
-                        result[part.file].starts = [:]
-                    }
-                    apply(result)
+                    if current != nil { confirmPartial = true } else { finish() }
                 }
-                .disabled(current != nil || selected.isEmpty)
+                .disabled(!selected.contains(where: { $0 != nil }))
                 .accessibilityIdentifier("applyBatchOrder")
+            }
+        }
+        .alert("只应用已点选的音轨？", isPresented: $confirmPartial) {
+            Button("应用") { finish() }.accessibilityIdentifier("applyPartialBatch")
+            Button("继续配对", role: .cancel) {}
+        } message: {
+            Text("其余段落将留空，可在核对页继续配对。已导入的台本不受影响。")
+        }
+    }
+
+    private func trackList(_ part: Position) -> some View {
+        // 编号按整个点选过程显示；只有同一份台本内已经使用过的音轨不可再选。
+        var numbers: [Int64: [Int]] = [:]
+        var reserved = Set<Int64>()
+        for (index, id) in selected.enumerated() {
+            guard let id else { continue }
+            numbers[id, default: []].append(index)
+            if positions[index].file == part.file { reserved.insert(id) }
+        }
+        return Section {
+            ForEach(tracks) { track in
+                let orders = numbers[track.id] ?? []
+                Button { pick(track.id) } label: {
+                    HStack(spacing: 12) {
+                        ScriptOrderNumber(index: orders.last)
+                        ScriptFileLabel(path: track.relativePath ?? track.fileName)
+                        Spacer(minLength: 0)
+                        if orders.count > 1 {
+                            Text("×\(orders.count)").font(.caption.monospacedDigit()).foregroundStyle(AppTheme.secondaryText)
+                        }
+                    }.contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(reserved.contains(track.id))
+                .accessibilityValue(orders.isEmpty ? L10n.text("未选") : orders.map { L10n.text("第\($0 + 1)个") }.joined(separator: "、"))
+                .accessibilityIdentifier("batchScriptTrack-\(track.id)")
+            }
+        } header: { Text("点选对应音轨") } footer: {
+            Text("不同台本可选同一音轨。圆圈显示最近一次点选的序号。")
+        }
+    }
+
+    private func pick(_ id: Int64?) {
+        guard let current else { return }
+        if let id, selected.indices.contains(where: { positions[$0].file == current.file && selected[$0] == id }) { return }
+        preview = nil
+        selected.append(id)
+    }
+
+    private func finish() {
+        guard selected.contains(where: { $0 != nil }) else { return }
+        var result = files
+        for index in result.indices {
+            result[index].rows = []
+            result[index].orderedIDs = []
+            result[index].starts = [:]
+        }
+        for (index, part) in positions.enumerated() {
+            var row = part.row
+            row.trackID = selected.indices.contains(index) ? selected[index] : nil
+            row.explanation = row.trackID == nil ? L10n.text("未选音轨") : L10n.text("按点选顺序配对")
+            result[part.file].rows.append(row)
+        }
+        apply(result)
+    }
+}
+
+private struct ScriptVersionChoice: Identifiable {
+    let file: Int
+    let path: String
+    let row: ScriptImportAssignment
+    let track: TrackRecord
+    var id: String { "\(file)-\(track.id)" }
+}
+
+private struct ScriptVersionPicker: View {
+    let choices: [ScriptVersionChoice]
+    let apply: ([ScriptVersionChoice]) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var selected = Set<String>()
+
+    var body: some View {
+        AppList {
+            Section {
+                Button(selected.count == choices.count ? L10n.text("取消全选") : L10n.text("全选")) {
+                    if selected.count == choices.count { selected.removeAll() }
+                    else { selected = Set(choices.map(\.id)) }
+                }.accessibilityIdentifier("allScriptVersions")
+            } footer: {
+                Text("请确认这些版本的台词相同。只共用文字和译文，不沿用时间轴。")
+            }
+            ForEach(choices) { choice in
+                Button {
+                    if selected.remove(choice.id) == nil { selected.insert(choice.id) }
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: selected.contains(choice.id) ? "checkmark.circle.fill" : "circle")
+                            .font(.title3).foregroundStyle(selected.contains(choice.id) ? AnyShapeStyle(AppTheme.accent) : AppTheme.tertiaryText)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(choice.path + " · " + choice.row.section.localizedDisplayName)
+                                .font(.caption).foregroundStyle(AppTheme.secondaryText)
+                            ScriptFileLabel(path: choice.track.relativePath ?? choice.track.fileName)
+                        }.multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                    }.contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected.contains(choice.id) ? .isSelected : [])
+                .accessibilityIdentifier("shareScript-\(choice.id)")
+            }
+        }
+        .sensoryFeedback(.selection, trigger: selected.count)
+        .appNavigationColors().navigationTitle(L10n.text("共用台本文字"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("应用") { apply(choices.filter { selected.contains($0.id) }) }
+                    .disabled(selected.isEmpty).accessibilityIdentifier("applyScriptVersions")
             }
         }
     }

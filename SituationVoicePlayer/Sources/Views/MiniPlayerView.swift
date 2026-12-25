@@ -16,7 +16,7 @@ struct MiniPlayerView: View {
                     player.isPlayerSheetPresented = true
                 } label: {
                     HStack(spacing: 10) {
-                        CoverImageView(path: player.currentCoverPath, cornerRadius: 5, maxPixels: 160)
+                        CoverImageView(path: player.currentCoverPath, cornerRadius: 5, maxPixels: 160, officialURL: player.currentOfficialCover)
                             .frame(width: 48, height: 36)
                             .frame(height: 38)
                             .overlay(alignment: .bottomTrailing) {

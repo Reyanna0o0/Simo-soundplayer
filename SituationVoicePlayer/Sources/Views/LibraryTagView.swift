@@ -39,15 +39,24 @@ struct LibraryTagView: View {
     @State private var message: String?
     let section: LibrarySection
     let works: [WorkRecord]
+    // The local media library continues to count its actual records. Only the
+    // catalog passes confirmed version links, scoped separately to each tag.
+    var editionGroups: [Int64: UUID] = [:]
     let onSelect: (LibraryTag) -> Void
     private var scope: DirectoryOrderScope { section == .circles ? .circles : .performers }
 
     private var entries: [(tag: LibraryTag, count: Int)] {
         var counts = [LibraryTag: Int]()
+        var editions = [LibraryTag: Set<UUID>]()
         for work in works {
             let names = Set(LibraryTag.names(for: work, section: section))
-            if names.isEmpty { counts[LibraryTag(section: section, name: nil), default: 0] += 1 }
-            for name in names { counts[LibraryTag(section: section, name: name), default: 0] += 1 }
+            func count(_ name: String?) {
+                let tag = LibraryTag(section: section, name: name)
+                if let group = editionGroups[work.id], !editions[tag, default: []].insert(group).inserted { return }
+                counts[tag, default: 0] += 1
+            }
+            if names.isEmpty { count(nil) }
+            for name in names { count(name) }
         }
         let alphabetical = counts.map { (tag: $0.key, count: $0.value) }.sorted {
             if $0.tag.name == nil { return false }
@@ -62,6 +71,7 @@ struct LibraryTagView: View {
         let displayed = entries
         return List {
             HStack {
+                if !ordering { CatalogTagManagementButton(section: section, works: works) }
                 Spacer()
                 Button(ordering ? L10n.text("完成") : L10n.text("调整顺序")) { ordering.toggle() }
                     .disabled(displayed.count < 2 && !ordering)

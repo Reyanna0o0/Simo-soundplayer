@@ -2,23 +2,19 @@
 
 [简体中文](../../DOWNLOAD.md) · [繁體中文](../zh-Hant/DOWNLOAD.md) · **English** · [日本語](../ja/DOWNLOAD.md) · [한국어](../ko/DOWNLOAD.md)
 
-| Stable · v0.1.4 (build 43) | Beta · v0.1.5 (build 44) |
-| --- | --- |
-| Fixes omitted normal/SEなし edition tracks and relink choices reverting on return. | The same fixes, plus existing NAS access and full-library backup/restore. NAS use on physical devices remains untested. |
-| **[Download stable IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-unsigned.ipa)** | **[Download beta IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-unsigned.ipa)** |
-| [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-source.zip) · [Notes — Simplified Chinese](../../RELEASE_BUILD43.md) | [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-source.zip) · [Notes — Simplified Chinese](../../RELEASE_BUILD44.md) |
+**iOS 0.1.5 Stable · build 60**
 
-Both downloads are unsigned IPAs and require self-signing. These are two release choices for the same app.
+**[Download IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa)** · [Release notes](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) · [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-source.zip) · [Checksum](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa.sha256)
 
-**The beta is a test release. Restoring a backup replaces the entire current library; it does not merge libraries. Full restore on a physical device and use with a household NAS have not completed acceptance testing.** Keep important originals and the existing app. [Beta scope and limits — Simplified Chinese](../../RELEASE_BUILD44.md)
+Sign the IPA yourself. Back up first and update in place with the original signing account and app identifier. Keep the existing app installed.
 
-Compatibility when switching from the beta back to stable has not been verified. Stable build 43 cannot restore the beta’s full-library backup.
+Restore replaces your entire library. Keep external and NAS files separately and reconnect them after migration. A full restore between two physical devices remains unverified. Avoid downgrading. Older versions may be unable to read newer data.
 
 Requires **iOS / iPadOS 18 or later**. Download on a Windows PC or Mac. No GitHub account is needed.
 
 ## Three steps
 
-1. **Choose a version above and click its IPA link**, then wait for your browser to finish downloading.
+1. **Click the IPA link above**, then wait for your browser to finish downloading.
 2. **Find the selected version’s `.ipa` file** in Downloads. You can also use “Show in folder” or “Show in Finder” in your browser’s download list.
 3. **Sign and install it** by dragging the IPA into Sideloadly and following the [installation guide](INSTALL.md). `unsigned` means the file still needs signing; the installation tool handles that step.
 
@@ -38,7 +34,7 @@ For further help, [report the issue](https://github.com/Reyanna0o0/Simo-soundpla
 <details>
 <summary>Optional: verify the download or get the source</summary>
 
-Download the matching `.ipa.sha256` from the selected [stable release](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4-build43) or [beta release](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.4), then follow the [verification instructions](INSTALL.md#verify). Use the source ZIP for the same version; only the IPA is needed for installation.
+Download the matching `.ipa.sha256` from the same release and verify it in the folder containing the IPA.
 
 </details>
 

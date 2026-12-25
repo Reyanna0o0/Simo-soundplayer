@@ -75,7 +75,7 @@ struct WorkFavoritesView: View {
             $0.libraryKind == store.currentLibrary && store.favoriteMemberships[$0.id]?.contains(group.id) == true
         }
         return HStack(spacing: 12) {
-            CoverImageView(path: works.first?.resolvedCoverPath)
+            CoverImageView(path: works.first?.resolvedCoverPath, officialURL: works.first?.dlsiteCoverURL)
                 .frame(width: 80, height: 60)
             VStack(alignment: .leading, spacing: 4) {
                 if managing {
@@ -124,7 +124,7 @@ private struct FavoriteGroupDetail: View {
                             .toolbar(.visible, for: .navigationBar)
                     } label: {
                         HStack(spacing: 12) {
-                            CoverImageView(path: work.resolvedCoverPath)
+                            CoverImageView(path: work.resolvedCoverPath, officialURL: work.dlsiteCoverURL)
                                 .frame(width: 80, height: 60)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(work.title).lineLimit(2)

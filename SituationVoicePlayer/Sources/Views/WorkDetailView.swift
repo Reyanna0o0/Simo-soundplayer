@@ -16,6 +16,7 @@ struct WorkDetailView: View {
         WorkDetailContent(work: work, store: store, presentation: presentation,
                           player: player, subtitles: subtitles)
             .equatable()
+            .id(work.id)
     }
 }
 
@@ -37,6 +38,9 @@ private struct WorkDetailContent: View, Equatable {
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var sections: [WorkMediaSection] = []
+    // 只影响当前作品详情的显示。播放队列、顺序及拖放仍使用完整分组。
+    @State private var collapsedGroups: Set<String> = []
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pendingRemoval: TrackRecord?
     @State private var showWorkRemoval = false
     @Environment(\.dismiss) private var dismiss
@@ -55,6 +59,8 @@ private struct WorkDetailContent: View, Equatable {
     @State private var showRelinkSheet = false
     @State private var individualRelinkTrack: TrackRecord?
     @State private var showAudioRelinkSheet = false
+    @AppStorage(DLsiteCoverMode.key) private var coverMode: DLsiteCoverMode = .visible
+    @AppStorage(CoverPrivacy.settingKey) private var obscureCovers = false
     @State private var showScriptImporter = false
     @State private var showFileImporter = false
     @State private var fileImportKind = FileImportKind.media
@@ -64,7 +70,7 @@ private struct WorkDetailContent: View, Equatable {
 
     private enum FileImportKind { case media, subtitle }
     private var currentWork: WorkRecord {
-        store.works.first { $0.id == work.id } ?? refreshedWork ?? work
+        store.works.first { $0.id == work.id } ?? store.catalog.byWork[work.id] ?? refreshedWork ?? work
     }
     @State private var editorMode: CategoryEditorSheet.Mode?
     @State private var editorText: String = ""
@@ -198,7 +204,7 @@ private struct WorkDetailContent: View, Equatable {
             #endif
         }
         .task(id: work.id) { await refreshAttachments() }
-        .refreshable { store.fileLinkStatus.invalidate(); await refreshAttachments() }
+        .refreshable { store.fileLinkStatus.invalidate(); await refreshAttachments(rescan: true) }
         .porcelainSurface()
         .preference(key: PorcelainTabBackdrop.self, value: AppTheme.usesCustomPalette)
     }
@@ -248,6 +254,7 @@ private struct WorkDetailContent: View, Equatable {
                 }
                 .accessibilityIdentifier("organizeTracks")
                 if presentation == .collection {
+                    groupVisibilityActions
                     Button {
                         editorText = ""
                         editorMode = .create
@@ -289,7 +296,7 @@ private struct WorkDetailContent: View, Equatable {
         return VStack(alignment: .leading, spacing: 10) {
             Text("作品内容").font(.headline).foregroundStyle(AppTheme.headingInk(previous: AppTheme.ink))
             if items.isEmpty {
-                Text("还没有音频、台本或附件，可从作品菜单添加文件。")
+                Text(currentWork.folderPath.hasPrefix("network-work:") ? "可在上方「作品文件」查看原目录的台本、插图和其他文件。" : "还没有音频、台本或附件，可从作品菜单添加文件。")
                     .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(16)
             } else {
@@ -318,7 +325,7 @@ private struct WorkDetailContent: View, Equatable {
 
     private var headerSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            CoverImageView(path: currentWork.resolvedCoverPath ?? currentWork.coverPath, cornerRadius: 10)
+            CoverImageView(path: currentWork.resolvedCoverPath ?? currentWork.coverPath, cornerRadius: 10, officialURL: currentWork.dlsiteCoverURL)
                 .aspectRatio(4.0 / 3, contentMode: .fit)
                 .frame(width: sizeClass == .regular ? 224 : (presentation == .collection ? 220 : 194))
                 .frame(maxWidth: .infinity)
@@ -344,13 +351,16 @@ private struct WorkDetailContent: View, Equatable {
                     Text("创作者待填写").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                 }
             } else {
-                if let circle = currentWork.circleName, !circle.isEmpty {
-                    Text(circle).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                CatalogByline(work:store.catalog.byWork[currentWork.id] ?? currentWork)
+                if let item=store.catalogItem(for:currentWork.id), item.inNAS || item.purchased || store.catalogRelations.explicit[currentWork.id] != nil {
+                    NavigationLink { CatalogLocations(key:item.id,workID:currentWork.id) } label: {
+                        Label(item.inNAS ? "文件位置与关联" : "作品关联",systemImage:"link").font(.caption)
+                    }.accessibilityIdentifier("workSourceLinks")
                 }
-                if let voices = currentWork.seiyuuName, !voices.isEmpty {
-                    Text(voices.replacingOccurrences(of: "、", with: "/"))
-                        .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
-                }
+            }
+            if store.sources.contains(where: { $0.id == currentWork.sourceID && [.smb,.webdav].contains($0.type) }) {
+                NASWorkFilesButton(origin:.imported(currentWork,store))
+                    .padding(.vertical,4)
             }
             Text(workDetails)
                 .font(.caption).foregroundStyle(AppTheme.secondaryText)
@@ -370,13 +380,16 @@ private struct WorkDetailContent: View, Equatable {
             return false
         }.count
         if videos > 0 { facts.append(L10n.text("\(videos) 个视频")) }
+        let attachments = sections.flatMap(\.items).filter { if case .attachment = $0 { return true }; return false }.count - videos
+        if attachments > 0 { facts.append(L10n.text("\(attachments) 个附件")) }
         if currentWork.durationForDisplayMS > 0 { facts.append(totalDurationText) }
         return facts.joined(separator: " · ")
     }
 
     private var contentSections: some View {
-        ForEach(sections) { section in
-            VStack(spacing: 0) {
+        VStack(spacing: 0) {
+            ForEach(sections) { section in
+                let collapsed = collapsedGroups.contains(section.id)
                 dropZone(.header(section.id)) {
                     sectionHeader(section.category, count: section.items.count)
                         .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
@@ -388,34 +401,39 @@ private struct WorkDetailContent: View, Equatable {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("workGroup-\(section.id)")
 
-                LazyVStack(spacing: 0) {
-                    ForEach(Array(section.items.enumerated()), id: \.element.id) { index, item in
-                        switch item {
-                        case .track(let track):
-                            dropZone(.item(section.id, item.id)) {
-                                VStack(spacing: 0) {
-                                    trackRow(track: track, displayIndex: index + 1)
-                                    if index + 1 < section.items.count { Divider().overlay(AppTheme.painted(.clear, AppTheme.separator)).padding(.leading, 15) }
+                if !collapsed {
+                    LazyVStack(spacing: 0) {
+                        ForEach(Array(section.items.enumerated()), id: \.element.id) { index, item in
+                            switch item {
+                            case .track(let track):
+                                dropZone(.item(section.id, item.id)) {
+                                    VStack(spacing: 0) {
+                                        trackRow(track: track, displayIndex: index + 1)
+                                        if index + 1 < section.items.count { Divider().overlay(AppTheme.painted(.clear, AppTheme.separator)).padding(.leading, 15) }
+                                    }
                                 }
-                            }
-                            .onDrag { beginDrag(.item(item.id)) } preview: { Text(item.title).padding() }
-                            .accessibilityElement(children: .contain)
-                            .accessibilityIdentifier("workTrack-\(track.id)")
-                        case .attachment(let record):
-                            dropZone(.item(section.id, item.id)) {
-                                VStack(spacing: 0) {
-                                    WorkAttachmentRowView(record: record, work: currentWork, store: store)
-                                        .padding(.horizontal, 15).frame(minHeight: 61)
-                                    if index + 1 < section.items.count { Divider().overlay(AppTheme.painted(.clear, AppTheme.separator)).padding(.leading, 15) }
+                                .onDrag { beginDrag(.item(item.id)) } preview: { Text(item.title).padding() }
+                                .accessibilityElement(children: .contain)
+                                .accessibilityIdentifier("workTrack-\(track.id)")
+                            case .attachment(let record):
+                                dropZone(.item(section.id, item.id)) {
+                                    VStack(spacing: 0) {
+                                        WorkAttachmentRowView(record: record, work: currentWork, store: store)
+                                            .padding(.horizontal, 15).frame(minHeight: 61)
+                                        if index + 1 < section.items.count { Divider().overlay(AppTheme.painted(.clear, AppTheme.separator)).padding(.leading, 15) }
+                                    }
                                 }
                             }
                         }
                     }
+                    .background(AppTheme.groupedCard,
+                                in: RoundedRectangle(cornerRadius: 13))
                 }
-                .background(AppTheme.groupedCard,
-                            in: RoundedRectangle(cornerRadius: 13))
                 dropZone(.footer(section.id)) {
-                    if section.items.isEmpty {
+                    // 保留组尾投放区域，收起后也能拖到该组末尾。
+                    if collapsed {
+                        Color.clear.frame(height: 8)
+                    } else if section.items.isEmpty {
                         Text("空分组 · 可拖入音轨")
                             .font(.caption).foregroundStyle(AppTheme.secondaryText)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -444,16 +462,40 @@ private struct WorkDetailContent: View, Equatable {
         }, onError: { assetMessage = $0 }, content: content)
     }
 
+    @ViewBuilder
+    private var groupVisibilityActions: some View {
+        if sections.count > 1 {
+            if collapsedGroups.count < sections.count {
+                Button("收起所有分组", systemImage: "chevron.up") {
+                    collapsedGroups = Set(sections.map(\.id))
+                }.accessibilityIdentifier("collapseWorkGroups")
+            }
+            if !collapsedGroups.isEmpty {
+                Button("展开所有分组", systemImage: "chevron.down") {
+                    collapsedGroups.removeAll()
+                }.accessibilityIdentifier("expandWorkGroups")
+            }
+        }
+    }
+
     private func sectionHeader(_ category: WorkCategory, count: Int) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: category.isBuiltin
-                  ? (TrackCategory(rawValue: category.key)?.iconName ?? "folder")
-                  : "folder.fill")
-                .font(.caption2)
-            Text(category.localizedTitle)
-            Text("\(count)").font(.caption2).foregroundStyle(AppTheme.tertiaryText)
-            Spacer(minLength: 0)
+        let collapsed = collapsedGroups.contains(category.key)
+        return HStack(spacing: 8) {
+            Button {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.16)) {
+                    if collapsed { collapsedGroups.remove(category.key) }
+                    else { collapsedGroups.insert(category.key) }
+                }
+            } label: {
+                WorkGroupLabel(category: category, count: count, collapsed: collapsed)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("workGroupToggle-\(category.key)")
+            .accessibilityLabel(category.localizedTitle + "，" + L10n.text("\(count) 项"))
+            .accessibilityValue(collapsed ? L10n.text("已收起") : L10n.text("已展开"))
             Menu {
+                groupVisibilityActions
                 Button("重命名分组") { beginRename(category) }
                 Button("整理分组与顺序…") { showOrganizer = true }
             } label: {
@@ -530,6 +572,10 @@ private struct WorkDetailContent: View, Equatable {
     private func trackRow(track: TrackRecord, displayIndex: Int) -> some View {
         HStack(spacing: 0) {
             HStack(spacing: 10) {
+                if let url = currentWork.dlsiteCoverURL, coverMode != .never, !obscureCovers {
+                    CoverImageView(path: currentWork.resolvedCoverPath, cornerRadius: 5, maxPixels: 144, officialURL: url)
+                        .frame(width: 40, height: 30)
+                }
                 Text("\(displayIndex)")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(AppTheme.tertiaryText)
@@ -612,8 +658,8 @@ private struct WorkDetailContent: View, Equatable {
         }
     }
 
-    private func refreshAttachments() async {
-        do { try await store.refreshAttachments(for: currentWork) }
+    private func refreshAttachments(rescan: Bool = false) async {
+        do { try await store.refreshAttachments(for: currentWork, rescan: rescan) }
         catch is CancellationError { return }
         catch LibraryRelinkingError.missingScannedItem {
             // Keep the original records and let each missing file expose its
@@ -681,6 +727,7 @@ private struct WorkDetailContent: View, Equatable {
     private func reloadSections() {
         refreshedWork = try? store.work(id: work.id)
         sections = store.organizedSections(for: currentWork)
+        collapsedGroups.formIntersection(sections.map(\.id))
         allCategories = store.categories(for: work)
     }
 
@@ -739,5 +786,53 @@ extension CategoryEditorSheet.Mode: Identifiable {
         case .create: return ""
         case .rename(let original): return original
         }
+    }
+}
+
+/// 详情和整理页共用分组标题。先尝试单行，空间不足时将数量放到标题下方。
+struct WorkGroupLabel: View {
+    let category: WorkCategory
+    let count: Int
+    let collapsed: Bool
+    var organizing = false
+
+    private var detail: String { count == 0 ? L10n.text("空分组") : L10n.text("\(count) 项") }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "chevron.right")
+                    .font(.subheadline.weight(.semibold))
+                    .rotationEffect(.degrees(collapsed ? 0 : 90))
+                    .frame(minWidth: 16)
+                if !organizing {
+                    Image(systemName: category.isBuiltin
+                          ? (TrackCategory(rawValue: category.key)?.iconName ?? "folder")
+                          : "folder.fill")
+                        .font(.subheadline)
+                        .frame(minWidth: 19)
+                }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .fixedSize().accessibilityHidden(true)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(category.localizedTitle).lineLimit(1)
+                    Text(organizing ? detail : String(count))
+                        .font(.caption.monospacedDigit()).foregroundStyle(AppTheme.secondaryText)
+                }.fixedSize()
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(category.localizedTitle)
+                        .lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(detail).font(.caption.monospacedDigit()).foregroundStyle(AppTheme.secondaryText)
+                }
+                .padding(.vertical, 8)
+            }
+            .font(organizing ? .headline : .subheadline)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }
 }

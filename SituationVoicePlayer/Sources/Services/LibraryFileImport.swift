@@ -137,6 +137,7 @@ extension LibraryStore {
                         }
                     }
                     try repository.replaceScannedAttachments(workID: workID, files: attachmentGroups[scan.folderRelativePath] ?? [])
+                    if library == .collection { try repository.groupByDirectories(workID: workID) }
                     let persisted = try repository.tracks(workID: workID)
                     let byRelativePath = Dictionary(uniqueKeysWithValues: persisted.map { ($0.relativePath ?? $0.fileName, $0.id) })
                     let ids = Dictionary(uniqueKeysWithValues: work.tracks.compactMap { old -> (Int64, Int64)? in
@@ -175,7 +176,7 @@ extension LibraryStore {
             setCurrentLibrary(library)
             reload()
             importedSubtitleTracks.send(importedIDs)
-            setImportSummary(pendingPDFs > 0 ? InterfaceLocalization.text("\(pendingPDFs) 份 PDF 可在作品菜单手动配对") : InterfaceLocalization.text("ZIP 已保存到 App，原压缩包不受影响"))
+            setImportSummary(pendingPDFs > 0 ? InterfaceLocalization.text("\(pendingPDFs) 份台本可在作品菜单手动配对") : InterfaceLocalization.text("ZIP 已保存到 App，原压缩包不受影响"))
             setImportPhase(.done(works: prepared.works.count, tracks: audioCount, subtitles: subtitleCount,
                                  unmatchedSubtitles: unmatched, pendingPDFs: pendingPDFs))
         } catch {

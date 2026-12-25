@@ -1,13 +1,11 @@
-# NAS 与整库备份：0.1.5（build 41）测试版
+# NAS 与整库备份 · iOS 0.1.5
 
-本页对应 [0.1.5（build 41）测试版，标签 `v0.1.5-beta.3`](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.3)。[0.1.4 稳定版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4-build42) 继续提供，不含这里新增的 NAS 与整库备份入口。
+**iOS 0.1.5 · build 60**　本地播放、NAS 与作品目录合并到同一个 App。可以按来源查看收藏，按文件夹折叠分组，在作品内浏览插图、台本和翻译。 整库恢复会替换当前库。外部和 NAS 文件请单独保存，换机后重新连接。两台真机间的整库恢复仍待验证。 [统一版更新说明](RELEASE_BUILD60.md)
 
-build 38 已有核心测试、模拟器播放及备份导出保存检查，也收到两台 iPhone 安装后可打开的反馈；这些不是本版的真机验收。本轮 build 41 修复通常版漏导和重新关联选择回退，未操作用户真机或真实作品。**NAS 功能尚未真机实测，整库恢复也未完成真机验收。** 真实断网和完整迁移仍按下文清单验收。[本轮修复与验证](RELEASE_BUILD41.md) · [五语换机步骤](MIGRATION.md#测试版换机流程)。
-
-- **繁體中文**：這是 0.1.5（build 41）測試版；0.1.4 仍為穩定版。已做核心與模擬器檢查，build 38 真機回饋只確認安裝與開啟，尚未確認整庫還原完成。請依換機流程操作，不要重複匯入。
-- **English**: This is the 0.1.5 (build 41) beta; 0.1.4 remains stable. Core and simulator checks have been performed, while build 38 physical-device feedback confirms installation and opening only, not a completed full-library restore. Follow the migration procedure instead of importing the same works again.
-- **日本語**：0.1.5（build 41）はテスト版で、0.1.4 は引き続き安定版です。コアとシミュレータの検証は実施済みですが、build 38 の実機ではインストールと起動のみ報告され、全体復元の完了は未確認です。重複読み込みを避け、機種変更の手順に従ってください。
-- **한국어**: 0.1.5(build 41)는 테스트 버전이며 0.1.4는 안정 버전으로 유지됩니다. 핵심 기능과 시뮬레이터 검증은 진행했지만 build 38 실기기 피드백은 설치와 실행까지만 확인되었고 전체 복원 완료는 미확인입니다. 같은 작품을 중복으로 가져오지 말고 기기 이전 절차를 따르세요.
+- **繁體中文**　整庫還原會取代目前的資料庫。外部與 NAS 檔案需另行保存，換機後重新連線。兩台實機之間的整庫還原仍待驗證。
+- **English**　Restore replaces your entire library. Keep external and NAS files separately and reconnect them after migration. A full restore between two physical devices remains unverified.
+- **日本語**　復元するとライブラリ全体が置き換わります。外部・NAS ファイルは別途保管し、移行後に再接続してください。実機間の全体復元は未検証です。
+- **한국어**　복원하면 현재 보관함 전체가 교체됩니다. 외부 및 NAS 파일은 별도 보관하고 이전 후 다시 연결하세요. 실제 기기 두 대 사이의 전체 복원은 아직 검증하지 않았습니다.
 
 ## 添加网络作品
 
@@ -29,7 +27,7 @@ build 38 已有核心测试、模拟器播放及备份导出保存检查，也�
 
 ## 备份与恢复
 
-换机顺序：旧机保留原 App → 覆盖更新到 0.1.5（build 41）测试版 → 设置中导出并把备份移出旧机，另存到电脑或新机可访问的位置 → 新机签名安装兼容版本 → 选择备份、校验并恢复 → 核对媒体与资料。详细步骤见 [五语换机说明](MIGRATION.md#测试版换机流程)。既有 0.1.4 没有这个入口，不能用旧版本直接生成整库备份。覆盖更新应沿用旧机原有的签名身份和 App 标识，不要先卸载；如果安装工具显示为第二个 App，先停止迁移并核对标识。只有新机核对完成后再处理旧机。
+换机顺序：旧机保留原 App → 覆盖更新到 0.1.5（build 60） → 设置中导出并把备份移出旧机，另存到电脑或新机可访问的位置 → 新机签名安装兼容版本 → 选择备份、校验并恢复 → 核对媒体与资料。详细步骤见 [五语换机说明](MIGRATION.md#换机流程)。既有 0.1.4 没有这个入口，不能用旧版本直接生成整库备份。覆盖更新应沿用旧机原有的签名身份和 App 标识，不要先卸载；如果安装工具显示为第二个 App，先停止迁移并核对标识。只有新机核对完成后再处理旧机。
 
 设置 → 整库备份与恢复。先停止编辑与导入，再导出备份，并将备份保存到设备以外的位置。导出暂停播放并保存当前进度/统计；数据库使用包含 WAL 最新内容的一致快照。
 

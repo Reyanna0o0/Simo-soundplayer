@@ -28,10 +28,11 @@ extension LibraryRepository {
     /// There is no source-wide scan, replaceTracks, or delete-missing step.
     public func importNetworkWork(sourceID: Int64, title: String, library: MediaLibraryKind,
                                   creatorID: Int64? = nil, coverAssetPath: String? = nil,
-                                  tracks: [NetworkImportTrack]) throws -> Int64 {
+                                  tracks: [NetworkImportTrack], folderReferenceJSON: String? = nil) throws -> Int64 {
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { throw LibraryEditingError.blankTitle }
-        guard !tracks.isEmpty, tracks.count <= 500,
+        guard !tracks.contains(where: { ($0.byteCount ?? 1) <= 0 }) else { throw LibraryEditingError.unavailable }
+        guard (!tracks.isEmpty || folderReferenceJSON?.isEmpty == false), tracks.count <= 500,
               Set(tracks.map(\.relativePath)).count == tracks.count,
               tracks.allSatisfy({ !$0.name.isEmpty && !$0.relativePath.isEmpty && !$0.resourceJSON.isEmpty }) else {
             throw LibraryEditingError.invalidAssetPath
@@ -51,15 +52,59 @@ extension LibraryRepository {
                 try db.execute("""
                     INSERT INTO track(work_id, file_name, file_path, relative_path, file_rel,
                         file_type, track_index, sort_order, file_size, file_mtime, created_at, category)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'main')
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, [.integer(workID), .text(track.name), .text(key), .text(track.relativePath),
                         .text(track.relativePath), .text(track.fileType), .integer(index), .integer(index),
                         track.byteCount.map(SQLValue.integer) ?? .null,
-                        track.modifiedAt.map { SQLValue($0) } ?? .null, SQLValue(Date())])
+                        track.modifiedAt.map { SQLValue($0) } ?? .null, SQLValue(Date()),
+                        .text(CatalogGrouping.initial(track.relativePath).rawValue)])
                 try setSetting("networkTrack.\(db.lastInsertRowID)", track.resourceJSON)
+            }
+            if let folderReferenceJSON {
+                try setSetting("networkFiles." + catalogKey, folderReferenceJSON)
             }
             if let coverAssetPath { try updateWorkCover(workID: workID, assetRelativePath: coverAssetPath) }
             return workID
+        }
+    }
+}
+
+extension LibraryRepository {
+    /// Metadata-only update after strong content verification. A stale
+    /// verification cannot take over a deleted, relinked or replaced track.
+    public func refreshUnchangedNetworkTrack(workID: Int64, trackID: Int64, sourceID: Int64,
+                                              trackPath: String, previousJSON: String,
+                                              replacementJSON: String, byteCount: Int64, modifiedAt: Date?) throws {
+        try db.transaction {
+            let key = "networkTrack.\(trackID)"
+            guard !replacementJSON.isEmpty, byteCount > 0, trackPath.hasPrefix("network-track:"),
+                  let track = try track(id: trackID), track.workID == workID, track.filePath == trackPath,
+                  track.fileSize == byteCount,
+                  try work(id: workID)?.sourceID == sourceID,
+                  try setting(key) == previousJSON else { throw LibraryEditingError.unavailable }
+            try setSetting(key, replacementJSON)
+            try db.execute("UPDATE track SET file_mtime = ? WHERE id = ?",
+                           [modifiedAt.map { SQLValue($0) } ?? .null, .integer(trackID)])
+        }
+    }
+
+    /// Only after explicit confirmation. Keep the track/playlist identity and
+    /// listening history, but never apply the old offset to the replacement.
+    public func confirmNetworkTrackRevision(workID: Int64, trackID: Int64, sourceID: Int64,
+                                            previousJSON: String, replacementJSON: String,
+                                            byteCount: Int64, modifiedAt: Date?) throws {
+        try db.transaction {
+            let key = "networkTrack.\(trackID)"
+            guard !replacementJSON.isEmpty, byteCount > 0,
+                  let track = try track(id: trackID), track.workID == workID,
+                  track.filePath.hasPrefix("network-track:"),
+                  try work(id: workID)?.sourceID == sourceID,
+                  try setting(key) == previousJSON else { throw LibraryEditingError.unavailable }
+            try setSetting(key, replacementJSON)
+            try db.execute("UPDATE track SET file_size = ?, file_mtime = ?, duration_ms = NULL WHERE id = ?",
+                           [.integer(byteCount), modifiedAt.map { SQLValue($0) } ?? .null, .integer(trackID)])
+            try db.execute("UPDATE work SET last_played_position = 0 WHERE id = ? AND last_played_track_id = ?",
+                           [.integer(workID), .integer(trackID)])
         }
     }
 }

@@ -35,7 +35,6 @@ struct FormalVideoPlayerView: View {
     @State private var favoriteTarget: WorkRecord?
     @State private var showSleepTimer = false
     @State private var controlsVisible = true
-    @State private var scrub: Double?
     @State private var showQueue = false
 
     var body: some View {
@@ -72,16 +71,7 @@ struct FormalVideoPlayerView: View {
                     .padding(10).background(.black.opacity(0.55))
                     Spacer()
                     VStack(spacing: verticalSizeClass == .compact ? 4 : 12) {
-                        Slider(value: Binding(get: { scrub ?? Double(player.positionMS) }, set: { scrub = $0 }),
-                               in: 0...Double(max(1, player.durationMS))) { editing in
-                            if !editing, let scrub { player.seek(to: Int(scrub)); self.scrub = nil }
-                        }.disabled(player.isLoadingMedia)
-                            .accessibilityLabel("视频进度").accessibilityIdentifier("videoProgress")
-                        HStack {
-                            Text(SubtitleTime.clock(Int(scrub ?? Double(player.positionMS))))
-                            Spacer()
-                            Text(SubtitleTime.clock(player.durationMS))
-                        }.font(.caption.monospacedDigit())
+                        PlaybackTimeline(horizontalInset: 0, video: true)
                         HStack(spacing: 34) {
                             Button { player.previous() } label: { Image(systemName: "backward.end.fill") }
                                 .accessibilityLabel("上一个")
@@ -106,7 +96,7 @@ struct FormalVideoPlayerView: View {
         .porcelainSheet(item: $favoriteTarget) { work in WorkFavoritePicker(workID: work.id) }
         .onChange(of: player.currentItem?.workID, initial: true) { refreshFavoriteWork() }
         .onChange(of: store.contentRevision) { refreshFavoriteWork() }
-        .onChange(of: player.currentItem?.id) { _, _ in scrub = nil; controlsVisible = true }
+        .onChange(of: player.currentItem?.id) { _, _ in controlsVisible = true }
     }
 
     private func refreshFavoriteWork() {

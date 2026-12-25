@@ -7,6 +7,31 @@ import ResourceAccessCore
 @testable import ResourceAccessHTTP
 
 final class HTTPResourceAdapterTests: XCTestCase {
+    func testSharedSessionSeparatesConcurrentRangesAndCancellation() async throws {
+        let adapter = try httpMockAdapter(), path = try ResourcePath("song.wav")
+        HTTPMockProtocol.install { request in
+            let offset = Int(request.value(forHTTPHeaderField: "Range")!.dropFirst(6).split(separator: "-")[0])!
+            return .init(status: 206, headers: ["Content-Range": "bytes \(offset)-\(offset)/64"],
+                         body: Data([UInt8(offset)]), delay: offset == 0 ? 1 : 0.005)
+        }
+        let pending = Task { try await adapter.read(at: path, range: ByteRange(offset: 0, length: 1)) }
+        try await Task.sleep(nanoseconds: 10_000_000)
+        try await withThrowingTaskGroup(of: (Int, Data).self) { group in
+            for byte in 1...12 {
+                group.addTask {
+                    let chunk = try await adapter.read(at: path, range: ByteRange(offset: Int64(byte), length: 1))
+                    return (byte, chunk.data)
+                }
+            }
+            pending.cancel()
+            for try await (expected, actual) in group { XCTAssertEqual(actual, Data([UInt8(expected)])) }
+        }
+        do { _ = try await pending.value; XCTFail("Cancelled task must not finish") }
+        catch { XCTAssertEqual(error as? ResourceAccessError, .cancelled) }
+        let last = try await adapter.read(at: path, range: ByteRange(offset: 63, length: 1))
+        XCTAssertEqual(last.data, Data([63]))
+    }
+
     func testMetadataAndCredentialReferenceDoNotPutSecretsInURL() async throws {
         let store = InMemoryCredentialStore(), reference = CredentialReference("test-reference")
         await store.set(.usernamePassword(username: "test", password: "secret"), for: reference)

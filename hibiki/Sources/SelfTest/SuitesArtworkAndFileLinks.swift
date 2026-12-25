@@ -31,7 +31,7 @@ func runArtworkAndFileLinkSuites(_ h: Harness) {
             try f.library.prepare()
             let after = try snapshot(f.db)
             h.expectEqual(after.filter { before[$0.key] != nil }, before, "所有旧字段与记录不变")
-            h.expectEqual(Set(after.keys).subtracting(before.keys), Set(["subtitle_cover", "media_file_link"]), "只新增两张设置表")
+            h.expectEqual(Set(after.keys).subtracting(before.keys), Set(["subtitle_cover", "media_file_link", "catalog_tag", "catalog_tag_pending", "catalog_link", "catalog_favorite", "catalog_wanted"]), "仅新增已声明的资料和目录表")
             h.expectEqual(try f.library.subtitleCover(workID: f.workID), SubtitleCoverProfile(), "旧作品默认跟随")
             h.expectEqual(try f.db.query("SELECT * FROM subtitle_cover").count, 0, "读默认值不写库")
         }

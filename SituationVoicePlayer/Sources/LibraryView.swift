@@ -150,10 +150,7 @@ struct LibraryView: View {
                 Text("移除「\(work.title)」及其库内资料。购买的原文件和已经保存的独立摘选会保留。")
             }
             .navigationDestination(item: $selectedTag) { tag in
-                grid(store.works.filter(tag.contains))
-                    .appPageBackground(.clear)
-                    .appNavigationColors(contentTitle: true).navigationTitle(tag.title)
-                    .toolbar(.visible, for: .navigationBar)
+                CatalogProfile(tag:tag,start:.library)
             }
             .navigationDestination(item: $selectedWork) { work in
                 if work.libraryKind == .personal {
@@ -463,7 +460,7 @@ struct LibraryView: View {
             } else {
                 Menu {
                     Picker("排序", selection: $store.sortOrder) {
-                        ForEach(WorkSortOrder.allCases, id: \.self) { order in Text(order.displayName).tag(order) }
+                        ForEach(MediaWorkOrder.choices(for: store.currentLibrary), id: \.self) { order in Text(order.displayName).tag(order) }
                     }
                     Picker("筛选", selection: $store.filter) {
                         ForEach(Self.visibleFilters, id: \.self) { item in Text(item.displayName).tag(item) }
@@ -494,7 +491,7 @@ struct LibraryView: View {
     }
 
     @ViewBuilder private var porcelainSortChoices: some View {
-        ForEach(WorkSortOrder.allCases, id: \.self) { order in
+        ForEach(MediaWorkOrder.choices(for: store.currentLibrary), id: \.self) { order in
             PorcelainChoiceRow(title: order.displayName, selected: store.sortOrder == order) {
                 store.sortOrder = order
                 headerMenu = nil
@@ -648,7 +645,7 @@ struct LibraryView: View {
             Text(isPersonal ? L10n.text("选择单个音频、文件夹或 ZIP，保存作品并指定创作者。") : L10n.text("选择作品文件夹或 ZIP，App 会扫描曲目、封面和台本。"))
         } actions: {
             Button("导入作品") { showImport = true }
-            .buttonStyle(.borderedProminent)
+            .appProminentButton()
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .frame(minHeight: dynamicTypeSize.isAccessibilitySize ? 44 : nil)
 

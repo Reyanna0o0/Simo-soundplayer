@@ -2,7 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     enum Tab: Hashable {
-        case library, playlist, statistics, settings
+        case library, catalog, playlist, statistics, settings
     }
 
     @StateObject private var player = PlayerController()
@@ -13,6 +13,7 @@ struct RootView: View {
     @ObservedObject private var backup = LibraryBackupCoordinator.shared
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
+    @AppStorage(DLsiteCoverMode.key) private var artworkMode: DLsiteCoverMode = .visible
     @AppStorage(CoverPrivacy.settingKey) private var privacyEnabled = false
     @State private var selection: Tab
     @State private var purpleViewport: CGRect = .zero
@@ -28,6 +29,12 @@ struct RootView: View {
                 .modifier(AppContentTheme())
                 .tabItem { tabLabel("媒体库", systemImage: "square.grid.2x2") }
                 .tag(Tab.library)
+
+            CatalogView()
+                .withMiniPlayer()
+                .modifier(AppContentTheme())
+                .tabItem { tabLabel("作品目录", systemImage: "books.vertical") }
+                .tag(Tab.catalog)
 
             SavedPlaylistView()
                 .withMiniPlayer(backdrop: .clear)
@@ -117,7 +124,8 @@ struct RootView: View {
                 launch.finish()
             }
         }
-        .onChange(of: privacyEnabled) { player.refreshLockScreenPrivacy() }
+        .onChange(of: privacyEnabled) { player.refreshLockScreenPrivacy(); pictureInPicture.refreshSubtitleBackground() }
+        .onChange(of: artworkMode) { player.refreshLockScreenPrivacy(); pictureInPicture.refreshSubtitleBackground() }
         .onChange(of: AppLanguageSelection.shared.code) {
             player.refreshLockScreenPrivacy()
             pictureInPicture.interfaceLanguageChanged()

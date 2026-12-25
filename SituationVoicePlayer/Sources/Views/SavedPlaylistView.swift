@@ -251,8 +251,9 @@ private struct CollectionArtwork: View {
 
     var body: some View {
         Group {
-            if let cover {
-                CoverImageView(path: cover, cornerRadius: 6)
+            let official = entry?.workID.flatMap { store.catalog.byWork[$0]?.dlsiteCoverURL }
+            if cover != nil || official != nil {
+                CoverImageView(path: cover, cornerRadius: 6, officialURL: official)
             } else {
                 RoundedRectangle(cornerRadius: 6)
                     .fill(AppTheme.painted(usesPlainBackground ? Color.secondary.opacity(0.12) : Color.white.opacity(0.14),
@@ -265,6 +266,7 @@ private struct CollectionArtwork: View {
         }
         .frame(width: artworkSize.width, height: artworkSize.height)
         .task(id: entry?.id) { cover = entry.flatMap { store.entryCoverPath($0) } }
+        .onChange(of: store.contentRevision) { cover = entry.flatMap { store.entryCoverPath($0) } }
         .accessibilityHidden(true)
     }
 }

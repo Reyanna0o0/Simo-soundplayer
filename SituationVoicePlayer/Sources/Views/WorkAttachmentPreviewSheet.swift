@@ -49,7 +49,7 @@ struct WorkAttachmentPreviewSheet: View {
     }
 }
 
-private struct WorkAttachmentQuickLook: UIViewControllerRepresentable {
+struct WorkAttachmentQuickLook: UIViewControllerRepresentable {
     let url: URL
 
     func makeCoordinator() -> Coordinator { Coordinator(url: url) }
@@ -75,9 +75,9 @@ private struct WorkAttachmentQuickLook: UIViewControllerRepresentable {
     }
 }
 
-private struct WorkAttachmentTextView: View {
+struct WorkAttachmentTextView: View {
     let url: URL
-    let attachmentID: Int64
+    let attachmentID: Int64?
     let readingPositions: ReadingPositionRepository?
     @State private var encoding = WorkAttachmentTextEncoding.automatic
     @State private var text: String?

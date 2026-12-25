@@ -4,13 +4,13 @@
 
 [简体中文](../../INSTALL.md) · [繁體中文](../zh-Hant/INSTALL.md) · [English](../en/INSTALL.md) · [日本語](../ja/INSTALL.md) · **한국어**
 
-**[안정판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-unsigned.ipa) · [베타판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-unsigned.ipa)** · [다운로드 버전 선택](DOWNLOAD.md)
+**iOS 0.1.5 정식 버전 · build 60**
 
-[다운로드 페이지](DOWNLOAD.md)에서 안정판 v0.1.4(build 43) 또는 베타판 v0.1.5(build 44)를 선택하세요. 같은 Apple 계정, 서명 설정과 앱 식별자로 업데이트하고 **기존 앱을 먼저 삭제하지 마세요**.
+**[IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa)** · [업데이트 내역](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) · [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-source.zip) · [체크섬](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa.sha256)
 
-두 파일 모두 서명되지 않은 IPA이므로 직접 서명해야 합니다. 같은 앱의 두 릴리스 중 하나를 선택할 수 있습니다.
+IPA는 직접 서명해야 합니다. 먼저 백업한 뒤 기존 앱을 삭제하지 말고 같은 서명 계정과 앱 식별자로 덮어써서 업데이트하세요.
 
-**베타판은 테스트 버전입니다. 백업 복원은 현재 라이브러리 전체를 교체하며, 병합하지 않습니다. 실제 기기에서의 전체 복원과 가정용 NAS 사용은 아직 인수 검증을 마치지 않았습니다.** 중요한 원본 파일과 기존 앱을 보관하세요. [베타판 지원 범위와 제한 — 중국어 간체](../../RELEASE_BUILD44.md)
+복원하면 현재 보관함 전체가 교체됩니다. 외부 및 NAS 파일은 별도 보관하고 이전 후 다시 연결하세요. 실제 기기 두 대 사이의 전체 복원은 아직 검증하지 않았습니다.
 
 처음 설치한다면 아래 준비부터 시작하세요. 이미 설치했다면 [데이터를 유지하며 업데이트](#update)로 이동하세요.
 
@@ -56,7 +56,7 @@ Apple 계정 로그인은 서명 도구에서 진행합니다. Simo 자체는 Ap
 
 - 서명이 만료되거나 설치가 실패하면 기존 앱을 남겨 두고 오류, 계정 제한과 연결 상태를 확인하세요.
 - 계정, Team 또는 앱 식별자가 바뀌면 별도 앱이 생기거나 덮어쓸 수 없을 수 있습니다. 데이터가 자동으로 옮겨진다고 가정하지 마세요.
-- 원본 오디오·동영상·자막은 따로 보관하세요. 중요한 클립은 MP3 / WAV로 내보낼 수 있습니다. 안정판 v0.1.4에는 전체 라이브러리 백업·복원 메뉴가 없습니다. 베타판 v0.1.5는 설정에 이 메뉴를 추가했지만, 복원은 **전체 라이브러리를 교체하며 병합하지 않습니다**. 실제 기기에서의 전체 복원은 아직 검증하지 않았습니다. [베타판 안내 — 중국어 간체](../../RELEASE_BUILD44.md)
+- 복원하면 현재 보관함 전체가 교체됩니다. 외부 및 NAS 파일은 별도 보관하고 이전 후 다시 연결하세요. 실제 기기 두 대 사이의 전체 복원은 아직 검증하지 않았습니다.
 - 폴더로 가져온 작품은 원래 위치를 참조합니다. 파일을 옮기면 작품 메뉴에서 다시 연결하세요. 재설치는 다시 연결을 대신하지 않습니다.
 
 ## 자주 생기는 문제
@@ -73,12 +73,12 @@ Apple 계정 로그인은 서명 도구에서 진행합니다. Simo 자체는 Ap
 <a id="verify"></a>
 ## 선택 사항: 다운로드 파일 검증
 
-같은 버전의 `.ipa.sha256`을 IPA 옆에 저장하고 그 폴더에서 터미널 또는 PowerShell을 여세요. 아래는 build 43 기준이며, 다른 버전은 실제 파일명으로 바꿔야 합니다.
+같은 릴리스에서 일치하는 `.ipa.sha256`을 받아 IPA와 같은 폴더에서 검증하세요.
 
 Mac:
 
 ```bash
-shasum -a 256 -c simo-0.1.4-build43-unsigned.ipa.sha256
+shasum -a 256 -c simo-0.1.5-build60-unsigned.ipa.sha256
 ```
 
 `OK`가 나오면 일치합니다. `FAILED`라면 같은 버전에서 두 파일을 다시 받으세요.
@@ -86,12 +86,12 @@ shasum -a 256 -c simo-0.1.4-build43-unsigned.ipa.sha256
 Windows PowerShell:
 
 ```powershell
-Get-FileHash .\simo-0.1.4-build43-unsigned.ipa -Algorithm SHA256
+Get-FileHash .\simo-0.1.5-build60-unsigned.ipa -Algorithm SHA256
 ```
 
 텍스트 편집기로 `.sha256`을 열고 첫 문자열을 `Hash`와 비교합니다. 영문 대소문자를 제외한 모든 문자가 같아야 합니다.
 
-베타판에서 안정판으로 돌아갈 때의 데이터 호환성은 검증되지 않았습니다. 안정판 build 42에서는 베타판의 전체 라이브러리 백업을 복원할 수 없습니다.
+이전 버전이 새 데이터를 읽지 못할 수 있으므로 다운그레이드를 피하세요.
 
 ## 이전 버전에서 누락된 트랙 추가하기
 

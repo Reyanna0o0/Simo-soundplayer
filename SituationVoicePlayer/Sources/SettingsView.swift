@@ -77,6 +77,10 @@ struct SettingsView: View {
                     } label: { Label("NAS 与网络来源", systemImage: "externaldrive.connected.to.line.below") }
                     .accessibilityIdentifier("networkSourcesSettingsEntry")
                     NavigationLink {
+                        DLsiteAccountView()
+                    } label: { Label("DLsite 账号", systemImage: "person.crop.circle") }
+                    .accessibilityIdentifier("catalogAccountSettings")
+                    NavigationLink {
                         LibraryBackupSettingsView().environment(\.dynamicTypeSize, dynamicTypeSize)
                     } label: { Label("整库备份与恢复", systemImage: "externaldrive.badge.timemachine") }
                     .accessibilityIdentifier("libraryBackupSettingsEntry")

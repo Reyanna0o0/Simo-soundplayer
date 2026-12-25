@@ -4,7 +4,7 @@ import PDFKit
 /// PDFKit keeps the original document selectable and zoomable while giving us a page-space reading anchor.
 struct WorkAttachmentPDFReader: View {
     let url: URL
-    let attachmentID: Int64
+    let attachmentID: Int64?
     let repository: ReadingPositionRepository?
     @State private var readError: String?
     @State private var positionError: String?
@@ -46,7 +46,7 @@ struct WorkAttachmentPDFReader: View {
 
 private struct RememberingPDFView: UIViewRepresentable {
     let url: URL
-    let attachmentID: Int64
+    let attachmentID: Int64?
     let repository: ReadingPositionRepository?
     let onReadError: (String) -> Void
     let onPositionError: (String?) -> Void
@@ -89,7 +89,9 @@ private struct RememberingPDFView: UIViewRepresentable {
         func attach(_ view: ReadingPDFView, url: URL) {
             self.view = view
             do {
-                lastPosition = try owner.repository?.pdfPosition(attachmentID: owner.attachmentID)
+                if let id = owner.attachmentID {
+                    lastPosition = try owner.repository?.pdfPosition(attachmentID: id)
+                }
                 lastSavedPosition = lastPosition
             } catch { reportPositionFailure() }
             guard let document = PDFDocument(url: url), !document.isLocked, document.pageCount > 0 else {
@@ -166,12 +168,14 @@ private struct RememberingPDFView: UIViewRepresentable {
             lastPosition = position
             owner.onPosition(position, document.pageCount)
             guard position != lastSavedPosition else { return }
+            // A temporary preview has no persistent attachment or reading position.
+            guard let id = owner.attachmentID else { return }
             guard let repository = owner.repository else {
                 if !didReportUnavailable { didReportUnavailable = true; reportPositionFailure() }
                 return
             }
             do {
-                try repository.savePDFPosition(position, attachmentID: owner.attachmentID)
+                try repository.savePDFPosition(position, attachmentID: id)
                 lastSavedPosition = position
                 owner.onPositionError(nil)
             } catch { reportPositionFailure() }

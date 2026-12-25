@@ -2,12 +2,13 @@
 
 **简体中文** · [繁體中文](i18n/zh-Hant/DOWNLOAD.md) · [English](i18n/en/DOWNLOAD.md) · [日本語](i18n/ja/DOWNLOAD.md) · [한국어](i18n/ko/DOWNLOAD.md)
 
-| 0.1.4 正式版 · build 43 | 0.1.5 测试版 · build 44 |
-| --- | --- |
-| **[下载正式版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-unsigned.ipa)** | **[下载测试版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-unsigned.ipa)** |
-| 修复通常版等内容版本漏导和重新关联选择回退。[更新说明](RELEASE_BUILD43.md) | 相同修复，以及既有 NAS 来源与整库备份／恢复。[更新说明与已知限制](RELEASE_BUILD44.md) |
+**iOS 0.1.5 统一正式版 · build 60**
 
-测试版的恢复会替换当前整库，不合并作品；恢复前另存新机需要保留的资料。NAS 功能尚未真机实测，整库恢复仍待验收。测试版切回正式版的数据兼容性尚未验证。覆盖更新沿用原 Apple 账户、签名设置和应用标识，**不要先卸载旧版**。
+**[下载 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa)** · [更新说明](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) · [源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-source.zip) · [校验值](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa.sha256)
+
+IPA 需要自行签名。更新前请备份，用原签名账户和应用标识覆盖安装，保留原 App。
+
+整库恢复会替换当前库。外部和 NAS 文件请单独保存，换机后重新连接。两台真机间的整库恢复仍待验证。 升级后请勿直接降级，旧版可能无法读取新资料。
 
 适用于 **iOS / iPadOS 18 或更新版本**。在 Windows 或 Mac 电脑上下载，无需登录 GitHub。
 
@@ -35,6 +36,6 @@
 <details>
 <summary>可选：校验下载文件或获取源码</summary>
 
-想核对文件完整性，可从所选的[版本页](https://github.com/Reyanna0o0/Simo-soundplayer/releases)下载同名 `.ipa.sha256`，按[文件校验说明](INSTALL.md#可选核对下载文件)操作。源码 ZIP、许可和构建信息也保留在版本页，普通安装只需 IPA。
+从同一版本页下载与 IPA 同名的 `.ipa.sha256`，将两个文件放在同一目录后再校验。
 
 </details>

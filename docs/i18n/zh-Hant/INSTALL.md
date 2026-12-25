@@ -4,13 +4,13 @@
 
 [简体中文](../../INSTALL.md) · **繁體中文** · [English](../en/INSTALL.md) · [日本語](../ja/INSTALL.md) · [한국어](../ko/INSTALL.md)
 
-**[下載穩定版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-unsigned.ipa) · [下載測試版 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-unsigned.ipa)** · [選擇下載版本](DOWNLOAD.md)
+**iOS 0.1.5 統一正式版 · build 60**
 
-可在[下載頁](DOWNLOAD.md)選擇穩定版 v0.1.4（build 43）或測試版 v0.1.5（build 44）。更新時沿用原 Apple 帳號、簽名設定與 App 識別碼，**請勿先移除舊版**。
+**[下載 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa)** · [更新說明](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) · [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-source.zip) · [校驗值](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa.sha256)
 
-兩個版本均為未簽名 IPA，需要自行簽名安裝；這是同一 App 的兩個版本選項。
+IPA 需自行簽署。先備份，再沿用原簽署帳號與 App 識別碼覆蓋更新，請保留舊 App。
 
-**0.1.5 為測試版。還原備份會替換目前整個媒體庫，不會合併。完整真機還原與家庭 NAS 使用仍未完成驗收。** 請保留重要原始檔案與現有 App。[測試版範圍與限制（簡中）](../../RELEASE_BUILD44.md)
+整庫還原會取代目前的資料庫。外部與 NAS 檔案需另行保存，換機後重新連線。兩台實機之間的整庫還原仍待驗證。
 
 首次安裝從下方開始；已安裝的使用者可直接看[更新與保留資料](#update)。
 
@@ -56,7 +56,7 @@ Apple 帳號登入是在簽名工具中進行；廝磨本身無需登入 Apple �
 
 - 簽名到期或安裝失敗時，先保留原 App，記錄錯誤並檢查帳號、額度與連線。
 - 更換帳號、Team 或 App 識別碼可能產生獨立 App，或無法覆蓋安裝；資料不一定會自動轉移。
-- 請另行保存原始音訊、影片與字幕，重要摘選可匯出 MP3 / WAV。穩定版 v0.1.4 沒有整庫備份、還原入口；測試版 v0.1.5 已在設定新增入口，但還原會**替換整個媒體庫，不會合併**，完整真機還原仍未完成驗收。[測試版說明（簡中）](../../RELEASE_BUILD44.md)
+- 整庫還原會取代目前的資料庫。外部與 NAS 檔案需另行保存，換機後重新連線。兩台實機之間的整庫還原仍待驗證。
 - 資料夾匯入依賴原位置；移動檔案後，請在作品選單重新關聯。重新安裝不能代替重新關聯。
 
 ## 常見問題
@@ -73,12 +73,12 @@ Apple 帳號登入是在簽名工具中進行；廝磨本身無需登入 Apple �
 <a id="verify"></a>
 ## 選用：核對下載檔案
 
-從同一版本下載 `.ipa.sha256`，放在 IPA 旁邊，於該資料夾開啟終端機或 PowerShell。以下以 build 43 為例，其他版本須換成實際檔名。
+從同一版本頁下載對應的 `.ipa.sha256`，與 IPA 放在同一資料夾後驗證。
 
 Mac：
 
 ```bash
-shasum -a 256 -c simo-0.1.4-build43-unsigned.ipa.sha256
+shasum -a 256 -c simo-0.1.5-build60-unsigned.ipa.sha256
 ```
 
 顯示 `OK` 即通過；若是 `FAILED`，請重新下載同一版本的兩個檔案。
@@ -86,12 +86,12 @@ shasum -a 256 -c simo-0.1.4-build43-unsigned.ipa.sha256
 Windows PowerShell：
 
 ```powershell
-Get-FileHash .\simo-0.1.4-build43-unsigned.ipa -Algorithm SHA256
+Get-FileHash .\simo-0.1.5-build60-unsigned.ipa -Algorithm SHA256
 ```
 
 用文字編輯器開啟 `.sha256`，將開頭字串與 `Hash` 比較。英文字母大小寫可不同，其餘字元應完全相同。
 
-測試版切回穩定版的資料相容性尚未驗證；穩定版 build 43 無法還原測試版的整庫備份。
+更新後請避免直接降級，舊版可能無法讀取新資料。
 
 ## 補回舊版漏掉的音軌
 

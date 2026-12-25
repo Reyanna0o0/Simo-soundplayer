@@ -1,5 +1,11 @@
 # 发布与验证状态
 
+## iOS 0.1.5 统一正式版 · build 60
+
+[更新说明、安装与验证范围](RELEASE_BUILD60.md) · [GitHub Release](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5)
+
+以下为历史版本记录。
+
 ## build 45 正式版、build 46 NAS 测试版与 Android Beta 3（2026-12-05）
 
 本轮发布同步续播字幕、摘取时间微调与所选整段试听，以及电话中断后的引擎恢复。iOS 另外隔离高频进度刷新，改善作品菜单和摘取合集选择的响应。

@@ -1,6 +1,79 @@
 import Foundation
 import AVFoundation
 import Combine
+import ResourceAccessCore
+
+enum ClipSaveProgress: Sendable {
+    case connecting, downloading(Int64, Int64), extracting
+}
+
+/// Pin this draft to the bytes that were playing when its range was chosen.
+/// A new queue item may start while saving. It must never supply the audio for
+/// an earlier draft, even if the user edits a network source at the same time.
+@MainActor
+private struct NetworkClipTrack {
+    let binding: NetworkLibraryService.TrackBinding
+    let source: NetworkLibrarySource
+    let reference: NetworkTrackResource
+    let trackID: Int64
+    let revision: ResourceRevision
+
+    init(item: PlaybackQueueItem, identity: NetworkAudioPlaybackEngine.IdentityEvidence?) throws {
+        let service = NetworkLibraryService.shared
+        guard let identity, item.networkSourceID == identity.sourceID,
+              let reference = try service.resource(for: item.trackID),
+              reference.sourceID == identity.sourceID, reference.path == identity.path,
+              reference.expectedRevision?.match(identity.revision) != .different,
+              let source = service.sources.first(where: { $0.id == identity.sourceID && $0.enabled }),
+              source.connection.endpoint == identity.endpoint else { throw NetworkLibraryError.changedDuringOperation }
+        self.binding = try service.binding(for: item)
+        self.source = source
+        self.reference = reference
+        self.trackID = item.trackID
+        self.revision = identity.revision
+    }
+
+    func validateBinding() throws {
+        let service = NetworkLibraryService.shared
+        try service.validate(binding)
+    }
+
+    func download(to url: URL, progress: @MainActor @Sendable @escaping (ClipSaveProgress) -> Void) async throws {
+        do {
+            let adapter = try await NetworkLibraryService.shared.catalogAdapter(for: source)
+            try validateBinding()
+            let hash = try await TemporaryResourceCopy.write(from: adapter, path: reference.path, to: url,
+                expectedRevision: revision, computeSHA256: reference.verifiedSHA256 == nil && revision.contentHash == nil) { received, total in
+                try Task.checkCancellation()
+                guard total > 0 else { throw PlaylistError.incompleteAudio }
+                guard self.reference.byteCount.map({ $0 == total }) ?? true else {
+                    throw ResourceAccessError.resourceChanged
+                }
+                try await MainActor.run {
+                    guard !LibraryBackupCoordinator.shared.playbackLocked else { throw NetworkLibraryError.backupInProgress }
+                    guard NetworkLibraryService.shared.sources.contains(self.source) else {
+                        throw NetworkLibraryError.changedDuringOperation
+                    }
+                    progress(.downloading(received, total))
+                }
+            }
+            try Task.checkCancellation()
+            try validateBinding()
+            if let hash, reference.expectedRevision == revision {
+                try? NetworkLibraryService.shared.saveVerified(binding, revision: revision, digest: hash)
+            }
+        } catch ResourceAccessError.resourceChanged {
+            throw NetworkLibraryError.changedDuringOperation
+        } catch let error as ResourceAccessError {
+            if Task.isCancelled { throw CancellationError() }
+            throw NSError(domain: "Simo.Media", code: 1, userInfo: [
+                NSLocalizedDescriptionKey: NetworkLibraryService.message(for: error)])
+        } catch let error as CocoaError where error.code == .fileWriteOutOfSpace {
+            throw NSError(domain: "Simo.Media", code: 2, userInfo: [
+                NSLocalizedDescriptionKey: L10n.text("可用空间不足，无法临时下载这条音轨。请腾出空间后重试。")])
+        }
+    }
+}
 
 /// 媒体库的状态中心：持有数据库、负责导入与加载。
 @MainActor
@@ -63,6 +136,14 @@ final class LibraryStore: ObservableObject {
     }
 
     @Published private(set) var works: [WorkRecord] = []
+    @Published private(set) var catalogTags = CatalogTagIndex()
+    @Published private(set) var catalog = CatalogSnapshot()
+    var catalogTagCandidates: [WorkRecord] { catalog.items.map(\.work) }
+    @Published var joiningEdition: String?
+    private var catalogSubscriptions = Set<AnyCancellable>()
+    private(set) var collectionSnapshot: [WorkRecord] = []
+    private(set) var catalogRelations = CatalogRelations()
+
     @Published private(set) var currentLibrary: MediaLibraryKind
     @Published private(set) var creators: [CreatorRecord] = []
     @Published private(set) var recentCreators: [CreatorRecord] = []
@@ -87,7 +168,7 @@ final class LibraryStore: ObservableObject {
     @Published private(set) var contentRevision: UInt = 0
     @Published private(set) var statsRevision: UInt = 0
     @Published var searchText: String = ""
-    @Published var sortOrder: WorkSortOrder {
+    @Published var sortOrder: MediaWorkOrder {
         didSet {
             guard !isRestoringLibrarySort, sortOrder != oldValue else { return }
             if sortOrder == .custom, !workOrderPreferences.hasCustomOrder(for: currentLibrary) {
@@ -117,7 +198,7 @@ final class LibraryStore: ObservableObject {
     private let workOrderPreferences: WorkOrderPreferences
     private let directoryOrderPreferences: DirectoryOrderPreferences
     private var isRestoringLibrarySort = false
-    private var customSeedSort: [MediaLibraryKind: WorkSortOrder] = [:]
+    private var customSeedSort: [MediaLibraryKind: MediaWorkOrder] = [:]
     private var customCatalogs: [MediaLibraryKind: [WorkRecord]] = [:]
 
     init(defaults: UserDefaults = .standard) {
@@ -147,6 +228,7 @@ final class LibraryStore: ObservableObject {
             self.playlist = playlist
             self.repository = repo
             try NetworkLibraryService.shared.attach(repository: repo)
+            observeCatalogSources()
             reload()
             // Old single excerpts can be recovered only while their source and
             // an active timed subtitle track still exist. Save that copy now so
@@ -164,13 +246,13 @@ final class LibraryStore: ObservableObject {
 
     private static func backUpBeforeMigration(_ database: SQLiteDatabase) throws {
         guard let version = try database.queryInt("PRAGMA user_version"),
-              (1...24).contains(version) else { return }
+              (1..<Schema.currentVersion).contains(version) else { return }
         let files = FileManager.default
         let support = try files.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                     appropriateFor: nil, create: true)
         let folder = support.appendingPathComponent("UpgradeBackups", isDirectory: true)
         try files.createDirectory(at: folder, withIntermediateDirectories: true)
-        let name = version == 24 ? "pre-subtitle-pins-v24.sqlite"
+        let name = version >= 25 ? "pre-unified-catalog-v\(version).sqlite" : version == 24 ? "pre-subtitle-pins-v24.sqlite"
             : version == 23 ? "pre-player-cover-mode-v23.sqlite" : "pre-video-playlist-v\(version).sqlite"
         let snapshot = folder.appendingPathComponent(name)
         guard !files.fileExists(atPath: snapshot.path) else { return }
@@ -213,6 +295,7 @@ final class LibraryStore: ObservableObject {
         // old creator assignments or cover metadata from a previous visit.
         customCatalogs = customCatalogs.filter { $0.key == currentLibrary }
         do {
+            catalogTags = try repository.catalogTagIndex()
             playlistGroups = try playlist?.groups() ?? []
             playlistEntries = try playlist?.entries() ?? []
             sources = try repository.sources(includeDisabled: true)
@@ -222,28 +305,33 @@ final class LibraryStore: ObservableObject {
             favoriteMemberships = try playlist?.favoriteMemberships() ?? [:]
             creators = orderedCreators(try repository.creators())
             recentCreators = try repository.recentCreators(limit: 12)
+            collectionSnapshot = try repository.works(libraryKind: .collection).map { decorate($0) }
+            catalogRelations = try repository.catalogRelations()
+            rebuildCatalog()
+            try reconcileCatalogFavorites(repository)
             if sortOrder == .custom, let complete = try loadCustomCatalog(for: currentLibrary) {
                 favoriteWorks = complete.filter(\.favorite)
                 if filter == .all, searchText.isEmpty {
                     works = complete
                 } else {
-                    let matching = try repository.works(filter: filter, sort: .custom,
-                        searchText: searchText.isEmpty ? nil : searchText, libraryKind: currentLibrary)
+                    let matching = try repository.catalogWorks(filter: filter, sort: .custom,
+                        searchText: searchText.isEmpty ? nil : searchText, libraryKind: currentLibrary, tags: catalogTags)
                     let matchingIDs = Set(matching.map(\.id))
                     works = complete.filter { matchingIDs.contains($0.id) }
                 }
             } else {
-                favoriteWorks = try repository.works(filter: .favorite, sort: sortOrder, libraryKind: currentLibrary).map { decorate($0) }
-                works = try repository.works(
+                favoriteWorks = try repository.works(filter: .favorite, sort: sortOrder.databaseOrder, libraryKind: currentLibrary).map { decorate($0) }
+                works = try repository.catalogWorks(
                     filter: filter,
-                    sort: sortOrder,
+                    sort: sortOrder.databaseOrder,
                     searchText: searchText.isEmpty ? nil : searchText,
-                    libraryKind: currentLibrary
+                    libraryKind: currentLibrary, tags: catalogTags
                 ).map { decorate($0) }
             }
+            updateDisplayedCatalogNames()
             otherLibraryMatchCount = searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0 :
-                try repository.works(filter: filter, searchText: searchText,
-                                     libraryKind: currentLibrary == .collection ? .personal : .collection).count
+                try repository.catalogWorks(filter: filter, searchText: searchText,
+                                     libraryKind: currentLibrary == .collection ? .personal : .collection, tags: catalogTags).count
             contentRevision &+= 1
         } catch {
             phase = .failed(InterfaceLocalization.text("读取媒体库失败：\(error.localizedDescription)"))
@@ -267,7 +355,8 @@ final class LibraryStore: ObservableObject {
     private func loadCustomCatalog(for library: MediaLibraryKind) throws -> [WorkRecord]? {
         guard let repository else { return nil }
         let seed = customSeedSort[library] ?? .custom
-        let complete = try repository.works(sort: seed, libraryKind: library).map { decorate($0) }
+        let rows = try repository.works(sort: seed.databaseOrder, libraryKind: library).map { decorate($0) }
+        let complete = seed.applyingDates(to: rows, catalog: catalog)
         let ids = workOrderPreferences.reconcile(allIDs: complete.map(\.id), for: library)
         customSeedSort[library] = nil
         let result = ordered(complete, by: ids)
@@ -330,7 +419,7 @@ final class LibraryStore: ObservableObject {
             allIDs = try repository.creators().map { String($0.id) }
         } else {
             let section: LibrarySection = scope == .circles ? .circles : .performers
-            let complete = try repository.works(filter: .all, sort: .title, libraryKind: .collection)
+            let complete = catalogTagCandidates
             var names = Set<String>()
             var hasMissing = false
             for work in complete {
@@ -357,7 +446,7 @@ final class LibraryStore: ObservableObject {
             let order = workOrderPreferences.resolvedOrder(allIDs: complete.map(\.id), for: .personal)
             return ordered(complete, by: order).filter { $0.creatorID == id }
         }
-        return ((try? repository?.works(sort: personalSort, libraryKind: .personal, creatorID: id)) ?? []).map { decorate($0) }
+        return ((try? repository?.works(sort: personalSort.databaseOrder, libraryKind: .personal, creatorID: id)) ?? []).map { decorate($0) }
     }
 
     @discardableResult
@@ -479,7 +568,7 @@ final class LibraryStore: ObservableObject {
         if work.libraryKind == .personal, let author = creator(id: work.creatorID) {
             copy.resolvedCoverPath = creatorCoverPath(author) ?? creatorAvatarPath(author)
         }
-        return copy
+        return catalogTags.applying(to: copy)
     }
 
     /// 附件沿用已导入目录；同源仅一部作品时兼容旧格式子目录的作品边界。
@@ -513,6 +602,7 @@ final class LibraryStore: ObservableObject {
     // MARK: - 单个作品 / 播放
 
     func work(id: Int64) throws -> WorkRecord? {
+        if let display = catalog.byWork[id] { return display }
         guard let repository else { return nil }
         return try repository.work(id: id).map { decorate($0) }
     }
@@ -522,7 +612,7 @@ final class LibraryStore: ObservableObject {
             // 合并音频可能来自多部作品，封面归属不能代表其作品名。
             return playlistEntries.first { $0.id == -item.trackID }?.workTitle ?? item.workTitle
         }
-        return (try? repository?.work(id: item.workID))?.title ?? item.workTitle
+        return catalog.byWork[item.workID]?.title ?? (try? repository?.work(id: item.workID))?.title ?? item.workTitle
     }
 
     func displayWorkSubtitle(for item: PlaybackQueueItem) -> String? {
@@ -560,7 +650,7 @@ final class LibraryStore: ObservableObject {
 
     func listeningRows(period: StatPeriod, now: Date = Date()) throws -> [PlayStatRow] {
         guard let repository else { throw LibraryEditingError.unavailable }
-        return try repository.listeningRows(period: period, now: now)
+        return try repository.listeningRows(period: period, now: now).map { catalogTags.applying(to: $0) }
     }
 
     func listeningHistory(period: StatPeriod, limit: Int, now: Date = Date()) throws -> [ListeningHistoryEntry] {
@@ -715,15 +805,16 @@ final class LibraryStore: ObservableObject {
         playlistEntries = try playlist.entries()
     }
 
-    func saveClip(_ item: PlaybackQueueItem, startMS: Int, endMS: Int, groupID: Int64? = nil) async throws {
-        guard !item.isNetworkAudio else {
-            throw NSError(domain: "Simo.Media", code: 1, userInfo: [NSLocalizedDescriptionKey:
-                L10n.text("此音轨尚无完整本地文件，暂不能摘选或导出。")])
-        }
-        guard let playlist else { throw PlaylistError.unavailable }
-        guard item.trackID > 0, let track = try repository?.track(id: item.trackID),
-              let work = try work(id: track.workID),
-              let path = resolveTrackPath(track, work: work) else { throw PlaylistError.missingTrack }
+    func saveClip(_ item: PlaybackQueueItem, startMS: Int, endMS: Int, groupID: Int64? = nil,
+                  networkIdentity: NetworkAudioPlaybackEngine.IdentityEvidence? = nil,
+                  progress: @MainActor @Sendable @escaping (ClipSaveProgress) -> Void = { _ in }) async throws {
+        try Task.checkCancellation()
+        guard !LibraryBackupCoordinator.shared.playbackLocked else { throw NetworkLibraryError.backupInProgress }
+        guard let playlist, let repository else { throw PlaylistError.unavailable }
+        guard item.trackID > 0, !item.isVideo,
+              let track = try repository.track(id: item.trackID), track.workID == item.workID,
+              let work = try work(id: track.workID) else { throw PlaylistError.missingTrack }
+        guard startMS >= 0, endMS > startMS else { throw PlaylistError.invalidRange }
 
         // Capture before the audio export suspends: later source edits must not
         // change the subtitle version that accompanied this save operation.
@@ -733,11 +824,37 @@ final class LibraryStore: ObservableObject {
                                             sourceLabel: sourceLabel ?? "摘选字幕")
 
         let fm = FileManager.default
-        let filename = UUID().uuidString + ".caf"
-        let temporary = fm.temporaryDirectory.appendingPathComponent(filename)
-        defer { try? fm.removeItem(at: temporary) }
-        try await AudioClipExporter.write(from: URL(fileURLWithPath: path), to: temporary,
-                                          startMS: startMS, endMS: endMS)
+        let temporary = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".caf")
+        var fullTrack: URL?
+        defer {
+            if let fullTrack { try? fm.removeItem(at: fullTrack) }
+            try? fm.removeItem(at: temporary)
+        }
+        let audio: URL
+        let network: NetworkClipTrack?
+        if item.isNetworkAudio {
+            let request = try NetworkClipTrack(item: item, identity: networkIdentity)
+            let ext = (request.reference.path.string as NSString).pathExtension.lowercased()
+            guard NetworkLibraryService.supportedAudio.contains(ext) else { throw PlaylistError.incompleteAudio }
+            let file = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension(ext)
+            fullTrack = file
+            try await request.download(to: file, progress: progress)
+            network = request
+            audio = file
+        } else {
+            // Local and individually linked files already have complete bytes.
+            guard let path = resolveTrackPath(track, work: work), !path.isEmpty else { throw PlaylistError.missingTrack }
+            network = nil
+            audio = URL(fileURLWithPath: path)
+        }
+        try Task.checkCancellation()
+        progress(.extracting)
+        try await AudioClipExporter.write(from: audio, to: temporary, startMS: startMS, endMS: endMS)
+        try Task.checkCancellation()
+        guard !LibraryBackupCoordinator.shared.playbackLocked else { throw NetworkLibraryError.backupInProgress }
+        guard self.playlist === playlist, self.repository === repository,
+              try repository.track(id: item.trackID)?.workID == item.workID else { throw PlaylistError.missingTrack }
+        try network?.validateBinding()
         try commitClip(temporary) { filename in
             try playlist.addClip(trackID: item.trackID, title: item.trackTitle, workTitle: displayWorkTitle(for: item),
                                  startMS: startMS, endMS: endMS, filename: filename, groupID: groupID, subtitles: snapshot)
@@ -906,7 +1023,9 @@ final class LibraryStore: ObservableObject {
     /// 图片已由编辑表复制并预览；提交失败时仍由编辑表持有，供重试或取消清理。
     func saveMetadata(for work: WorkRecord, title: String, rjCode: String? = nil, circleName: String,
                       seiyuuNames: [String], cover: WorkCoverUpdate, callProfile: CallProfile? = nil,
-                      playerCoverMode: PlayerCoverMode? = nil, subtitleCover: SubtitleCoverProfile? = nil) throws {
+                      playerCoverMode: PlayerCoverMode? = nil, subtitleCover: SubtitleCoverProfile? = nil,
+                      restoreFields: Set<String> = [], restoredPurchase: DLsitePurchase? = nil) throws {
+        if let restoredPurchase, catalogItem(for:work.id)?.purchase != restoredPurchase { throw CatalogError.stale }
         guard let repository else { throw LibraryEditingError.unavailable }
         if case .replace(let relative) = cover {
             guard let path = WorkAssetImporter.path(for: relative), FileManager.default.fileExists(atPath: path) else {
@@ -918,8 +1037,10 @@ final class LibraryStore: ObservableObject {
         let oldSubtitle = try repository.subtitleCover(workID: work.id).assetPath
         try validateNewSubtitleCover(subtitleCover, previousPath: oldSubtitle)
         try repository.db.transaction {
+            try repository.registerEditedTags(circle: circleName, actors: seiyuuNames)
             try repository.updateWorkMetadata(workID: work.id, title: title, rjCode: rjCode, circleName: circleName,
-                                              seiyuuNames: seiyuuNames, cover: cover, playerCoverMode: playerCoverMode)
+                                              seiyuuNames: seiyuuNames, cover: cover, playerCoverMode: playerCoverMode,
+                                              displayed:work, restoreFields:restoreFields)
             if let callProfile { try repository.saveCallProfile(callProfile, ownerKind: .work, id: work.id) }
             if let subtitleCover { try repository.saveSubtitleCover(subtitleCover, workID: work.id) }
         }
@@ -1110,13 +1231,12 @@ final class LibraryStore: ObservableObject {
             for (index, scannedWork) in planned.enumerated() {
                 let identity = LibraryRepository.storageKey(relativePath: scannedWork.folderRelativePath,
                                                             absolutePath: scannedWork.folderAbsolutePath)
-                if try repository.workID(sourceID: sourceID, folderRelativePath: identity) != nil {
-                    rescannedWorks += 1
-                }
+                let existingID = try repository.workID(sourceID: sourceID, folderRelativePath: identity)
+                if existingID != nil { rescannedWorks += 1 }
                 let workID = try repository.upsertWork(
                     WorkRecord(
                         title: scannedWork.title,
-                        rjCode: scannedWork.rjCode,
+                        rjCode: CatalogIdentity.scannedCode(scannedWork.rjCode,folder:scannedWork.folderAbsolutePath),
                         circleName: scannedWork.circleName,
                         seiyuuName: scannedWork.seiyuuName,
                         coverPath: scannedWork.coverRelativePath,
@@ -1131,6 +1251,8 @@ final class LibraryStore: ObservableObject {
                     )
                 )
 
+                let previous = existingID == nil ? [] : try repository.tracks(workID: workID)
+                let priorGroups = Dictionary(previous.compactMap { row in row.relativePath.map { ($0, row.category) } }, uniquingKeysWith: { first, _ in first })
                 let tracks = scannedWork.tracks.filter { !$0.isVideo }.map { t in
                     TrackRecord(
                         workID: workID,
@@ -1143,11 +1265,12 @@ final class LibraryStore: ObservableObject {
                         durationMS: nil,
                         fileSize: t.size,
                         fileMtime: t.modified,
-                        category: t.category
+                        category: libraryKind == .collection ? (priorGroups[t.relativePath] ?? CatalogGrouping.initial(t.relativePath)) : t.category
                     )
                 }
                 try repository.replaceScannedAttachments(workID: workID, files: attachments[scannedWork.folderRelativePath] ?? [])
                 try repository.replaceTracks(workID: workID, tracks: tracks)
+                if existingID == nil && libraryKind == .collection { try repository.groupByDirectories(workID: workID) }
                 let persisted = try repository.tracks(workID: workID)
                 savedTracks += persisted.filter { $0.assetRelativePath == nil }.count
                 let result = try importSidecarSubtitles(
@@ -1159,7 +1282,7 @@ final class LibraryStore: ObservableObject {
                 sidecarTrackIDs.formUnion(result.trackIDs)
                 unmatchedSubtitles += result.notImported
 
-                if scannedWork.scriptCandidates.contains(where: { ($0 as NSString).pathExtension.lowercased() == "pdf" }) {
+                if scannedWork.scriptCandidates.contains(where: { AutomaticPDFScripts.supports(($0 as NSString).pathExtension) }) {
                     let useSourceRoot = grouping == .automatic && scannedWorks.count == 1
                         && WorkAttachmentFinder.isLegacyFormatFolder(scannedWork.folderRelativePath)
                     let contentRoot = LibraryPathResolver.workDirectory(root: rootPath,
@@ -1200,10 +1323,10 @@ final class LibraryStore: ObservableObject {
                 sum + (attachments[work.folderRelativePath]?.filter { $0.kind == .video }.count ?? 0)
             }
             if videoCount > 0 { scriptMessages.append(InterfaceLocalization.text("\(videoCount) 个视频可在作品内打开")) }
-            if !pdfTrackIDs.isEmpty { scriptMessages.append(InterfaceLocalization.text("PDF 台本配到 \(pdfTrackIDs.count) 条音轨")) }
+            if !pdfTrackIDs.isEmpty { scriptMessages.append(InterfaceLocalization.text("台本配到 \(pdfTrackIDs.count) 条音轨")) }
             if !reviewPDFs.isEmpty {
-                scriptMessages.append(InterfaceLocalization.text("\(reviewPDFs.count) 份 PDF 需在作品菜单手动配对"))
-                for path in reviewPDFs.sorted() { DebugLog.write("PDF 待手动配对：\(path)") }
+                scriptMessages.append(InterfaceLocalization.text("\(reviewPDFs.count) 份台本需在作品菜单手动配对"))
+                for path in reviewPDFs.sorted() { DebugLog.write("台本待手动配对：\(path)") }
             }
             scriptImportSummary = scriptMessages.joined(separator: "；")
             reload()
@@ -1229,7 +1352,12 @@ final class LibraryStore: ObservableObject {
         guard let repository, let subtitleRepository else { throw LibraryEditingError.unavailable }
         let tracks = tracks(for: work)
         let expectedRelinkRevision = fileRelinkRevision
-        let expectedSource = attachmentSource(for: work)
+        var expectedSource = attachmentSource(for: work)
+        let remote = work.folderPath.hasPrefix("network-work:")
+        if remote { try await refreshAttachments(for: work, rescan: true) }
+        let network = NetworkLibraryService.shared
+        let reference = remote ? try network.fileReference(work) : nil
+        let source = reference.flatMap { ref in network.sources.first(where: { $0.id == ref.sourceID }) }
         var lease: WorkAttachmentDirectoryLease?
         var scanError: Error?
         if let source = expectedSource {
@@ -1244,6 +1372,7 @@ final class LibraryStore: ObservableObject {
                 }
                 try repository.validateAttachmentRescan(workID: work.id, files: attachments)
                 try repository.replaceScannedAttachments(workID: work.id, files: attachments)
+                expectedSource = attachmentSource(for: current)
                 lease = directory
             } catch let error as LibraryRelinkingError {
                 throw error
@@ -1251,15 +1380,41 @@ final class LibraryStore: ObservableObject {
                 throw CancellationError()
             } catch { scanError = error }
         }
-        defer { withExtendedLifetime(lease) {} }
-        let records = try repository.attachmentRecords(workID: work.id).filter { $0.attachment.kind == .pdf }
+        var temporary: [WorkAttachmentDirectoryLease] = []
+        defer { withExtendedLifetime((lease, temporary)) {} }
+        let records = try repository.attachmentRecords(workID: work.id).filter {
+            $0.attachment.kind == .pdf || $0.attachment.kind == .text
+        }
         if records.isEmpty, let scanError { throw scanError }
         var inputs: [Int64: AutomaticPDFScripts.Input] = [:]
+        var issues: [Int64: String] = [:]
+        var adapter: (any ResourceAdapter)?
+        var remaining: Int64 = 128 * 1024 * 1024
         for record in records {
+            try Task.checkCancellation()
             if let asset = record.assetRelativePath, let path = WorkAssetImporter.path(for: asset) {
-                // 自有文件使用 UUID 存储；解析时仍使用原文件名，并按附件 ID 区分同名文件。
                 inputs[record.id] = .init(url: URL(fileURLWithPath: path),
                     relativePath: AutomaticPDFScripts.ownedSourceName(record), workRoot: nil)
+            } else if record.assetRelativePath == nil, remote, let source {
+                let path = record.attachment.relativePath
+                if AutomaticPDFScripts.isNotice(path) {
+                    issues[record.id] = L10n.text("说明文件保留为附件，不自动配对。")
+                    continue
+                }
+                do {
+                    guard network.sources.contains(source), try network.fileReference(work) == reference else {
+                        throw NetworkLibraryError.changedDuringOperation
+                    }
+                    if adapter == nil { adapter = try await network.catalogAdapter(for: source) }
+                    let opened = try await readableAttachment(record, in: work, limit: min(remaining, 64 * 1024 * 1024), using: adapter)
+                    let bytes = try opened.url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+                    remaining -= Int64(bytes)
+                    temporary.append(opened.lease)
+                    inputs[record.id] = .init(url: opened.url, relativePath: path, workRoot: nil, isNetwork: true)
+                } catch is CancellationError { throw CancellationError() }
+                catch ResourceAccessError.limitExceeded {
+                    issues[record.id] = L10n.text("超过本次自动读取上限，可手动选择这份台本。")
+                } catch { issues[record.id] = NetworkLibraryService.message(for: error) }
             } else if record.assetRelativePath == nil, let lease,
                       let url = WorkAttachmentFinder.fileURL(for: record.attachment, in: lease.directory) {
                 inputs[record.id] = .scanned(path: url.path, sourceRoot: lease.accessedURL.path,
@@ -1267,19 +1422,19 @@ final class LibraryStore: ObservableObject {
             }
         }
         let files = Array(inputs.values)
-        let pdfs = await Task.detached(priority: .userInitiated) {
+        let documents = await Task.detached(priority: .userInitiated) {
             AutomaticPDFScripts.read(inputs: files, tracks: tracks)
         }.value
         try Task.checkCancellation()
-        guard fileRelinkRevision == expectedRelinkRevision,
-                      let current = try repository.work(id: work.id), attachmentSource(for: current) == expectedSource else {
-            throw CancellationError()
-        }
-        let result = try await saveAutomaticScripts(pdfs, tracks: tracks, repository: subtitleRepository) {
-            guard self.fileRelinkRevision == expectedRelinkRevision,
-                  let current = try repository.work(id: work.id), self.attachmentSource(for: current) == expectedSource else {
-                throw CancellationError()
-            }
+        let result = try await saveAutomaticScripts(documents, tracks: tracks, repository: subtitleRepository) {
+            guard !LibraryBackupCoordinator.shared.playbackLocked, self.repository === repository,
+                  self.fileRelinkRevision == expectedRelinkRevision,
+                  let current = try repository.work(id: work.id), current.folderPath == work.folderPath,
+                  self.attachmentSource(for: current) == expectedSource,
+                  try network.fileReference(current) == reference,
+                  source.map(network.sources.contains) ?? true,
+                  try repository.attachmentRecords(workID: work.id).filter({ $0.attachment.kind == .pdf || $0.attachment.kind == .text }) == records,
+                  self.tracks(for: current).map(\.id) == tracks.map(\.id) else { throw CancellationError() }
         }
         let report = WorkPDFMatchReport(matchedCount: result.trackIDs.count, files: records.map { record in
             let path = inputs[record.id]?.relativePath
@@ -1289,7 +1444,7 @@ final class LibraryStore: ObservableObject {
             if count > 0 {
                 detail = InterfaceLocalization.text("已匹配 \(count) 条音轨。") + (note ?? "")
             } else {
-                detail = note ?? InterfaceLocalization.text("无法读取该 PDF，请检查手机「文件」中的原文件。")
+                detail = issues[record.id] ?? note ?? InterfaceLocalization.text("无法读取这份文档，请检查原文件和来源连接。")
             }
             return WorkPDFMatchReport.File(record: record, detail: detail)
         })
@@ -1572,4 +1727,116 @@ final class LibraryStore: ObservableObject {
 
     var totalTracks: Int { works.reduce(0) { $0 + $1.trackCount } }
     var totalDurationMS: Int { works.reduce(0) { $0 + $1.totalDurationMS } }
+}
+
+extension LibraryStore {
+    private func observeCatalogSources() {
+        Publishers.CombineLatest3(DLsiteAccount.shared.$purchases, NASCatalog.shared.$works, NetworkLibraryService.shared.$sources)
+            .dropFirst()
+            .debounce(for: .milliseconds(40), scheduler: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self, self.repository != nil else { return }
+                self.rebuildCatalog()
+                self.updateDisplayedCatalogNames()
+                self.contentRevision &+= 1
+            }.store(in: &catalogSubscriptions)
+    }
+
+    private func updateDisplayedCatalogNames() {
+        guard currentLibrary == .collection else { return }
+        func render(_ work: WorkRecord) -> WorkRecord {
+            guard let details = catalog.byWork[work.id] else { return work }
+            var item = work
+            item.title = details.title
+            item.dlsiteCoverURL = details.dlsiteCoverURL
+            item.rjCode = details.rjCode
+            item.circleName = details.circleName
+            item.seiyuuName = details.seiyuuName
+            item.seiyuuNames = details.seiyuuNames
+            return item
+        }
+        works = sortOrder.applyingDates(to: works.map(render), catalog: catalog)
+        favoriteWorks = sortOrder.applyingDates(to: favoriteWorks.map(render), catalog: catalog)
+    }
+
+    private func rebuildCatalog() {
+        let map = Dictionary(NetworkLibraryService.shared.sources.map { ($0.id,$0.librarySourceID) }, uniquingKeysWith: { a,_ in a })
+        catalog = CatalogSnapshot.build(works:collectionSnapshot, sources:sources, sourceMap:map,
+            indexed:NASCatalog.shared.works, purchases:DLsiteAccount.shared.purchases, relations:catalogRelations,
+            memberships:favoriteMemberships, tags:catalogTags, unlinkedFolders:NASCatalog.shared.unlinkedFolders)
+    }
+
+    /// Only transfer pre-library favorites to a single unambiguous media record.
+    /// The transfer doesn't create a work, select a queue, or write any source file.
+    private func reconcileCatalogFavorites(_ repository:LibraryRepository) throws {
+        guard !catalogRelations.favorites.isEmpty || !catalogRelations.wanted.isEmpty else { return }
+        let joined=catalog.items.filter { $0.members.count == 1 &&
+            (catalogRelations.favorites[$0.productKey] != nil || catalogRelations.wanted.contains($0.productKey)) }
+        guard !joined.isEmpty else { return }
+        try repository.networkTransaction {
+            for item in joined {
+                try repository.transferCatalogFavorites(item.productKey,to:item.members[0].id)
+            }
+        }
+        catalogRelations = try repository.catalogRelations()
+        favoriteMemberships = try playlist?.favoriteMemberships() ?? [:]
+        collectionSnapshot = try repository.works(libraryKind:.collection).map { decorate($0) }
+        rebuildCatalog()
+    }
+
+    func catalogItem(for workID:Int64) -> CatalogItem? {
+        catalog.workKeys[workID].flatMap { catalog.byKey[$0] }
+    }
+    func markCatalogWanted(_ id:String) throws {
+        guard let repository, let item=catalog.byKey[id], !item.joined else { throw CatalogError.missing }
+        try repository.setCatalogWanted(item.productKey,wanted:!item.wanted)
+        catalogRelations = try repository.catalogRelations()
+        rebuildCatalog()
+    }
+    func setPendingFavorites(_ id:String, groups:Set<Int64>) throws {
+        guard let repository, let item=catalog.byKey[id], !item.joined else { throw CatalogError.missing }
+        try repository.setCatalogFavorite(item.productKey,groups:groups)
+        catalogRelations = try repository.catalogRelations()
+        rebuildCatalog()
+    }
+    func linkExisting(_ workID:Int64, to key:String) throws {
+        guard let repository, let row=catalog.byKey[key], !row.joined,
+              collectionSnapshot.contains(where: { $0.id==workID }) else { throw CatalogError.missing }
+        try repository.linkCatalogWork(workID,edition:row.productKey)
+        reload()
+    }
+    func unlinkExisting(_ workID:Int64) throws {
+        guard let repository else { throw CatalogError.missing }
+        try repository.detachCatalogLink(workID:workID)
+        reload()
+    }
+
+    func addCatalogEdition(_ key:String, folder: NASIndexedWork, mainVersion:String? = nil) async throws {
+        guard let item=catalog.byKey[key], !item.joined, joiningEdition == nil else { throw CatalogError.alreadyAdded }
+        let index=NASCatalog.shared
+        guard item.folders.contains(folder), let source=index.source(for:folder),
+              !catalog.conflictingFolders.contains(folder.id) else { throw CatalogError.conflict }
+        guard folder.canImport, folder.paths.count <= 500 else { throw NetworkLibraryError.emptySelection }
+        let account=DLsiteAccount.shared.accountKey
+        joiningEdition=key
+        defer { joiningEdition=nil }
+        var cover: String?
+        if folder.coverPath != nil, let bytes = try? await index.coverData(for:folder) {
+            cover=try? await Task.detached(priority:.utility) { try WorkAssetImporter.copyCover(data:bytes) }.value
+        }
+        do {
+            try Task.checkCancellation()
+            _ = try await NetworkLibraryService.shared.importSelection(source:source, paths:folder.paths,
+                title:item.work.title,library:.collection,creatorID:nil,coverAssetPath:cover,indexedFolder:folder,mainVersion:mainVersion) { [weak self] repo,id in
+                guard let self, DLsiteAccount.shared.accountKey == account, index.source(for:folder) == source,
+                      index.works.contains(folder), self.catalog.byKey[key]?.joined == false,
+                      self.catalog.byKey[key]?.purchase == item.purchase else { throw CatalogError.stale }
+                try repo.linkCatalogWork(id,edition:item.productKey,imported:true,circle:item.work.circleName, actors:item.work.seiyuuNames)
+            }
+        } catch {
+            if let cover { WorkAssetImporter.remove(cover) }
+            throw error
+        }
+        reload()
+    }
 }

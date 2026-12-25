@@ -1,15 +1,18 @@
 import Foundation
 import ResourceAccessCore
 
-/// Read-only SMB resource adapter. A byte reader is not a directly playable smb:// URL.
+/// SMB reads, with a separate opt-in no-replace folder rename capability. A byte reader is not a directly playable smb:// URL.
 public struct SMBResourceAdapter: ResourceAdapter {
     public let connection: SourceConnection
     public let configuration: SMBConnectionConfiguration
     private let credentials: any CredentialProvider
     private let transport: any SMBTransport
+    private let metrics: NASScanMetrics?
 
     public init(connection: SourceConnection, credentialProvider: any CredentialProvider,
-                transport: any SMBTransport, requiresEncryption: Bool = false) throws {
+                transport: any SMBTransport, requiresEncryption: Bool = false,
+                metrics: NASScanMetrics? = nil) throws {
+        self.metrics = metrics
         self.configuration = try SMBConnectionConfiguration(connection: connection, requiresEncryption: requiresEncryption)
         self.connection = connection; self.credentials = credentialProvider; self.transport = transport
     }
@@ -54,17 +57,25 @@ public struct SMBResourceAdapter: ResourceAdapter {
     public func listChildren(at path: ResourcePath) async throws -> [ResourceEntry] {
         do {
             let request = try await request(for: path)
+            let checking = metrics.map { _ in ContinuousClock.now }
             let parent = try metadata(await transport.stat(request))
+            if let checking { metrics?.record(.attributes, since: checking) }
+            try Task.checkCancellation()
             guard parent.isDirectory else { throw ResourceAccessError.invalidPath("SMB listing requires a directory") }
+            let listing = metrics.map { _ in ContinuousClock.now }
             let children = try await transport.listChildren(request)
+            if let listing { metrics?.record(.listing, since: listing) }
             try Task.checkCancellation()
             guard children.count <= 100_000 else { throw ResourceAccessError.limitExceeded }
             var names = Set<String>()
-            return try children.map { child in
+            return try children.compactMap { child -> ResourceEntry? in
                 try SMBConnectionConfiguration.validateComponent(child.name)
                 guard names.insert(child.name).inserted else {
                     throw ResourceAccessError.invalidResponse("Duplicate SMB child name")
                 }
+                // Never follow aliases or expose device files. They should not prevent
+                // other regular files and folders on the share from being listed.
+                guard child.info.kind != .symbolicLink, child.info.kind != .other else { return nil }
                 return ResourceEntry(path: try path.appending(child.name), metadata: try metadata(child.info))
             }.sorted { $0.path.string < $1.path.string }
         } catch { throw classifySMBError(error) }
@@ -120,5 +131,29 @@ public struct SMBResourceAdapter: ResourceAdapter {
             capabilities: ResourceCapabilities(sequentialRead: sequential, randomAccess: random,
                 directPlayback: .unsupported, accurateMediaSeek: .unknown, verifiedAt: Date()),
             playbackAccess: .byteReader(sourceID: connection.id, path: path))
+    }
+}
+
+public protocol SMBNoReplaceRenameTransport: SMBTransport {
+    /// The server operation itself must fail when the destination already exists.
+    func renameDirectory(_ request: SMBRequest, to destination: ResourcePath) async throws
+}
+
+extension SMBResourceAdapter: NASFolderRenaming {
+    public func renameDirectory(_ path: ResourcePath, to name: String, expected: ResourceRevision?) async throws {
+        guard let writer = transport as? any SMBNoReplaceRenameTransport else {
+            throw ResourceAccessError.unsupported("Server-side no-replace rename unavailable")
+        }
+        let sibling = try path.siblingDirectory(named:name)
+        let target = try configuration.shareRelativePath(for:sibling)
+        let request = try await request(for:path)
+        do {
+            let before = try metadata(await writer.stat(request))
+            guard before.isDirectory, expected?.match(before.revision) != .different else {
+                throw ResourceAccessError.resourceChanged
+            }
+            try Task.checkCancellation()
+            try await writer.renameDirectory(request, to:target)
+        } catch { throw classifySMBError(error) }
     }
 }

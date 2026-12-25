@@ -35,9 +35,11 @@ struct WorkScriptImportSheet: View {
                         .accessibilityIdentifier("chooseScript")
                     Button("从 Scriptbin 链接导入", systemImage: "link") { showScriptbin = true }
                         .accessibilityIdentifier("chooseScriptbin")
-                    Button("重新匹配作品内的 PDF 台本", action: rematch)
+                    Button("重新匹配作品内的台本", action: rematch)
                         .accessibilityIdentifier("rematchWorkScript")
-                } header: { Text(work.title).textCase(nil) }
+                } header: { Text(work.title).textCase(nil) } footer: {
+                    Text("支持 PDF、TXT 和 Markdown。无法确定对应音轨时，可手动指定。")
+                }
                 if let busyText { ProgressView(busyText) }
                 if let errorMessage { Text(errorMessage).font(.footnote).foregroundStyle(.red) }
                 if let receipt { Label(receipt, systemImage: "checkmark.circle").font(.footnote) }
@@ -140,10 +142,13 @@ struct WorkScriptImportSheet: View {
     }
 
     private func loadAttachment(_ record: WorkAttachmentRecord) async throws -> ScriptReviewFile {
-        let (url, lease) = try store.openAttachment(record, in: work)
-        let result = try await ScriptExtractor.readForImport(url, name: record.attachment.fileName, tracks: tracks,
-                                                            workRoot: lease.directory.path, lease: lease)
-        let name = await AutomaticPDFScripts.sourceName(for: record, url: url, lease: lease, siblings: workScripts)
+        let (url, lease) = try await store.readableAttachment(record, in: work)
+        let remote = record.assetRelativePath == nil && work.folderPath.hasPrefix("network-work:")
+        let path = record.attachment.relativePath
+        let scoped = remote ? AutomaticPDFScripts.relativeScope(tracks, path: path) : tracks
+        let result = try await ScriptExtractor.readForImport(url, name: record.attachment.fileName, tracks: scoped,
+                                                            workRoot: remote ? nil : lease.directory.path, lease: lease)
+        let name = remote ? path : await AutomaticPDFScripts.sourceName(for: record, url: url, lease: lease, siblings: workScripts)
         return ScriptReviewFile(name: name, result: result, displayPath: record.attachment.relativePath)
     }
 

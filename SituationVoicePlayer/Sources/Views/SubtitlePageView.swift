@@ -25,6 +25,11 @@ struct SubtitlePageView: View {
         guard let coverPath else { return nil }
         return coverProfile.inheritedCrop == nil ? coverPath : WorkAssetImporter.originalImageForCropping(at: coverPath).path
     }
+    private var inheritedOfficialCover: URL? {
+        guard coverProfile.mode == .inherit, coverProfile.inheritedCrop == nil,
+              let coverWorkID else { return nil }
+        return store.catalog.byWork[coverWorkID]?.dlsiteCoverURL
+    }
     private var subtitleCoverCrop: SubtitleCoverCrop? {
         coverProfile.mode == .inherit ? coverProfile.inheritedCrop : nil
     }
@@ -256,7 +261,7 @@ struct SubtitlePageView: View {
             let top = max(0, safeFrame.minY - origin.y + 52) * amount
             ZStack(alignment: .topLeading) {
                 Color.black
-                CoverImageView(path: subtitleCoverPath, cornerRadius: 0, maxPixels: 1600, showsOriginal: true, crop: subtitleCoverCrop)
+                CoverImageView(path: subtitleCoverPath, cornerRadius: 0, maxPixels: 1600, showsOriginal: true, crop: subtitleCoverCrop, officialURL: inheritedOfficialCover)
                     .frame(width: size.width, height: size.height)
                     .blur(radius: 32)
                 if layout.landscape {
@@ -272,7 +277,7 @@ struct SubtitlePageView: View {
                     let height = max(1, size.height - top - max(16, size.height - (safeFrame.maxY - origin.y)) * amount)
                     let end = width / (width + margin)
                     CoverImageView(path: subtitleCoverPath, cornerRadius: 0, contentMode: .fill,
-                                   maxPixels: 1600, framingFraction: amount, showsOriginal: true, crop: subtitleCoverCrop)
+                                   maxPixels: 1600, framingFraction: amount, showsOriginal: true, crop: subtitleCoverCrop, officialURL: inheritedOfficialCover)
                         .frame(width: width, height: height)
                         .padding(.trailing, margin)
                         .mask {
@@ -297,7 +302,7 @@ struct SubtitlePageView: View {
                     let fadeStart = delta < 0
                         ? min(1, max(0, (size.height * 0.40 * 0.55 + delta) / height)) : 0.55
                     CoverImageView(path: subtitleCoverPath, cornerRadius: 0, maxPixels: 1600,
-                                   framingFraction: amount, showsOriginal: true, crop: subtitleCoverCrop)
+                                   framingFraction: amount, showsOriginal: true, crop: subtitleCoverCrop, officialURL: inheritedOfficialCover)
                         .frame(width: max(1, size.width - 32 * amount), height: height)
                         .padding(.bottom, margin)
                         .mask {
@@ -362,13 +367,14 @@ struct SubtitlePageView: View {
                         nearbyIndex: subtitles.currentCue?.index ?? subtitles.upcomingCue?.index ?? 0,
                         style: subtitles.style, pageMidY: pageMidY, horizontalInset: horizontalInset, durationMS: player.durationMS, resetToken: clipSavedToken,
                         followPlayback: $followPlayback, isResizing: resizingReader, viewportFocusFraction: viewportFocusFraction,
-                        allowsSelection: !isSavedClip && player.hasCompleteLocalAudio,
+                        allowsSelection: !isSavedClip && player.canCaptureClip,
                         onSeek: seekTo,
                         onConfirm: { first, last, start, end in
-                            guard isCurrentTrack, player.hasCompleteLocalAudio, let item = player.currentItem else { return }
+                            guard isCurrentTrack, player.canCaptureClip, let item = player.currentItem else { return }
                             clipSaved = false
                             onClipRequest(SubtitleClipDraft(item: item, first: first, last: last,
-                                durationMS: player.durationMS, startMS: start, endMS: end))
+                                durationMS: player.durationMS, startMS: start, endMS: end,
+                                networkIdentity: player.clipPlaybackIdentity))
                         }
                     )
                 }
@@ -741,7 +747,7 @@ struct SubtitlePageView: View {
     private func quickSaveButton(for target: EditingTarget) -> some View {
         Button("保存文字") { saveQuickEdit(target) }
             .fixedSize(horizontal: true, vertical: false)
-            .buttonStyle(.borderedProminent)
+            .appProminentButton()
             .accessibilityIdentifier("saveQuickSubtitle")
             .disabled(target.trackID != trackID || !isCurrentTrack || target.versionID != editor.activeVersionID)
     }

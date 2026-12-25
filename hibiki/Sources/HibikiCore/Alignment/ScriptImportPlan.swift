@@ -18,7 +18,13 @@ public enum ScriptImportPlan {
             let matches: [TrackRecord]
             let reason: String
             if let number = section.trackNumber {
-                let candidates = numberedTracks[number] ?? []
+                var candidates = numberedTracks[number] ?? []
+                // 盘内重号时可用章节标题进一步确认，不能只凭相邻位置猜测。
+                if candidates.count > 1, !section.title.isEmpty {
+                    let title = ScriptRecording.titleKey(section.title)
+                    let exact = candidates.filter { ScriptRecording.audioTitle($0.fileName) == title }
+                    if !title.isEmpty, !exact.isEmpty { candidates = exact }
+                }
                 if numberedSections[number]?.count == 1, sameRecording(candidates) {
                     matches = candidates
                     reason = InterfaceLocalization.text("已按轨道号 \(number) 匹配")
@@ -46,21 +52,15 @@ public enum ScriptImportPlan {
         return rows
     }
 
-    /// 同名且同目录的编码副本可共享台词。只忽略与文件扩展名相同的末级目录（如 mp3/）。
-    /// 其他目录名（有无音效、不同光盘、特典等）必须相同。
-    private static func sameRecording(_ tracks: [TrackRecord]) -> Bool {
+    /// 只自动共用可确认为同一目录、同一版的不同编码。未知时长不触发网络读取。
+    static func sameRecording(_ tracks: [TrackRecord]) -> Bool {
         guard tracks.count > 1 else { return tracks.count == 1 }
-        let formats = Set(tracks.map { $0.fileType.lowercased() })
-        guard formats.count == tracks.count else { return false }
-        let stems = Set(tracks.map { track in
-            let url = URL(fileURLWithPath: track.filePath)
-            var parent = url.deletingLastPathComponent()
-            if parent.lastPathComponent.lowercased() == url.pathExtension.lowercased() {
-                parent.deleteLastPathComponent()
-            }
-            return parent.appendingPathComponent(url.deletingPathExtension().lastPathComponent).path
-        })
-        return stems.count == 1
+        let variants = tracks.map(ScriptRecording.init)
+        guard let first = variants.first, first.usable,
+              Set(variants.map(\.format)).count == variants.count,
+              variants.allSatisfy({ $0.sameSource(as: first) }) else { return false }
+        let known = tracks.compactMap(\.durationMS).filter { $0 > 0 }
+        return (known.max() ?? 0) - (known.min() ?? 0) <= 1000
     }
 
     /// 台本只有起点，显示区间是供人校正的初稿。超出录音或逆序的印刷时间仍供手动查阅。

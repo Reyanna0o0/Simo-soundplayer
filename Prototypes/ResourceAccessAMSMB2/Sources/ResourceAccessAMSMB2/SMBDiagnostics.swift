@@ -3,8 +3,8 @@ import AMSMB2
 import ResourceAccessCore
 import ResourceAccessSMB
 
-public enum SMBOperation: String, Codable, Sendable { case stat, list, read }
-public enum SMBStage: String, Codable, Sendable { case connect, stat, list, read, disconnect }
+public enum SMBOperation: String, Codable, Sendable { case stat, list, read, rename }
+public enum SMBStage: String, Codable, Sendable { case connect, stat, list, read, rename, disconnect }
 public enum SMBStageOutcome: String, Codable, Sendable { case started, succeeded, failed }
 
 /// Fixed labels only. These are heuristic classifications, not verbatim SDK messages.

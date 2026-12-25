@@ -17,6 +17,47 @@ func runPlaybackSuites(_ h: Harness) {
         }
     }
 
+    h.suite("进度条预览与实际时间") {
+        let first = UUID(), next = UUID()
+        h.test("松手后系统重复写回目标值") {
+            var state = PlaybackScrubSession()
+            state.change(to: 176543, for: first)
+            h.expectEqual(state.displayedPosition(for: first, fallback: 9100), 176543, "拖动中显示预览")
+            let commit = state.finish(for: first)!
+            h.expectEqual(commit.positionMS, 176543, "只提交本次目标")
+            state.change(to: 176543, for: first)
+            h.expectEqual(state.displayedPosition(for: first, fallback: 178043), 178043, "重复回写不冻结时钟")
+            h.expectEqual(state.finish(for: first) == nil, true, "重复松手不跳转")
+            state.endTurn(commit)
+            state.change(to: 176543, for: first)
+            h.expectEqual(state.finish(for: first)?.positionMS, 176543, "下一次操作可再次选择同一位置")
+        }
+        h.test("连续拖动与异步清理隔离") {
+            var state = PlaybackScrubSession()
+            state.change(to: 61000, for: first)
+            let old = state.finish(for: first)!
+            state.change(to: 20000, for: first)
+            state.endTurn(old)
+            h.expectEqual(state.displayedPosition(for: first, fallback: 61000), 20000, "新拖动仍有效")
+            let fresh = state.finish(for: first)!
+            state.endTurn(old)
+            state.change(to: 20000, for: first)
+            h.expectEqual(state.displayedPosition(for: first, fallback: 21100), 21100, "历史清理不影响当前操作")
+            state.endTurn(fresh)
+        }
+        h.test("切曲、退出和暂停定位") {
+            var state = PlaybackScrubSession()
+            state.change(to: 18000, for: first)
+            h.expectEqual(state.displayedPosition(for: next, fallback: 0), 0, "新曲目不带入旧值")
+            h.expectEqual(state.finish(for: next) == nil, true, "不同曲目不会收到旧跳转")
+            state.cancel()
+            state.change(to: 0, for: next)
+            h.expectEqual(state.finish(for: next)?.positionMS, 0, "暂停时可以跳回开头")
+            state.change(to: 7000, for: next)
+            state.cancel()
+            h.expectEqual(state.displayedPosition(for: next, fallback: 3000), 3000, "退出不保留预览")
+        }
+    }
     h.suite("睡眠定时") {
         let start = ContinuousClock.now
         let deadline = start.advanced(by: .seconds(60))

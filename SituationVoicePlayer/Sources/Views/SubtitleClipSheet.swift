@@ -8,10 +8,13 @@ struct SubtitleClipDraft: Identifiable {
     let durationMS: Int
     let startMS: Int
     let endMS: Int
+    let networkIdentity: NetworkAudioPlaybackEngine.IdentityEvidence?
 
     init(item: PlaybackQueueItem, first: SubtitleCue? = nil, last: SubtitleCue? = nil,
-         durationMS: Int, startMS: Int, endMS: Int) {
+         durationMS: Int, startMS: Int, endMS: Int,
+         networkIdentity: NetworkAudioPlaybackEngine.IdentityEvidence? = nil) {
         self.item = item; self.first = first; self.last = last
+        self.networkIdentity = networkIdentity
         self.durationMS = durationMS; self.startMS = startMS; self.endMS = endMS
     }
     var isSubtitleSelection: Bool { first != nil && last != nil }
@@ -28,7 +31,9 @@ struct SubtitleClipSheet: View, Equatable {
     @State private var endMS: Int
     @State private var groupID: Int64?
     @State private var editingTime: PlaybackTimeEndpoint?
-    @State private var saving = false
+    @State private var saveTask: Task<Void, Never>?
+    @State private var transfer: ClipSaveProgress = .connecting
+    private var saving: Bool { saveTask != nil }
     @State private var errorMessage: String?
     @State private var workTitle: String
     @State private var auditionID: UUID?
@@ -57,6 +62,7 @@ struct SubtitleClipSheet: View, Equatable {
                         quote(first, endpoint: .start)
                         quote(last, endpoint: .end)
                     }
+                    .disabled(saving)
                 } else {
                     Section("所选音频") {
                         Text(draft.item.trackTitle).font(.headline)
@@ -83,12 +89,38 @@ struct SubtitleClipSheet: View, Equatable {
                 } footer: {
                     Text("点时间可滚动选择，也可用下方按钮微调。调整时间不会修改原字幕。")
                 }
+                .disabled(saving)
                 Section("保存到摘选") {
                     Picker("集合", selection: $groupID) {
                         ForEach(groups) { group in Text(group.name).tag(Optional(group.id)) }
                     }
                     .pickerStyle(.navigationLink)
                     .accessibilityIdentifier("subtitleClipGroup")
+                }
+                .disabled(saving)
+                if draft.item.isNetworkAudio {
+                    Section {
+                        if saving {
+                            switch transfer {
+                            case .connecting:
+                                ProgressView("正在连接音轨来源…")
+                            case let .downloading(received, total):
+                                ProgressView(value: Double(received), total: Double(max(total, 1))) {
+                                    Text("正在下载所选音轨")
+                                } currentValueLabel: {
+                                    Text("\(fileSize(received)) / \(fileSize(total))")
+                                        .font(.caption.monospacedDigit())
+                                }
+                                .accessibilityIdentifier("clipDownloadProgress")
+                            case .extracting:
+                                ProgressView("正在截取音频…")
+                            }
+                        } else {
+                            Text("保存时会临时下载这一条完整音轨，截取后只保留摘选。可在「播放列表 → 摘选」中导出音频。")
+                                .font(.footnote).foregroundStyle(.secondary)
+                                .accessibilityIdentifier("clipDownloadNotice")
+                        }
+                    }
                 }
                 if let errorMessage {
                     Section { Text(errorMessage).foregroundStyle(.red) }
@@ -98,7 +130,8 @@ struct SubtitleClipSheet: View, Equatable {
                         HStack {
                             Spacer()
                             if saving { ProgressView().padding(.trailing, 4) }
-                            Text(saving ? L10n.text("正在保存…") : L10n.text("保存摘选"))
+                            Text(saving ? L10n.text("正在保存…") : (draft.item.isNetworkAudio
+                                ? L10n.text("下载音轨并保存摘选") : L10n.text("保存摘选")))
                             Spacer()
                         }
                     }
@@ -106,13 +139,17 @@ struct SubtitleClipSheet: View, Equatable {
                     .accessibilityIdentifier("saveSubtitleClip")
                 }
             }
-            .disabled(saving)
             .navigationTitle(L10n.text("确认摘取"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(draft.isSubtitleSelection ? L10n.text("返回选句") : L10n.text("取消")) { dismiss() }.disabled(saving)
-                        .accessibilityIdentifier("returnSubtitleSelection")
+                    if saving {
+                        Button("取消保存") { saveTask?.cancel() }
+                            .accessibilityIdentifier("cancelClipSave")
+                    } else {
+                        Button(draft.isSubtitleSelection ? L10n.text("返回选句") : L10n.text("取消")) { dismiss() }
+                            .accessibilityIdentifier("returnSubtitleSelection")
+                    }
                 }
             }
         }
@@ -122,7 +159,10 @@ struct SubtitleClipSheet: View, Equatable {
         .interactiveDismissDisabled(saving)
         .onChange(of: startMS) { player.cancelClipAudition(auditionID) }
         .onChange(of: endMS) { player.cancelClipAudition(auditionID) }
-        .onDisappear { player.cancelClipAudition(auditionID) }
+        .onDisappear {
+            saveTask?.cancel()
+            player.cancelClipAudition(auditionID)
+        }
         .onAppear { if groupID == nil { groupID = groups.first?.id } }
         .onChange(of: store.contentRevision, initial: true) { _, _ in
             workTitle = store.displayWorkTitle(for: draft.item)
@@ -189,18 +229,28 @@ struct SubtitleClipSheet: View, Equatable {
         .accessibilityIdentifier(endpoint == .start ? "subtitleClipStartTime" : "subtitleClipEndTime")
     }
 
+    private func fileSize(_ bytes: Int64) -> String {
+        ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+    }
+
     private func save() {
         guard validRange, let groupID, !saving else { return }
+        player.cancelClipAudition(auditionID)
         let from = startMS, to = endMS
-        saving = true
+        transfer = .connecting
         errorMessage = nil
-        Task { @MainActor in
-            defer { saving = false }
+        saveTask = Task { @MainActor in
+            defer { saveTask = nil }
             do {
-                try await store.saveClip(draft.item, startMS: from, endMS: to, groupID: groupID)
+                try await store.saveClip(draft.item, startMS: from, endMS: to, groupID: groupID,
+                                         networkIdentity: draft.networkIdentity) { transfer = $0 }
                 onSaved()
                 dismiss()
-            } catch { errorMessage = error.localizedDescription }
+            } catch is CancellationError {
+                // Keep the selected time range and collection available for retry.
+            } catch {
+                if !Task.isCancelled { errorMessage = error.localizedDescription }
+            }
         }
     }
 }
@@ -290,7 +340,7 @@ struct PlaybackTimeWheel: View {
                         .font(.caption).foregroundStyle(.red)
                 }
                 Button("选择") { onSelect(value); dismiss() }
-                    .buttonStyle(.borderedProminent).controlSize(.large)
+                    .appProminentButton().controlSize(.large)
                     .disabled(!range.contains(value))
                     .accessibilityIdentifier("applyClipTime")
             }

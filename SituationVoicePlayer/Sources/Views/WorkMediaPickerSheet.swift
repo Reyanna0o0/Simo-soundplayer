@@ -168,7 +168,12 @@ private struct WorkMediaCandidateList: View {
         selectionTask = Task {
             defer { isPreparing = false; selectionTask = nil }
             do {
-                let source = try WorkMediaCatalog.open(item, work: work, store: store)
+                let source: (url: URL, lease: WorkAttachmentDirectoryLease)
+                if case .attachment(let record) = item.source {
+                    source = try await store.readableAttachment(record, in: work)
+                } else {
+                    source = try WorkMediaCatalog.open(item, work: work, store: store)
+                }
                 let selected = try await WorkMediaSelection.copy(from: source.url, kind: item.kind, lease: source.lease)
                 try Task.checkCancellation()
                 guard !isCancelled else { return }

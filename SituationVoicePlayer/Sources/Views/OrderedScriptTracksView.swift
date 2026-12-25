@@ -19,7 +19,7 @@ struct OrderedScriptTracksView: View {
                 ForEach(tracks) { track in
                     let index = selectedIDs.firstIndex(of: track.id)
                     Button {
-                        if let index { selectedIDs.remove(at: index) }
+                        if let position = selectedIDs.firstIndex(of: track.id) { selectedIDs.remove(at: position) }
                         else { selectedIDs.append(track.id) }
                         starts.removeValue(forKey: track.id)
                         if let first = selectedIDs.first { starts.removeValue(forKey: first) }
@@ -30,12 +30,14 @@ struct OrderedScriptTracksView: View {
                             Spacer()
                         }.contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                     .disabled(index == nil && selectedIDs.count >= mapping.lines.count)
                     .accessibilityValue(index.map { L10n.text("第\($0 + 1)个") } ?? L10n.text("未选"))
                     .accessibilityIdentifier("orderedScriptTrack-\(track.id)")
                 }
             } header: { Text("按台本先后点选 · 已选 \(selectedIDs.count) 轨") }
         }
+        .sensoryFeedback(.selection, trigger: selectedIDs)
         .safeAreaInset(edge: .bottom) {
             if !selectedIDs.isEmpty {
                 Text(summary).font(.footnote).foregroundStyle(AppTheme.secondaryText).scriptStatusBar()
@@ -92,7 +94,6 @@ struct OrderedScriptTracksView: View {
     private func apply() {
         guard let assignments = mapping.assignments(trackIDs: selectedIDs, starts: starts) else { return }
         onApply(assignments, selectedIDs, starts)
-        dismiss()
     }
 
     private func canStart(at line: Int, order: Int) -> Bool {

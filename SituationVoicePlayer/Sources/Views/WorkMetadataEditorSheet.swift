@@ -8,6 +8,8 @@ struct WorkMetadataEditorSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @State private var restoringOfficial=false
+    @State private var restored:DLsitePurchase?
     @State private var title: String
     @State private var rjCode: String
     @State private var circleName: String
@@ -81,19 +83,29 @@ struct WorkMetadataEditorSheet: View {
                     callProfileSection
                     personalCreatorSection
                 } else {
+                    if let official=store.catalogItem(for:work.id)?.purchase {
+                        officialSection(official)
+                    }
                     coverSection
                         .listSectionSpacing(12)
                     Section { playerCoverModePicker }
                     Section {
-                        TextField("社团名称", text: $circleName)
-                            .accessibilityIdentifier("metadataCircle")
-                            .listRowInsets(publicationRowInsets)
-                    } header: { publicationHeader(L10n.text("发布社团")) }
+                        HStack {
+                            TextField("社团名称", text: $circleName)
+                                .accessibilityIdentifier("metadataCircle")
+                            CatalogTagChoiceButton(role: .circle, name: $circleName, store: store)
+                        }
+                        .listRowInsets(publicationRowInsets)
+                    } header: { publicationHeader(L10n.text("发布社团")) } footer: {
+                        Text("点标签图标选择已有社团，或输入新名称，保存时自动创建。")
+                    }
                     Section {
                         ForEach($actors) { $actor in
                             HStack {
                                 TextField("声优名称", text: $actor.name)
                                     .accessibilityIdentifier("metadataActor-\(actors.firstIndex { $0.id == actor.id } ?? 0)")
+                                CatalogTagChoiceButton(role: .actor, name: $actor.name, store: store,
+                                    excluded: actors.filter { $0.id != actor.id }.map(\.name))
                                 Button(role: .destructive) {
                                     actors.removeAll { $0.id == actor.id }
                                 } label: { Image(systemName: "minus.circle") }
@@ -108,7 +120,7 @@ struct WorkMetadataEditorSheet: View {
                         .accessibilityIdentifier("addActor")
                         .listRowInsets(publicationRowInsets)
                     } header: { publicationHeader(L10n.text("声优")) } footer: {
-                        Text("每位声优单独填写一行。名称、封面和其他资料会在点保存后一起生效，重新扫描也会保留。")
+                        Text("每位声优单独一行。点标签图标选择已有声优，输入新名称会在保存时创建标签。移除某一行仅影响这部作品。")
                     }
                     Section {
                         TextField("例如 RJ344468 或 BJ123456", text: $rjCode)
@@ -233,7 +245,7 @@ struct WorkMetadataEditorSheet: View {
         Section {
             HStack {
                 Spacer()
-                CoverImageView(path: previewCoverPath, cornerRadius: 10, contentMode: .fit)
+                CoverImageView(path:previewCoverPath,cornerRadius:10,contentMode:.fit,officialURL:previewOfficialURL)
                     .frame(width: 220, height: 165)
                 Spacer()
             }
@@ -345,6 +357,50 @@ struct WorkMetadataEditorSheet: View {
         }
     }
 
+    private var previewOfficialURL:URL? {
+        switch cover {
+        case .replace: return nil
+        case .unchanged: return work.dlsiteCoverURL
+        case .restoreOriginal: return store.catalogItem(for:work.id)?.purchase?.coverURL
+        }
+    }
+
+    private func officialSection(_ official:DLsitePurchase) -> some View {
+        Section {
+            Button("恢复官网资料",systemImage:"arrow.counterclockwise") { restoringOfficial=true }
+                .disabled(isLoadingCover || (official.title == official.rjCode && official.coverURL == nil &&
+                    official.circle == nil && official.actors.isEmpty))
+                .accessibilityIdentifier("metadataRestoreOfficial")
+                .confirmationDialog("恢复 DLsite 官网资料？",isPresented:$restoringOfficial,titleVisibility:.visible) {
+                    Button("恢复并预览") { restoreOfficial(official) }
+                    Button("取消",role:.cancel) {}
+                } message: {
+                    Text("恢复官网提供的名称、社团、声优和封面，保留缺失字段的当前值。点保存后生效，不改变音轨、分组和收听记录。")
+                }
+        } footer: {
+            if restored != nil {
+                Text("正在预览官网资料。保存后，未再修改的字段会跟随 DLsite 更新。")
+            } else if official.needsDetails {
+                Text("官网资料不完整，可在「设置 → DLsite 账号」补全缺失资料。")
+            } else {
+                Text("已关联 DLsite · \(official.rjCode)。只恢复作品资料，取消编辑可放弃更改。")
+            }
+        }
+    }
+    private func restoreOfficial(_ official:DLsitePurchase) {
+        restored=official
+        if official.title != official.rjCode { title=official.title }
+        if let circle=official.circle { circleName=store.catalogTags.name(circle,role:.circle) ?? circle }
+        if !official.actors.isEmpty {
+            let names=store.catalogTags.names(official.actors,role:.actor)
+            actors=(names.isEmpty ? [""] : names).map { ActorName(name:$0) }
+        }
+        if official.coverURL != nil {
+            discardCoverDraft()
+            if !store.catalogRelations.importedCovers.contains(work.id) { cover = .restoreOriginal }
+        }
+    }
+
     private var previewCoverPath: String? {
         switch cover {
         case .unchanged: return work.resolvedCoverPath ?? work.coverPath
@@ -418,10 +474,31 @@ struct WorkMetadataEditorSheet: View {
                                                callProfile: callDraft.profile, playerCoverMode: playerCoverMode,
                                                subtitleCover: subtitleCoverDraft.profile)
             } else {
-                try store.saveMetadata(for: work, title: title, rjCode: rjCode, circleName: circleName,
-                                       seiyuuNames: actors.map(\.name), cover: cover,
+                let registry = store.catalogTags
+                let selected = actors.map(\.name)
+                let roles: [(CatalogTagRole, [String])] = [(.circle, [circleName]), (.actor, selected)]
+                for (role, names) in roles {
+                    for name in names {
+                        if let record = registry.record(name, role: role), record.hidden {
+                            throw CatalogTagError.deleted(record.name)
+                        }
+                    }
+                }
+                var reset=Set<String>()
+                if let restored {
+                    if restored.title != restored.rjCode && title == restored.title { reset.insert("title_override") }
+                    if let circle=restored.circle, circleName == (registry.name(circle,role:.circle) ?? circle) {
+                        reset.insert("circle_name_override")
+                    }
+                    if !restored.actors.isEmpty && registry.names(selected,role:.actor) == registry.names(restored.actors,role:.actor) {
+                        reset.insert("seiyuu_names_override")
+                    }
+                }
+                try store.saveMetadata(for: work, title: title, rjCode: rjCode,
+                                       circleName: registry.name(circleName, role: .circle) ?? "",
+                                       seiyuuNames: registry.names(selected, role: .actor), cover: cover,
                                        callProfile: callDraft.profile, playerCoverMode: playerCoverMode,
-                                               subtitleCover: subtitleCoverDraft.profile)
+                                               subtitleCover: subtitleCoverDraft.profile, restoreFields:reset, restoredPurchase:restored)
             }
             // 已交给媒体库管理，关闭表单时不再清理这张图片。
             cover = .unchanged

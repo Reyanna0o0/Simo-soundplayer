@@ -89,7 +89,7 @@ struct WorkScriptFileList: View {
         AppList {
             Section {
                 ForEach(files) { record in
-                    let index = selected.firstIndex(where: { $0.id == record.id })
+                    let index = selectedIDs.firstIndex(of: record.id)
                     Button {
                         if index != nil { selectedIDs.removeAll { $0 == record.id } } else { selectedIDs.append(record.id) }
                         failure = nil
@@ -101,6 +101,7 @@ struct WorkScriptFileList: View {
                         }
                         .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                     .accessibilityValue(index.map { L10n.text("第 \($0 + 1) 份") } ?? L10n.text("未选"))
                     .accessibilityIdentifier("selectWorkScript-\(record.id)")
                 }
@@ -110,6 +111,7 @@ struct WorkScriptFileList: View {
                 Text("下一步可核对每份台本对应的音轨。")
             }
         }
+        .sensoryFeedback(.selection, trigger: selectedIDs)
         .disabled(progress != nil)
         .safeAreaInset(edge: .bottom) {
             if let progress { ProgressView(progress).scriptStatusBar() }
@@ -151,7 +153,7 @@ struct ScriptOrderNumber: View {
         Group {
             if let index {
                 Text("\(index + 1)").font(.subheadline.bold().monospacedDigit())
-                    .foregroundStyle(AppTheme.onAccent).frame(minWidth: 26, minHeight: 26)
+                    .foregroundStyle(AppTheme.onAccent).padding(.horizontal, 4).frame(minWidth: 26, minHeight: 26)
                     .background(AppTheme.accent, in: Capsule())
             } else {
                 Image(systemName: "circle").font(.title3).foregroundStyle(AppTheme.tertiaryText)

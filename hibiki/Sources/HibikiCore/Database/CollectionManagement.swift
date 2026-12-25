@@ -82,6 +82,9 @@ extension PlaylistRepository {
             let target = SQLValue.integer(kind.defaultID)
             switch kind {
             case .favorites:
+                if db.userVersion >= 29 {
+                    try db.execute("INSERT OR IGNORE INTO catalog_favorite(edition,group_id) SELECT edition,? FROM catalog_favorite WHERE group_id=?", [target,source])
+                }
                 try db.execute("""
                     INSERT INTO favorite_membership (work_id, group_id)
                     SELECT work_id, ? FROM favorite_membership WHERE group_id = ?

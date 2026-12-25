@@ -4,7 +4,7 @@ import UIKit
 /// Store a text position rather than a pixel offset, so wrapping on another screen width still finds the same passage.
 struct WorkAttachmentTextReaderView: View {
     let text: String
-    let attachmentID: Int64
+    let attachmentID: Int64?
     let repository: ReadingPositionRepository?
     @State private var positionError: String?
     @State private var readPercent = 0
@@ -36,7 +36,7 @@ struct WorkAttachmentTextReaderView: View {
 /// Use continuous text layout so caret coordinates remain consistent after a width change.
 private struct RememberingAttachmentText: UIViewRepresentable {
     let text: String
-    let attachmentID: Int64
+    let attachmentID: Int64?
     let repository: ReadingPositionRepository?
     let onError: (String?) -> Void
     let onPosition: (Int) -> Void
@@ -86,7 +86,9 @@ private struct RememberingAttachmentText: UIViewRepresentable {
         func attach(_ view: ReadingAttachmentTextView) {
             self.view = view
             do {
-                lastPosition = try owner.repository?.textPosition(attachmentID: owner.attachmentID)
+                if let id = owner.attachmentID {
+                    lastPosition = try owner.repository?.textPosition(attachmentID: id)
+                }
                 lastSavedPosition = lastPosition
             } catch { reportFailure() }
             view.delegate = self
@@ -193,12 +195,14 @@ private struct RememberingAttachmentText: UIViewRepresentable {
             guard isReady else { return }
             capturePosition()
             guard let position = lastPosition, position != lastSavedPosition else { return }
+            // A temporary preview has no persistent attachment or reading position.
+            guard let id = owner.attachmentID else { return }
             guard let repository = owner.repository else {
                 if !didReportUnavailable { didReportUnavailable = true; reportFailure() }
                 return
             }
             do {
-                try repository.saveTextPosition(position, attachmentID: owner.attachmentID)
+                try repository.saveTextPosition(position, attachmentID: id)
                 lastSavedPosition = position
                 owner.onError(nil)
             } catch { reportFailure() }

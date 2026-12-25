@@ -152,6 +152,16 @@ final class SMBResourceAdapterTests: XCTestCase {
         XCTAssertEqual(entries.map(\.path.string), ["collection/folder", "collection/z.mp3"])
     }
 
+    func testSpecialNodesCannotHideRegularSiblings() async throws {
+        let transport = SMBFixtureTransport(), adapter = try make(transport)
+        await transport.configure(info: SMBFileInfo(kind:.directory), children:[
+            SMBDirectoryItem(name:"リンク",info:.init(kind:.symbolicLink)),
+            SMBDirectoryItem(name:"device",info:.init(kind:.other)),
+            SMBDirectoryItem(name:"特典.vtt",info:.init(kind:.regularFile,size:25))])
+        let entries = try await adapter.listChildren(at:.root)
+        XCTAssertEqual(entries.map(\.path.string),["特典.vtt"])
+    }
+
     func testMalformedChildCannotEscapeSelectedRoot() async throws {
         let transport = SMBFixtureTransport(), adapter = try make(transport)
         for name in ["../private", "/absolute", "folder/child", "\\private", "stream:secret"] {

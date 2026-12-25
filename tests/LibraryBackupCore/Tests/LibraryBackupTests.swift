@@ -72,7 +72,7 @@ final class LibraryBackupTests: XCTestCase {
         }
     }
 
-    func testVersion26BackupStillRestoresAfterSchema28Upgrade() throws {
+    func testVersion26BackupStillRestoresAfterSchemaUpgrade() throws {
         let source = try Fixture(), target = try Fixture(); defer { source.cleanup(); target.cleanup() }
         _ = try source.db(schemaVersion: 26)
         let prepared = try LibraryBackupCore.prepareRestore(archiveURL: source.backup(), roots: target.roots)
@@ -86,6 +86,8 @@ final class LibraryBackupTests: XCTestCase {
         let source = try Fixture(), target = try Fixture(); defer { source.cleanup(); target.cleanup() }
         let db = try source.db(keepOpen: true)
         let sql = """
+        INSERT INTO catalog_link(work_id,edition) VALUES(1,'RJ89000123');
+        INSERT INTO catalog_wanted(edition) VALUES('RJ89000999');
         INSERT INTO work_attachment(id,work_id,relative_path,kind,asset_relative_path,byte_count) VALUES(5,1,'lost.png','image','Covers/lost.png',0);
         INSERT INTO media_file_link(kind,media_id,work_id,file_path,bookmark) VALUES
         ('track',1,1,'/external/first.wav',X'010203'),('track',2,1,'/external/second.wav',X'040506'),('attachment',5,1,'/external/cover.png',X'070809');
@@ -96,11 +98,13 @@ final class LibraryBackupTests: XCTestCase {
         try FileManager.default.removeItem(at: source.roots.documents.appendingPathComponent("ImportedArchives/test/local.wav"))
         try source.file("Library/Application Support/WorkAssets/Covers/subtitle.jpg","subtitle cover")
         let prepared = try LibraryBackupCore.prepareRestore(archiveURL: source.backup(), roots: target.roots)
-        XCTAssertEqual(prepared.manifest.databaseSchema,28)
+        XCTAssertEqual(prepared.manifest.databaseSchema, Schema.currentVersion)
         XCTAssertTrue(prepared.manifest.externalSources.contains { $0.name == "owned" && !$0.mediaIncluded })
         XCTAssertFalse(prepared.manifest.files.contains { $0.path.contains("external/") })
         try LibraryBackupLaunchGate.confirm(prepared, roots: target.roots)
         XCTAssertEqual(try LibraryBackupLaunchGate.apply(roots: target.roots,defaults: target.defaults),.restored)
+        XCTAssertEqual(try target.value("SELECT edition FROM catalog_link WHERE work_id=1"),"RJ89000123")
+        XCTAssertEqual(try target.value("SELECT edition FROM catalog_wanted"),"RJ89000999")
         XCTAssertEqual(try target.value("SELECT COUNT(*) FROM media_file_link"),"3")
         XCTAssertEqual(try target.value("SELECT hex(bookmark) FROM media_file_link WHERE kind='track' AND media_id=1"),"010203")
         XCTAssertEqual(try target.value("SELECT profile_json FROM subtitle_cover WHERE work_id=1"),"{\"mode\":\"custom\",\"assetPath\":\"Covers/subtitle.jpg\"}")

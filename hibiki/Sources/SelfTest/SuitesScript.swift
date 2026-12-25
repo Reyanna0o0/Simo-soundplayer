@@ -437,6 +437,47 @@ func runScriptSectionSuites(_ h: Harness) {
             let ambiguous = ScriptImportPlan.make(sections: section, tracks: [pair[0], other])
             h.expect(ambiguous.allSatisfy { $0.trackID == nil }, "相同编号不同录音不匹配")
         }
+        h.test("分盘、多格式及音效版本分别处理，不把网络定位符当成本地名") {
+            func audio(_ id: Int64, _ path: String, _ duration: Int? = nil, main: Bool = false) -> TrackRecord {
+                let file = path as NSString
+                var result = TrackRecord(id: id, workID: 7, fileName: file.lastPathComponent, filePath: "network-track:\(id)",
+                                         relativePath: path, fileType: file.pathExtension, durationMS: duration)
+                if main { result.categoryOverride = "main" }
+                return result
+            }
+            let wav = audio(1, "SEあり/WAV/Disc1/01 出发.wav", 60000, main: true)
+            let mp3 = audio(2, "SEあり/【MP3】/Disc1/01 出发.mp3", 60100)
+            let dry = audio(3, "SEなし/WAV/Disc1/01 出发.wav")
+            let other = audio(4, "SEあり/MP3/Disc2/01 出发.mp3")
+            let bonus = audio(5, "特典/WAV/Disc1/01 出发.wav")
+            let all = [wav, mp3, dry, other, bonus]
+            let section = ScriptSectioner.split("Track 1\n0:01 雨声")
+            func plan(_ tracks: [TrackRecord]) -> [ScriptImportAssignment] { ScriptImportPlan.make(sections: section, tracks: tracks) }
+            let main = ScriptRecording.scope(all, scriptPath: "台本/01.txt", preferMain: true)
+            h.expectEqual(plan(main).compactMap(\.trackID), [1,2], "本篇带回不同层级的编码副本")
+            h.expectEqual(ScriptRecording.scope(all, scriptPath:"台本/SEなし/01.txt", preferMain:true).map(\.id), [3], "明确版本优先")
+            h.expectEqual(ScriptRecording.scope(all, scriptPath:"特典/台本/01.txt", preferMain:true).map(\.id), [5], "特典不抢本篇")
+            h.expect(plan([wav, dry]).compactMap(\.trackID).isEmpty, "音效变化不擅自套用")
+            h.expect(plan([wav, other]).compactMap(\.trackID).isEmpty, "不混用分盘")
+            h.expectEqual(ScriptRecording.scope(all, scriptPath:"台本/CD ０２/01.txt", preferMain:true).map(\.id), [4], "盘号比本篇优先，CD 与 Disc 别名")
+            h.expect(ScriptRecording.scope(all, scriptPath:"台本/Disc3/01.txt", preferMain:true).isEmpty, "缺盘不回落到同号录音")
+            var longer = mp3
+            longer.durationMS = 93000
+            h.expect(plan([wav, longer]).compactMap(\.trackID).isEmpty, "时长不符不自动共用")
+            let index = ScriptVersionIndex(tracks: all)
+            let extra = index.suggestions(for: plan(main))
+            h.expectEqual(extra.compactMap(\.trackID), [3], "仅建议用户核对同名无 SE，不跨盘、不重复、不混特典")
+            h.expectNil(extra.first?.section.lines.first?.printedStartMS, "手动复用文字不套用别的版本的时间轴")
+            h.expectEqual(plan(main).first?.section.lines.first?.printedStartMS, 1000, "保留原始台本时间")
+            let firstAlternate = index.suggestions(for: plan([wav])).filter { $0.trackID == 3 }
+            h.expectEqual(index.suggestions(for: plan([wav]) + firstAlternate).compactMap(\.trackID), [2], "只共用文字后仍可再勾其他格式")
+            var conflict = plan(main)
+            conflict[1].section.lines[0].text = "不同台本"
+            h.expect(index.suggestions(for: conflict).isEmpty, "同名但不同章节不自动建议")
+            let alternate = audio(7, "SEあり/WAV/Disc1/01 回家.wav")
+            let named = ScriptImportPlan.make(sections: ScriptSectioner.split("TRACK01 出发\n第一句话"), tracks: [wav, alternate])
+            h.expectEqual(named.compactMap(\.trackID), [1], "同号不同标题时只用与章节同名的录音")
+        }
         h.test("重复段落轨号不自动选择第一段") {
             let sections = ScriptSectioner.split("track1\n「あ」\ntrack1\n「い」")
             let plan = ScriptImportPlan.make(sections: sections, tracks: [track(1, "Track1.wav")])

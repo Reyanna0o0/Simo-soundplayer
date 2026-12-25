@@ -19,6 +19,7 @@ enum AutomaticPDFScripts {
         let url: URL
         let relativePath: String
         let workRoot: String?
+        var isNetwork = false
 
         static func sourceRelativePath(url: URL, sourceRoot: String) -> String? {
             let path = url.resolvingSymlinksInPath().standardizedFileURL.path
@@ -30,9 +31,34 @@ enum AutomaticPDFScripts {
 
         static func scanned(path: String, sourceRoot: String, workRoot: String) -> Input? {
             let url = URL(fileURLWithPath: path).resolvingSymlinksInPath().standardizedFileURL
-            guard url.pathExtension.lowercased() == "pdf", let relative = sourceRelativePath(url: url, sourceRoot: sourceRoot) else { return nil }
+            guard AutomaticPDFScripts.supports(url.pathExtension), let relative = sourceRelativePath(url: url, sourceRoot: sourceRoot) else { return nil }
             return Input(url: url, relativePath: relative, workRoot: workRoot)
         }
+    }
+
+    static func supports(_ ext: String) -> Bool {
+        ["pdf","txt","md","markdown"].contains(ext.lowercased())
+    }
+
+    static func isNotice(_ path: String) -> Bool {
+        let name = (path as NSString).lastPathComponent.precomposedStringWithCompatibilityMapping.lowercased()
+        return ["readme","read me","お読み","はじめに","利用規約","注意事項","使用说明","使用說明","版权声明","著作権","license","credits","staff"].contains(where: name.contains)
+    }
+
+    /// A temporary NAS copy is not on the track's filesystem. Compare original
+    /// components, not temporary URLs or opaque network-track identifiers.
+    static func relativeScope(_ tracks: [TrackRecord], path: String) -> [TrackRecord] {
+        var parent = path.split(separator: "/").dropLast()
+        let name = (path as NSString).lastPathComponent
+        while !parent.isEmpty {
+            let prefix = parent.joined(separator: "/") + "/"
+            let local = tracks.filter { $0.relativePath?.hasPrefix(prefix) == true }
+            if !local.isEmpty {
+                return contentScope(ScriptRecording.scope(local, scriptPath: path, preferMain: false), fileName: name)
+            }
+            parent = parent.dropLast()
+        }
+        return contentScope(ScriptRecording.scope(tracks, scriptPath: path, preferMain: true), fileName: name)
     }
 
     static func ownedSourceName(_ record: WorkAttachmentRecord) -> String {
@@ -94,9 +120,16 @@ enum AutomaticPDFScripts {
             let url = input.url
             let relative = input.relativePath
             let name = (relative as NSString).lastPathComponent.precomposedStringWithCanonicalMapping.lowercased()
-            let scriptName = ["台本", "脚本", "script", "シナリオ", "台词", "セリフ"].contains(where: relative.lowercased().contains)
-            let namedTrack = WorkScriptMatching.singleTrackNumber(in: name) != nil
-                && ScriptSectioner.parseMarker((name as NSString).deletingPathExtension) != nil
+            if isNotice(relative) {
+                result.reasons[relative] = InterfaceLocalization.text("说明文件保留为附件，不自动配对。")
+                continue
+            }
+            let scriptName = ["台本", "脚本", "劇本", "剧本", "script", "シナリオ", "台词", "台詞", "セリフ", "翻译", "翻譯", "翻訳", "译文", "譯文", "translation"].contains(where: relative.lowercased().contains)
+            let stem = (name as NSString).deletingPathExtension
+            let namedTrack = WorkScriptMatching.singleTrackNumber(in: name) != nil ||
+                (url.pathExtension.lowercased() != "pdf" && tracks.contains {
+                    ($0.fileName as NSString).deletingPathExtension.lowercased() == stem && !stem.isEmpty
+                })
             if !scriptName, ["小说", "小説", "漫畫", "漫画", "novel", "artbook"].contains(where: relative.lowercased().contains) {
                 result.reasons[relative] = InterfaceLocalization.text("文件名标为小说或画册，保留在作品附件中。")
                 continue
@@ -109,7 +142,10 @@ enum AutomaticPDFScripts {
                     if scriptName { result.forReview.insert(relative) }
                     continue
                 }
-                let scoped = input.workRoot.map { scope(tracks, for: url, workRoot: $0, fileName: name) } ?? contentScope(tracks, fileName: name)
+                let scoped: [TrackRecord]
+                if let root = input.workRoot { scoped = scope(tracks, for: url, workRoot: root, fileName: name) }
+                else if input.isNetwork { scoped = relativeScope(tracks, path: relative) }
+                else { scoped = contentScope(tracks, fileName: name) }
                 let interpretation = try autoreleasepool { () -> WorkScriptMatching? in
                     let document = try ScriptExtractor.extractDocument(from: url)
                     // 小说也可能有「第1章」。未标明是台本的 PDF 须有明确音轨标记。
@@ -142,7 +178,7 @@ enum AutomaticPDFScripts {
             } catch {
                 result.reasons[relative] = error.localizedDescription
                 if scriptName { result.forReview.insert(relative) }
-                DebugLog.write("跳过 PDF 台本 \(name)：\(error.localizedDescription)")
+                DebugLog.write("跳过台本 \(name)：\(error.localizedDescription)")
             }
         }
 
@@ -188,7 +224,9 @@ enum AutomaticPDFScripts {
             if !local.isEmpty { candidates = local; break }
             parent.deleteLastPathComponent()
         }
-        return contentScope(candidates, fileName: fileName ?? url.lastPathComponent)
+        let relative = url.path.hasPrefix(root + "/") ? String(url.path.dropFirst(root.count + 1)) : url.lastPathComponent
+        let scoped = ScriptRecording.scope(candidates, scriptPath: relative, preferMain: candidates.count == tracks.count)
+        return contentScope(scoped, fileName: fileName ?? url.lastPathComponent)
     }
 
     static func contentScope(_ candidates: [TrackRecord], fileName: String) -> [TrackRecord] {
@@ -212,6 +250,6 @@ struct WorkPDFMatchReport {
     let files: [File]
 
     var summary: String {
-        files.isEmpty ? InterfaceLocalization.text("作品内没有 PDF，可从手机「文件」中选择台本。") : InterfaceLocalization.text("找到 \(files.count) 个 PDF 文件，台本已匹配 \(matchedCount) 条音轨。")
+        files.isEmpty ? InterfaceLocalization.text("未找到 PDF、TXT 或 Markdown 台本，可从「文件」中选择。") : InterfaceLocalization.text("找到 \(files.count) 份文档，台本已匹配 \(matchedCount) 条音轨。")
     }
 }

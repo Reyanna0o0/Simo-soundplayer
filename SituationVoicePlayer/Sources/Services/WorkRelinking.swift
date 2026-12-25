@@ -6,6 +6,7 @@ struct WorkRelinkEntry: Identifiable, Sendable {
     let relativePath: String
     let audioExtension: String?
     let attachmentKind: WorkAttachmentKind?
+    var expectedSize: Int64? = nil
 
     func accepts(_ file: ScannedFile) -> Bool {
         if let audioExtension { return file.fileExtension == audioExtension.lowercased() }
@@ -78,7 +79,7 @@ extension LibraryStore {
         let audio = try repository.tracks(workID: work.id).filter { $0.assetRelativePath == nil }.map { track in
             WorkRelinkEntry(id: .track(track.id), title: track.displayTitle,
                            relativePath: track.relativePath ?? track.fileName,
-                           audioExtension: track.fileType, attachmentKind: nil)
+                           audioExtension: track.fileType, attachmentKind: nil, expectedSize: track.fileSize)
         }
         let attachments = try repository.attachmentRecords(workID: work.id).filter { $0.assetRelativePath == nil }.map { record in
             WorkRelinkEntry(id: .attachment(record.id), title: record.attachment.fileName,

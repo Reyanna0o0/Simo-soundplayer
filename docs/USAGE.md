@@ -1,5 +1,9 @@
 # 厮磨使用手册
 
+[统一版操作指南](RELEASE_BUILD60.md) · [NAS 与整库备份](NAS_AND_BACKUP.md) · [换机](MIGRATION.md)
+
+本地播放、NAS 与作品目录合并到同一个 App。可以按来源查看收藏，按文件夹折叠分组，在作品内浏览插图、台本和翻译。
+
 装好厮磨后，可以先用一段能找回原件的音频走一遍导入、播放和摘选。下面的界面示例使用测试资料。
 
 [导入与重新关联](#导入作品) · [网页链接](#从链接导入) · [播放与通话](#播放与通话) · [字幕与台本](#字幕与台本) · [列表与摘选](#播放列表与摘选) · [统计与设置](#统计外观与语言)
@@ -190,22 +194,22 @@ build 35 起，编辑创作者时，从照片或文件选择头像后会打开�
 
 ## 缓存与数据保留
 
-[0.1.5（build 38）测试版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.1) 提供 NAS 与整库备份入口；[0.1.4 稳定版](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4) 仍可下载，不含这两项新功能。范围与限制见 [NAS 与整库备份](NAS_AND_BACKUP.md)。
+**iOS 0.1.5 · build 60**　本地播放、NAS 与作品目录合并到同一个 App。可以按来源查看收藏，按文件夹折叠分组，在作品内浏览插图、台本和翻译。 整库恢复会替换当前库。外部和 NAS 文件请单独保存，换机后重新连接。两台真机间的整库恢复仍待验证。
 
 “设置 → App 缓存”可以清理可清理的字幕旧版本和图片空间效果缓存。字幕清理保留原始、当前、固定和未完成编辑引用的版本；确认删除的其他历史版本不能恢复。图片空间缓存可重建，原图与取景设置保留。
 
 请另行保留原始媒体、字幕和重要导出文件。续签、更新时保留原 App，用原账户与应用标识覆盖更新。[安装与更新说明](INSTALL.md)
 
-**测试版换机顺序**　保留旧机 App → 覆盖更新到 build 38 → 设置中导出整库备份 → 把 `.simobackup` 保存到旧机以外 → 新机签名安装兼容版本 → 选择备份并校验、确认恢复 → 按提示关闭重开并逐项核对。恢复是整库替换，不合并；新机独有资料要先另备份，同一套作品不要重复手动导入。App 内媒体随备份保存，外部文件夹／NAS 音频不复制，需要保留原文件并重新授权或连接。
+**统一版换机顺序**　保留旧机 App → 覆盖更新到 build 60 → 设置中导出整库备份 → 把 `.simobackup` 保存到旧机以外 → 新机签名安装兼容版本 → 选择备份并校验、确认恢复 → 按提示关闭重开并逐项核对。恢复是整库替换。新机独有资料要先另备份，同一套作品不要重复手动导入。App 内媒体随备份保存，外部文件夹／NAS 音频不复制，需要保留原文件并重新授权或连接。
 
 已有核心和模拟器检查；当前真机反馈仅确认旧、新机安装后可打开使用，尚未确认整库恢复完成。重新安装后若出现旧作品，可能是迁移或保留的资料；作品记录与源文件独立，目录刷新失败不能据此认定 IPA 自带数据或媒体已丢失。保留旧机 App 和备份，按 [换机与无法启动排查](MIGRATION.md) 分别核对。
 
 <details>
 <summary>繁體中文 · English · 日本語 · 한국어</summary>
 
-- **繁體中文**　0.1.5（build 38，`v0.1.5-beta.1`）為 NAS／整庫備份測試版，0.1.4 仍為穩定版且沒有這些入口。保留舊機 App → 覆蓋更新 → 設定匯出 → 備份移出舊機 → 新機簽名安裝 → 校驗、確認還原並重開核對。還原會整庫取代、不合併；新機獨有資料先另備份，相同作品不要重複匯入。外部／NAS 音訊需保留原檔並重新連接。真機目前只確認安裝和開啟，尚未確認整庫還原完成。舊作品可能來自保留／移轉的資料；目錄失聯不代表 IPA 帶有作品或檔案已遺失。[完整步驟](MIGRATION.md#测试版换机流程)
-- **English**　0.1.5 (build 38, `v0.1.5-beta.1`) is the NAS/full-library-backup beta; 0.1.4 remains stable without these entries. Keep the old app → update in place → export in Settings → move the backup off the old phone → sign and install on the new phone → validate, confirm restore, reopen and check. Restore replaces the whole library, without merging. Back up data unique to the new phone first; do not import the same works again. Keep and reconnect external/NAS media separately. Physical-device feedback confirms installation and opening only, not a completed full restore. Old works may be retained or migrated records; unavailable folders do not establish that the IPA contains them or that files are lost. [Full steps](MIGRATION.md#测试版换机流程)
-- **日本語**　0.1.5（build 38、`v0.1.5-beta.1`）は NAS／全体バックアップのテスト版で、0.1.4 はこれらの項目がない安定版です。旧 App を保持 → 上書き更新 → 設定から書き出し → 旧端末以外に保存 → 新端末で署名・インストール → 検証・復元確認・再起動後の確認の順に進めます。全体を置き換え、統合しません。新端末だけの資料は先に別途バックアップし、同じ作品を重複して読み込まないでください。外部／NAS メディアは元ファイルを保管し再接続します。実機ではインストールと起動のみ報告され、全体復元は未確認です。旧作品は保持・移行済みの記録の場合があり、フォルダへのアクセス失敗だけでは IPA 内の作品やファイル消失を判断できません。[詳しい手順](MIGRATION.md#测试版换机流程)
-- **한국어**　0.1.5(build 38, `v0.1.5-beta.1`)는 NAS/전체 백업 테스트 버전이며 0.1.4는 해당 메뉴가 없는 안정 버전입니다. 기존 앱 유지 → 덮어쓰기 업데이트 → 설정에서 내보내기 → 기존 휴대폰 밖에 백업 저장 → 새 기기에 서명·설치 → 검증 및 복원 확인 → 재실행 후 확인 순서로 진행하세요. 전체 교체이며 병합하지 않습니다. 새 기기에만 있는 자료는 먼저 별도 백업하고 같은 작품을 중복으로 가져오지 마세요. 외부/NAS 미디어는 원본을 보관하고 다시 연결해야 합니다. 실기기는 설치·실행까지만 확인되었으며 전체 복원 완료는 미확인입니다. 기존 작품은 유지·이전된 기록일 수 있으며, 폴더 접근 실패만으로 IPA에 작품이 있다거나 파일이 사라졌다고 판단할 수 없습니다. [전체 절차](MIGRATION.md#测试版换机流程)
+- **繁體中文**　整庫還原會取代目前的資料庫。外部與 NAS 檔案需另行保存，換機後重新連線。兩台實機之間的整庫還原仍待驗證。 [0.1.5](MIGRATION.md)
+- **English**　Restore replaces your entire library. Keep external and NAS files separately and reconnect them after migration. A full restore between two physical devices remains unverified. [0.1.5](MIGRATION.md)
+- **日本語**　復元するとライブラリ全体が置き換わります。外部・NAS ファイルは別途保管し、移行後に再接続してください。実機間の全体復元は未検証です。 [0.1.5](MIGRATION.md)
+- **한국어**　복원하면 현재 보관함 전체가 교체됩니다. 외부 및 NAS 파일은 별도 보관하고 이전 후 다시 연결하세요. 실제 기기 두 대 사이의 전체 복원은 아직 검증하지 않았습니다. [0.1.5](MIGRATION.md)
 
 </details>

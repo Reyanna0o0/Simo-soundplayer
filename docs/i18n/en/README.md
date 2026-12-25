@@ -8,21 +8,21 @@
 
 <p align="center">iOS / iPadOS 18 or later · Android 10+ Beta 3</p>
 
-| iOS Stable · v0.1.4 (build 45) | iOS Beta · v0.1.5 (build 46) |
-| --- | --- |
-| Fixes omitted normal/SEなし edition tracks and relink choices reverting on return. | The same fixes, plus existing NAS access and full-library backup/restore. NAS use on physical devices remains untested. |
-| **[Download stable IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build45/simo-0.1.4-build45-unsigned.ipa)** | **[Download beta IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.5/simo-0.1.5-build46-unsigned.ipa)** |
-| [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build45/simo-0.1.4-build45-source.zip) · [Notes — Simplified Chinese](../../RELEASE_BUILD45.md) | [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.5/simo-0.1.5-build46-source.zip) · [Notes — Simplified Chinese](../../RELEASE_BUILD46.md) |
+**iOS 0.1.5 Stable · build 60**
+
+**[Download IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa)** · [Release notes](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) · [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-source.zip) · [Checksum](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa.sha256)
+
+Local playback, NAS and the catalog now share one app. Browse by source, collapse folder groups and open artwork, scripts and translations within a work.
 
 ### Android 0.1.5 Beta 3
 
 Beta for Android 10+ ARM64 / ARMv7 phones. **[Download APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/Simo-0.1.5-android.7-dev.apk)** · [Corresponding source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/simo-0.1.5-android-beta.3-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/SHA256SUMS.txt) · [Release page](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.3). The APK uses a development/debug signing key and installs directly, without iOS self-signing. Physical Android device acceptance testing remains incomplete.
 
-[Installation and updates](../../../Android/docs/i18n/en/INSTALL.md) · [Build and validation report](../../../Android/docs/BUILD_REPORT.md) · [Android source guide](../../../Android/README.md). The stable iOS release keeps Latest; both iOS downloads above remain available.
+[Installation and updates](../../../Android/docs/i18n/en/INSTALL.md) · [Build and validation report](../../../Android/docs/BUILD_REPORT.md) · [Android source guide](../../../Android/README.md)
 
-The two iOS downloads above are unsigned IPAs and require self-signing. These are two release choices for the same app.
+Sign the IPA yourself. Back up first and update in place with the original signing account and app identifier. Keep the existing app installed.
 
-**The iOS beta is a test release. Restoring a backup replaces the entire current library; it does not merge libraries. Full restore on a physical device and use with a household NAS have not completed acceptance testing.** Keep important originals and the existing app. [Beta scope and limits — Simplified Chinese](../../RELEASE_BUILD46.md)
+Restore replaces your entire library. Keep external and NAS files separately and reconnect them after migration. A full restore between two physical devices remains unverified.
 
 [Installation guide](INSTALL.md) · [Releases](https://github.com/Reyanna0o0/Simo-soundplayer/releases)
 
@@ -30,7 +30,7 @@ The two iOS downloads above are unsigned IPAs and require self-signing. These ar
 
 Simo is an audio player for iOS and Android (beta), built around organizing your collection and immersive listening. Personal Audio and Indie Releases have separate libraries, bringing audio, video, covers, scripts and listening history together. No app account is required—import your own collection and start listening. The interface supports Simplified Chinese, Traditional Chinese, English, Japanese and Korean.
 
-> **New in this update:** an independent fullscreen subtitle cover with its own crop; long-press the subtitle cover, call avatar or background to choose or crop an image. A broken-link icon identifies each missing local track or attachment. Relinking one file stores its location without making another copy. [Details — Simplified Chinese](../../FEATURES_SUBTITLE_COVER_FILE_LINKS.md)
+> Avoid downgrading. Older versions may be unable to read newer data.
 
 **Keep the existing work.** After updating, import the **same original parent folder into the same library**, again treating the entire folder as one work. Rescanning adds the omitted tracks; keep the original folder and files. Relinking only changes paths for existing tracks and does not add missing tracks. After selecting a replacement, review the new path and confirm relinking to save. [Details — Simplified Chinese](../../FIXES_FOLDER_VARIANTS_RELINK.md)
 

@@ -6,7 +6,8 @@ struct PlayerView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-    @State private var scrubPosition: Int?
+    @State private var changedFileReview: NetworkTrackReview?
+    @State private var recoveryPicker=false
 
     @EnvironmentObject private var subtitles: SubtitleController
     @EnvironmentObject private var store: LibraryStore
@@ -221,7 +222,8 @@ struct PlayerView: View {
         // Scale the artwork inside its layout slot and keep the displayed radius at 14 pt.
         let scale: CGFloat = 0.97
         return CoverImageView(path: artworkWork?.resolvedCoverPath, cornerRadius: 14 / scale,
-                              maxPixels: 1600, showsOriginal: true, playerCoverMode: artworkWork?.playerCoverMode ?? .original)
+                              maxPixels: 1600, showsOriginal: true, playerCoverMode: artworkWork?.playerCoverMode ?? .original,
+                              officialURL: artworkWork?.dlsiteCoverURL)
             .scaleEffect(scale, anchor: .center)
             .frame(maxWidth: 500, maxHeight: maxHeight)
             .shadow(color: AppTheme.shadow.opacity(0.18), radius: 8, y: 4)
@@ -301,13 +303,40 @@ struct PlayerView: View {
         }
         if player.isNetworkAudio {
             VStack(spacing: 6) {
-                if player.isLoadingMedia {
+                if let percent = player.networkVerificationPercent {
+                    ProgressView("正在核对音频内容 \(percent)%", value: Double(percent), total: 100)
+                        .accessibilityIdentifier("networkVerification")
+                    Button("取消核对") { player.cancelNetworkVerification() }
+                        .accessibilityIdentifier("cancelNetworkVerification")
+                } else if player.isLoadingMedia {
                     Label("正在连接网络音频", systemImage: "network")
                 } else if player.isWaitingForNetwork {
                     Label("正在等待网络数据，可暂停或重新连接", systemImage: "arrow.triangle.2.circlepath")
                 }
+                if !player.recoveryChoices.isEmpty {
+                    Button("查看可能的新位置") { recoveryPicker=true }
+                        .disabled(player.checkingChangedFile)
+                        .accessibilityIdentifier("nasFindLocation")
+                        .sheet(isPresented:$recoveryPicker) { NASRecoverySheet(player:player) }
+                }
+                if player.canReviewChangedFile {
+                    Button(player.checkingChangedFile ? "正在核对文件…" : "核对当前文件") {
+                        Task { changedFileReview = await player.reviewChangedFile() }
+                    }
+                    .disabled(player.checkingChangedFile)
+                    .accessibilityIdentifier("reviewChangedNetworkFile")
+                    .alert("确认仍是同一音轨？", isPresented: Binding(
+                        get: { changedFileReview != nil },
+                        set: { if !$0 { changedFileReview = nil } }
+                    ), presenting: changedFileReview) { review in
+                        Button("确认并从头播放") { Task { await player.acceptChangedFile(review) } }
+                        Button("取消", role: .cancel) {}
+                    } message: { review in
+                        Text("\(review.summary)\n\n确认后会更新该音轨的文件记录并重置续播位置。现有字幕和摘选会保留。若是另一部作品，请取消并单独导入。")
+                    }
+                }
                 Button("重新连接并恢复位置") { player.reconnectNetworkAudio() }
-                    .disabled(player.isLoadingMedia)
+                    .disabled(player.isLoadingMedia || player.checkingChangedFile)
                     .accessibilityIdentifier("reconnectNetworkAudio")
             }
             .font(.caption).foregroundStyle(AppTheme.secondary)
@@ -315,51 +344,8 @@ struct PlayerView: View {
     }
 
     private func progressSection(horizontalInset: CGFloat) -> some View {
-        VStack(spacing: 4) {
-            Slider(
-                value: Binding(
-                    get: { Double(scrubPosition ?? player.positionMS) },
-                    set: { scrubPosition = Int($0.rounded()) }
-                ),
-                in: 0...Double(max(1, player.durationMS)),
-                onEditingChanged: { dragging in
-                    if dragging {
-                        if scrubPosition == nil { scrubPosition = player.positionMS }
-                    } else if let target = scrubPosition {
-                        player.seek(to: target)
-                        scrubPosition = nil
-                    }
-                }
-            )
-            .frame(minHeight: 44)
-            .tint(AppTheme.isPurple ? AppTheme.purplePlaybackIndicator : AppTheme.optionalTint)
-            .accessibilityIdentifier("playbackSeek")
-            .accessibilityLabel("播放进度")
-            .accessibilityValue(SubtitleTime.clock(scrubPosition ?? player.positionMS))
-            .accessibilityAdjustableAction { direction in
-                switch direction {
-                case .increment: player.seek(to: player.positionMS + 5_000)
-                case .decrement: player.seek(to: player.positionMS - 5_000)
-                @unknown default: break
-                }
-            }
-            .id(player.currentItem?.id)
-            .onChange(of: player.currentItem?.id) { scrubPosition = nil }
-            .disabled(player.durationMS <= 0)
-            .padding(.horizontal, horizontalInset)
-
-            HStack {
-                Text(SubtitleTime.clock(scrubPosition ?? player.positionMS))
-                Spacer()
-                Text(SubtitleTime.clock(player.durationMS))
-            }
-            .font(.caption.monospacedDigit())
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .foregroundStyle(AppTheme.secondaryText)
-            .padding(.horizontal, horizontalInset + 4)
-        }
+        PlaybackTimeline(horizontalInset: horizontalInset)
     }
-
 
     private func transportControls(playSize: CGFloat) -> some View {
         HStack(spacing: 36) {
@@ -667,5 +653,52 @@ struct DecorativeSymbol: View {
         .frame(width: side, height: side)
         .accessibilityHidden(true)
         .allowsHitTesting(false)
+    }
+}
+
+private struct NASRecoverySheet:View {
+    @ObservedObject var player:PlayerController
+    @Environment(\.dismiss) private var dismiss
+    @State private var selected:NASRecoveryChoice?
+
+    var body:some View {
+        NavigationStack {
+            AppList {
+                if let first=player.recoveryChoices.first {
+                    Section("原位置") {
+                        Text(first.binding.reference.path.string).font(.footnote).textSelection(.enabled)
+                    }
+                    Section {
+                        ForEach(player.recoveryChoices) { item in
+                            Button { selected=item } label: {
+                                VStack(alignment:.leading,spacing:5) {
+                                    Text(item.path.components.last ?? item.relative).foregroundStyle(AppTheme.primaryText)
+                                    Text(item.path.string).font(.caption).foregroundStyle(AppTheme.secondaryText)
+                                    if item.metadata?.size != nil {
+                                        Text(ByteCountFormatter.string(fromByteCount:item.bytes,countStyle:.file))
+                                            .font(.caption).foregroundStyle(AppTheme.secondaryText)
+                                    }
+                                }.multilineTextAlignment(.leading)
+                            }.accessibilityIdentifier("nasLocationChoice")
+                        }
+                    } header: { Text("可能的新位置") } footer: {
+                        Text("只查找当前来源的同一部作品。若清单已过期，可先在作品目录重新核对音轨，再重新连接。")
+                    }
+                } else { Text("可用位置已变化，请返回播放器。") }
+            }
+            .appPageBackground().appNavigationColors()
+            .navigationTitle("重新关联音轨").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement:.cancellationAction){ Button("取消"){dismiss()} } }
+            .confirmationDialog("使用这个文件？",isPresented:Binding(get:{selected != nil},set:{if !$0 {selected=nil}}),
+                titleVisibility:.visible,presenting:selected) { item in
+                Button("重新关联并从头播放"){
+                    dismiss()
+                    Task { await player.acceptRecovery(item) }
+                }.accessibilityIdentifier("nasReplaceLocation")
+                Button("取消",role:.cancel) {}
+            } message: { item in
+                Text("\(item.path.string)\n\n无法自动确认内容相同。手动替换会重置这条音轨的续播位置，保留字幕、摘选及播放列表，不改动 NAS 文件。")
+            }
+        }
     }
 }

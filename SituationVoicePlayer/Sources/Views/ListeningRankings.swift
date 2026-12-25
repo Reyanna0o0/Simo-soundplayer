@@ -162,6 +162,27 @@ struct ExpandableListeningRanking: View {
     @EnvironmentObject private var store: LibraryStore
     @State private var expanded = false
 
+    @ViewBuilder private func linkedRankingRow(_ index: Int) -> some View {
+        let entry=entries[index]
+        let row=ListeningRankRow(position:index+1,entry:entry,
+            badge:ListeningRankBadge(entry:entry,store:store,size:32,symbolTint:onDarkReviewCard ? AppTheme.iconTint:nil))
+            .foregroundColor(onDarkReviewCard ? .white : nil)
+            .accessibilityIdentifier("rank-\(kind.rawValue)-\(index + 1)")
+        if onDarkReviewCard { row }
+        else if let id=entry.workID,let work=try? store.work(id:id) {
+            NavigationLink {
+                if work.libraryKind == .personal {PersonalWorkInfoView(work:work,store:store)}
+                else {WorkDetailView(work:work,store:store)}
+            } label:{row.contentShape(Rectangle())}.buttonStyle(.plain)
+        } else if case let .creator(id?)=entry.attribution {
+            NavigationLink {CreatorProfileView(creatorID:id,store:store)} label:{row.contentShape(Rectangle())}.buttonStyle(.plain)
+        } else if kind == .circles || kind == .voices {
+            NavigationLink {
+                CatalogProfile(tag:LibraryTag(section:kind == .circles ? .circles:.performers,name:entry.name),start:.library)
+            } label:{row.contentShape(Rectangle())}.buttonStyle(.plain)
+        } else {row}
+    }
+
     var body: some View {
         if entries.isEmpty {
             Text("这段时间没有可归属的\(L10n.key(kind.rawValue))记录。").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
@@ -169,11 +190,7 @@ struct ExpandableListeningRanking: View {
             let count = expanded ? entries.count : min(entries.count, previewLimit)
             LazyVStack(alignment: .leading, spacing: 14) {
                 ForEach(0..<count, id: \.self) { index in
-                    ListeningRankRow(position: index + 1, entry: entries[index],
-                                     badge: ListeningRankBadge(entry: entries[index], store: store, size: 32,
-                                                               symbolTint: onDarkReviewCard ? AppTheme.iconTint : nil))
-                        .foregroundColor(onDarkReviewCard ? .white : nil)
-                        .accessibilityIdentifier("rank-\(kind.rawValue)-\(index + 1)")
+                    linkedRankingRow(index)
                 }
                 if entries.count > previewLimit {
                     Button {

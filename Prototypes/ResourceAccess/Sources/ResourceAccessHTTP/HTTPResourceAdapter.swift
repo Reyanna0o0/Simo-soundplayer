@@ -4,7 +4,7 @@ import FoundationNetworking
 #endif
 import ResourceAccessCore
 
-/// Read-only HTTP and WebDAV access within one explicitly selected root.
+/// Bounded reads, with a separate explicit WebDAV folder rename capability.
 /// This is a byte/metadata adapter, not a player or an automatic library scanner.
 public final class HTTPResourceAdapter: ResourceAdapter, @unchecked Sendable {
     public let connection: SourceConnection
@@ -222,5 +222,25 @@ enum HTTPDate {
         formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
         formatter.isLenient = false
         return formatter.date(from: value)
+    }
+}
+
+extension HTTPResourceAdapter: NASFolderRenaming {
+    public func renameDirectory(_ path: ResourcePath, to name: String, expected: ResourceRevision?) async throws {
+        guard connection.kind == .webDAV else { throw ResourceAccessError.unsupported("Not WebDAV") }
+        let dest = try scope.url(for:path.siblingDirectory(named:name),directory:true)
+        let origin = try scope.url(for:path,directory:true)
+        var move = try await request(method:"MOVE", path:path, directory:true)
+        move.setValue(dest.absoluteString,forHTTPHeaderField:"Destination")
+        move.setValue("F",forHTTPHeaderField:"Overwrite")
+        if let tag = expected?.strongETag {
+            guard tag.rangeOfCharacter(from:.controlCharacters) == nil else { throw ResourceAccessError.invalidResponse("Invalid ETag") }
+            move.setValue(tag, forHTTPHeaderField:"If-Match")
+        }
+        // Never follow a redirect or accept a partial 207 for a write.
+        _ = try await transport.perform(move, maximumBytes:0, redirectAllowed:{ $0 == origin }, allowRedirects:false) { response in
+            try Self.checkStatus(response,accepted:[201])
+            return .headersOnly
+        }
     }
 }

@@ -2,17 +2,13 @@
 
 [简体中文](../../DOWNLOAD.md) · [繁體中文](../zh-Hant/DOWNLOAD.md) · [English](../en/DOWNLOAD.md) · [日本語](../ja/DOWNLOAD.md) · **한국어**
 
-| 안정판 · v0.1.4 (build 43) | 베타판 · v0.1.5 (build 44) |
-| --- | --- |
-| 일반판·SEなし 등 버전별 트랙 누락과 재연결 후 선택이 이전 경로로 돌아가는 문제 수정. | 같은 수정과 기존 NAS 연결 및 전체 라이브러리 백업·복원. NAS는 실제 기기에서 아직 테스트하지 않았습니다. |
-| **[안정판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-unsigned.ipa)** | **[베타판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-unsigned.ipa)** |
-| [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build43/simo-0.1.4-build43-source.zip) · [변경 내용 — 중국어 간체](../../RELEASE_BUILD43.md) | [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.4/simo-0.1.5-build44-source.zip) · [변경 내용 — 중국어 간체](../../RELEASE_BUILD44.md) |
+**iOS 0.1.5 정식 버전 · build 60**
 
-두 파일 모두 서명되지 않은 IPA이므로 직접 서명해야 합니다. 같은 앱의 두 릴리스 중 하나를 선택할 수 있습니다.
+**[IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa)** · [업데이트 내역](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) · [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-source.zip) · [체크섬](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa.sha256)
 
-**베타판은 테스트 버전입니다. 백업 복원은 현재 라이브러리 전체를 교체하며, 병합하지 않습니다. 실제 기기에서의 전체 복원과 가정용 NAS 사용은 아직 인수 검증을 마치지 않았습니다.** 중요한 원본 파일과 기존 앱을 보관하세요. [베타판 지원 범위와 제한 — 중국어 간체](../../RELEASE_BUILD44.md)
+IPA는 직접 서명해야 합니다. 먼저 백업한 뒤 기존 앱을 삭제하지 말고 같은 서명 계정과 앱 식별자로 덮어써서 업데이트하세요.
 
-베타판에서 안정판으로 돌아갈 때의 데이터 호환성은 검증되지 않았습니다. 안정판 build 42에서는 베타판의 전체 라이브러리 백업을 복원할 수 없습니다.
+복원하면 현재 보관함 전체가 교체됩니다. 외부 및 NAS 파일은 별도 보관하고 이전 후 다시 연결하세요. 실제 기기 두 대 사이의 전체 복원은 아직 검증하지 않았습니다. 이전 버전이 새 데이터를 읽지 못할 수 있으므로 다운그레이드를 피하세요.
 
 **iOS / iPadOS 18 이상**이 필요합니다. Windows PC 또는 Mac에서 다운로드하세요. GitHub 계정은 필요하지 않습니다.
 
@@ -38,7 +34,7 @@
 <details>
 <summary>선택 사항: 파일 검증 또는 소스 받기</summary>
 
-선택한 [안정판](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.4-build43) 또는 [베타판](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-beta.4) 페이지에서 IPA와 이름이 같은 `.ipa.sha256`을 받아 [파일 검증 안내](INSTALL.md#verify)를 따르세요. 소스 ZIP도 같은 버전을 선택해야 합니다. 일반 설치에는 IPA만 필요합니다.
+같은 릴리스에서 일치하는 `.ipa.sha256`을 받아 IPA와 같은 폴더에서 검증하세요.
 
 </details>
 

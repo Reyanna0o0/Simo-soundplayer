@@ -122,16 +122,13 @@ struct WorkRelinkSheet: View {
     }
 
     private func preselect(from files: [ScannedFile]) {
-        var used = Set<String>()
-        for entry in entries {
-            let compatible = files.filter { entry.accepts($0) }
-            let samePath = compatible.first { $0.relativePath == entry.relativePath }
-            let sameName = compatible.filter { $0.fileName == (entry.relativePath as NSString).lastPathComponent }
-            if let candidate = samePath ?? (sameName.count == 1 ? sameName.first : nil),
-               used.insert(candidate.relativePath).inserted {
-                selections[entry.id] = candidate.relativePath
-            }
+        let pairs = entries.compactMap { entry -> (WorkMediaID,String)? in
+            guard let path=MediaRelinkHints.suggestion(original:entry.relativePath,size:entry.expectedSize,
+                files:files.filter(entry.accepts)) else { return nil }
+            return (entry.id,path)
         }
+        let claims=Dictionary(grouping:pairs,by:{ $0.1 })
+        for (id,path) in pairs where claims[path]?.count == 1 { selections[id]=path }
     }
 
     private func save() {

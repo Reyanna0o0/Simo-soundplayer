@@ -12,7 +12,18 @@ final class WorkAttachmentDirectoryLease: @unchecked Sendable {
         self.needsStop = needsStop
     }
 
-    deinit { if needsStop { accessedURL.stopAccessingSecurityScopedResource() } }
+    private var temporaryCopy = false
+    static func temporary() throws -> WorkAttachmentDirectoryLease {
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("SimoRead-" + UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: base, withIntermediateDirectories: false)
+        let lease = WorkAttachmentDirectoryLease(directory: base, accessedURL: base, needsStop: false)
+        lease.temporaryCopy = true
+        return lease
+    }
+    deinit {
+        if needsStop { accessedURL.stopAccessingSecurityScopedResource() }
+        if temporaryCopy { try? FileManager.default.removeItem(at: directory) }
+    }
 }
 
 enum WorkAttachmentAccess {

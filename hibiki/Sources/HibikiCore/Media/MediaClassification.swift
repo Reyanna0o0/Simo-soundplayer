@@ -142,13 +142,26 @@ public enum FolderNameParser {
 
     private static let workCodePattern = #"(?i)(?<![a-z0-9])(?:RJ\s*[0-9]{6,8}|BJ\s*[0-9]+)(?![0-9])"#
 
-    /// 兼容旧库对扫描出的 RJ 补零的约定。商业作品保留目录里完整的 BJ 编号。
+    private static let workCodeRegex = try! NSRegularExpression(pattern:workCodePattern)
+
+    /// Original spellings matter when matching a purchase. Repeated mentions
+    /// of the same code are harmless. Two different codes require confirmation.
+    public static func literalCodes(in name:String) -> Set<String> {
+        let text = name.precomposedStringWithCompatibilityMapping
+        let ranges = workCodeRegex.matches(in:text,range:NSRange(text.startIndex...,in:text))
+        return Set(ranges.compactMap { match -> String? in
+            guard let range = Range(match.range,in:text) else { return nil }
+            return String(text[range].filter { !$0.isWhitespace }).uppercased()
+        })
+    }
+
+    /// Legacy scanner contract. Only the exact spelling in the folder may
+    /// reverse this padding, never a title comparison or a fuzzy ID search.
     public static func rjCode(from name: String) -> String? {
-        guard let range = name.range(of: workCodePattern, options: .regularExpression) else { return nil }
-        let token = name[range]
-        let digits = String(token.dropFirst(2)).trimmingCharacters(in: .whitespacesAndNewlines)
-        if token.prefix(2).uppercased() == "BJ" { return "BJ" + digits }
-        return "RJ" + String(repeating: "0", count: max(0, 8 - digits.count)) + digits
+        let found = literalCodes(in:name)
+        guard found.count == 1, let token = found.first else { return nil }
+        if token.hasPrefix("BJ") { return token }
+        return "RJ" + String(repeating:"0",count:max(0,10-token.count)) + token.dropFirst(2)
     }
 
     /// 提取所有方括号 / 圆括号 / 直角括号里的段落

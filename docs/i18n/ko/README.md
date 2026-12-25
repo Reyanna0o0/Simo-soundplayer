@@ -8,21 +8,21 @@
 
 <p align="center">iOS / iPadOS 18 이상 · Android 10+ Beta 3</p>
 
-| 안정판 · v0.1.4 (build 45) | 베타판 · v0.1.5 (build 46) |
-| --- | --- |
-| 일반판·SEなし 등 버전별 트랙 누락과 재연결 후 선택이 이전 경로로 돌아가는 문제 수정. | 같은 수정과 기존 NAS 연결 및 전체 라이브러리 백업·복원. NAS는 실제 기기에서 아직 테스트하지 않았습니다. |
-| **[안정판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build45/simo-0.1.4-build45-unsigned.ipa)** | **[베타판 IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.5/simo-0.1.5-build46-unsigned.ipa)** |
-| [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build45/simo-0.1.4-build45-source.zip) · [변경 내용 — 중국어 간체](../../RELEASE_BUILD45.md) | [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-beta.5/simo-0.1.5-build46-source.zip) · [변경 내용 — 중국어 간체](../../RELEASE_BUILD46.md) |
+**iOS 0.1.5 정식 버전 · build 60**
+
+**[IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa)** · [업데이트 내역](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) · [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-source.zip) · [체크섬](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa.sha256)
+
+로컬 재생, NAS, 작품 목록을 한 앱에서 이용할 수 있습니다. 저장 위치별로 작품을 보고 폴더 그룹을 접거나 작품 안에서 삽화와 대본, 번역을 열 수 있습니다.
 
 ### Android 0.1.5 Beta 3
 
 Android 10 이상의 ARM64 / ARMv7 휴대폰용 베타입니다. **[APK 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/Simo-0.1.5-android.7-dev.apk)** · [해당 소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/simo-0.1.5-android-beta.3-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.3/SHA256SUMS.txt) · [릴리스 페이지](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.3). APK는 개발용 디버그 서명을 사용하며 바로 설치할 수 있습니다. iOS 자체 서명은 필요하지 않습니다. Android 실기기 인수 검증은 아직 완료되지 않았습니다.
 
-[설치 및 업데이트](../../../Android/docs/i18n/ko/INSTALL.md) · [빌드 및 검증 기록](../../../Android/docs/BUILD_REPORT.md) · [Android 소스 안내](../../../Android/README.md). iOS 안정판의 Latest와 위의 두 iOS 다운로드를 그대로 유지합니다.
+[설치 및 업데이트](../../../Android/docs/i18n/ko/INSTALL.md) · [빌드 및 검증 기록](../../../Android/docs/BUILD_REPORT.md) · [Android 소스 안내](../../../Android/README.md)
 
-위의 두 iOS 파일 모두 서명되지 않은 IPA이므로 직접 서명해야 합니다. 같은 앱의 두 릴리스 중 하나를 선택할 수 있습니다.
+IPA는 직접 서명해야 합니다. 먼저 백업한 뒤 기존 앱을 삭제하지 말고 같은 서명 계정과 앱 식별자로 덮어써서 업데이트하세요.
 
-**iOS 베타판은 테스트 버전입니다. 백업 복원은 현재 라이브러리 전체를 교체하며, 병합하지 않습니다. 실제 기기에서의 전체 복원과 가정용 NAS 사용은 아직 인수 검증을 마치지 않았습니다.** 중요한 원본 파일과 기존 앱을 보관하세요. [베타판 지원 범위와 제한 — 중국어 간체](../../RELEASE_BUILD46.md)
+복원하면 현재 보관함 전체가 교체됩니다. 외부 및 NAS 파일은 별도 보관하고 이전 후 다시 연결하세요. 실제 기기 두 대 사이의 전체 복원은 아직 검증하지 않았습니다.
 
 [설치 방법](INSTALL.md) · [릴리스 소식](https://github.com/Reyanna0o0/Simo-soundplayer/releases)
 
@@ -30,7 +30,7 @@ Android 10 이상의 ARM64 / ARMv7 휴대폰용 베타입니다. **[APK 다운�
 
 Simo는 작품 정리와 몰입감 있는 재생을 중심으로 만든 iOS 및 Android(베타) 오디오 플레이어입니다. 개인 오디오 작품과 서클 작품을 별도 라이브러리로 관리하면서 오디오, 동영상, 표지, 대본과 청취 기록을 한곳에 모읍니다. 앱 계정을 만들 필요 없이, 자신의 컬렉션을 가져와 바로 들을 수 있습니다. 중국어 간체·번체, 영어, 일본어, 한국어를 지원합니다.
 
-> **이번 업데이트:** 전체 화면 자막 표지를 기본 표지와 연동하거나 별도로 선택하고 자를 수 있습니다. 자막 표지·통화 아바타·배경을 길게 눌러 이미지를 선택하고 조정합니다. 누락된 로컬 트랙과 첨부 파일마다 끊어진 링크 아이콘이 표시되며, 개별 파일을 다시 연결할 때는 복사하지 않고 위치만 저장합니다. [자세한 내용 — 중국어 간체](../../FEATURES_SUBTITLE_COVER_FILE_LINKS.md)
+> 이전 버전이 새 데이터를 읽지 못할 수 있으므로 다운그레이드를 피하세요.
 
 **작품을 먼저 삭제하지 마세요.** 업데이트 후 **같은 라이브러리에 원래의 동일한 상위 폴더를 다시 가져오고**, 폴더 전체를 하나의 작품으로 처리하는 옵션을 유지하세요. 다시 스캔하여 누락된 트랙을 추가하므로 원래 폴더와 파일을 보관하세요. 재연결은 기존 트랙의 경로만 바꾸며 누락된 트랙을 추가하지 않습니다. 파일을 선택한 뒤 새 경로를 확인하고 마지막에 재연결을 확정해야 저장됩니다. [자세한 안내 — 중국어 간체](../../FIXES_FOLDER_VARIANTS_RELINK.md)
 
