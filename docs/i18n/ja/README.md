@@ -8,11 +8,13 @@
 
 <p align="center">iOS / iPadOS 18 以降 · Android 10+ Beta 5</p>
 
-**iOS 0.1.5 正式版 · build 60**
+**iOS 0.1.5 正式版 · build 67**
 
-**[IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa)** · [更新内容](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) · [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-source.zip) · [チェックサム](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa.sha256)
+**[IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa)** · [更新内容](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-build67) · [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-source.zip) · [チェックサム](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa.sha256)
 
-ローカル再生、NAS、作品カタログが一つのアプリになりました。保存先ごとの表示、フォルダ単位の折りたたみ、作品内のイラスト・台本・翻訳の閲覧に対応します。
+端末内と NAS の音声はトラックごとに再生位置を記録します。一時停止中に移動した位置も保存されます。NAS を全件更新すると、追加された音声・特典・字幕を確認して、作品ごとに、またはまとめて取り込めます。
+
+**更新前にライブラリ全体のバックアップを書き出し、別の場所に保管してください。旧版では更新後のライブラリやバックアップを読み込めない場合があります。**
 
 ### Android 0.1.5 Beta 5
 

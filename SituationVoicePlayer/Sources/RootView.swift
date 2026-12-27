@@ -118,7 +118,7 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { player.cancelCallConnectionIfNeeded() }
             pictureInPicture.sceneChanged(phase)
-            if phase == .background { player.flushListeningStatistics() }
+            if phase == .background { player.checkpointBeforeBackground() }
             if phase == .background {
                 OpeningVoicePlayer.shared.stop()
                 launch.finish()

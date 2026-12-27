@@ -294,7 +294,9 @@ extension LibraryRepository {
             try db.execute("DELETE FROM playlist_entry WHERE clip_filename IS NULL AND track_id IN (SELECT id FROM track WHERE work_id = ?)",
                            [.integer(workID)])
             if work.folderPath.hasPrefix("network-work:") {
-                try db.execute("DELETE FROM app_setting WHERE key=?", [.text("networkFiles." + work.folderPath)])
+                for prefix in ["networkFiles.", "networkSidecars.v1.", "nasNotice.v1.", "nasAccepted.v1."] {
+                    try db.execute("DELETE FROM app_setting WHERE key=?", [.text(prefix + work.folderPath)])
+                }
             }
             try deleteWork(id: workID)
             return owned

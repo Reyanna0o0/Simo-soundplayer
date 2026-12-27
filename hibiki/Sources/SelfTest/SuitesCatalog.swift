@@ -202,6 +202,7 @@ func runCatalogSuites(_ h: Harness) {
                 h.expectEqual(updated.map(\.id).sorted(),ids.sorted(),"切换本篇不删除或替换音轨")
                 h.expectEqual(updated.filter { $0.effectiveCategoryKey=="main" }.first?.relativePath,"SEなし/01.wav","选择本篇")
                 h.expectEqual(updated.filter { $0.effectiveCategoryKey=="bonus" }.count,1,"保留特典")
+                try repo.savePlaybackPosition(workID:id,trackID:ids[1],positionMS:16000,countAsPlay:false)
                 try repo.savePlaybackPosition(workID:id,trackID:ids[0],positionMS:12450,countAsPlay:false)
                 try repo.updateTrackDurations([(trackID:ids[0],durationMS:36000)])
                 func confirm(_ trackID: Int64, old: String = "{}") throws {
@@ -213,6 +214,8 @@ func runCatalogSuites(_ h: Harness) {
                 let rejected = try repo.track(id:ids[0])
                 h.expect(rejected?.fileSize==512 && rejected?.durationMS==36000,"拒绝后不改原音轨")
                 try confirm(ids[1])
+                let cleared = try repo.audioPlaybackPosition(workID:id,trackID:ids[1])
+                h.expectEqual(cleared,0,"替换非最近播放的音轨只清除该轨进度")
                 let other = try repo.work(id:id)
                 h.expect(other?.lastPlayedPositionMS==12450,"不重置其他轨道的进度")
                 guard let original = try repo.track(id:ids[0]) else { throw LibraryEditingError.unavailable }

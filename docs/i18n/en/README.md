@@ -8,11 +8,13 @@
 
 <p align="center">iOS / iPadOS 18 or later · Android 10+ Beta 5</p>
 
-**iOS 0.1.5 Stable · build 60**
+**iOS 0.1.5 Stable · build 67**
 
-**[Download IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa)** · [Release notes](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) · [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-source.zip) · [Checksum](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa.sha256)
+**[Download IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa)** · [Release notes](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-build67) · [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-source.zip) · [Checksum](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa.sha256)
 
-Local playback, NAS and the catalog now share one app. Browse by source, collapse folder groups and open artwork, scripts and translations within a work.
+Simo remembers your place in each local or NAS track, even when you seek while paused. After a full NAS refresh, review new tracks, extras and subtitles, then update one work or several at once.
+
+**Export a full backup and keep a separate copy before updating. Older versions may be unable to open the new library or its backups.**
 
 ### Android 0.1.5 Beta 5
 

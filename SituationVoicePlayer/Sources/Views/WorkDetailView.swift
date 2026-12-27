@@ -62,6 +62,12 @@ private struct WorkDetailContent: View, Equatable {
     @AppStorage(DLsiteCoverMode.key) private var coverMode: DLsiteCoverMode = .visible
     @AppStorage(CoverPrivacy.settingKey) private var obscureCovers = false
     @State private var showScriptImporter = false
+    @State private var showNASUpdate = false
+    @State private var previewNASUpdate: NASWorkCheck?
+    private var isNASWork: Bool {
+        currentWork.folderPath.hasPrefix("network-work:") &&
+        store.sources.contains { $0.id == currentWork.sourceID && [.smb,.webdav].contains($0.type) }
+    }
     @State private var showFileImporter = false
     @State private var fileImportKind = FileImportKind.media
     @State private var isImportingAsset = false
@@ -80,6 +86,12 @@ private struct WorkDetailContent: View, Equatable {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 headerSection
+                if let notice = store.nasUpdates[work.id] {
+                    Button { showNASUpdate = true } label: {
+                        NASUpdateBanner(title: notice.canApply ? L10n.text("有更新") : L10n.text("待核对"),
+                                        detail: notice.summary)
+                    }.buttonStyle(.plain).accessibilityIdentifier("nasWorkUpdateBanner")
+                }
                 WorkFileLinkNotice(work: currentWork, store: store) {
                     if presentation == .personal { showAudioRelinkSheet = true }
                     else { showRelinkSheet = true }
@@ -203,6 +215,20 @@ private struct WorkDetailContent: View, Equatable {
             }
             #endif
         }
+        .onReceive(store.importedSubtitleTracks) { ids in
+            guard currentWork.folderPath.hasPrefix("network-work:"),
+                  sections.flatMap(\.items).contains(where: { item in
+                      if case .track(let track) = item { return ids.contains(track.id) }
+                      return false
+                  }) else { return }
+            reloadSections()
+        }
+        .porcelainSheet(isPresented: $showNASUpdate) {
+            NASUpdateSheet(store:store,workIDs:[work.id],single:true,initial:previewNASUpdate)
+        }
+        .onChange(of: showNASUpdate) { _, visible in
+            if !visible { previewNASUpdate = nil; reloadSections() }
+        }
         .task(id: work.id) { await refreshAttachments() }
         .refreshable { store.fileLinkStatus.invalidate(); await refreshAttachments(rescan: true) }
         .porcelainSurface()
@@ -227,6 +253,11 @@ private struct WorkDetailContent: View, Equatable {
                     showFileImporter = true
                 } label: { Label("添加音轨或附件…", systemImage: "music.note.list") }
                 .accessibilityIdentifier("addAudio")
+                if isNASWork {
+                    Button { showNASUpdate = true } label: {
+                        Label("更新作品内容", systemImage:"arrow.triangle.2.circlepath")
+                    }.accessibilityIdentifier("updateNASWork")
+                }
                 Button { showMetadataEditor = true } label: {
                     Label("编辑作品资料…", systemImage: "pencil")
                 }
@@ -659,7 +690,15 @@ private struct WorkDetailContent: View, Equatable {
     }
 
     private func refreshAttachments(rescan: Bool = false) async {
-        do { try await store.refreshAttachments(for: currentWork, rescan: rescan) }
+        do {
+            if isNASWork, rescan, try NetworkLibraryService.shared.fileReference(currentWork) != nil {
+                let preview = try await store.checkNASContents(workID:currentWork.id)
+                if preview.notice != nil { previewNASUpdate = preview; showNASUpdate = true }
+                return
+            }
+            try await store.refreshAttachments(for: currentWork, rescan: rescan)
+            store.prepareLegacyNASSubtitles(for: currentWork)
+        }
         catch is CancellationError { return }
         catch LibraryRelinkingError.missingScannedItem {
             // Keep the original records and let each missing file expose its
@@ -726,7 +765,7 @@ private struct WorkDetailContent: View, Equatable {
 
     private func reloadSections() {
         refreshedWork = try? store.work(id: work.id)
-        sections = store.organizedSections(for: currentWork)
+        sections = store.detailSections(for: currentWork)
         collapsedGroups.formIntersection(sections.map(\.id))
         allCategories = store.categories(for: work)
     }

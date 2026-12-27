@@ -320,16 +320,10 @@ public struct PlaybackQueue: Equatable, Sendable {
         }
     }
 
-    /// 上一首
-    ///
-    /// 业界惯例：播放超过 3 秒时"上一首"应该是**回到本曲开头**，
-    /// 而不是真的跳上一首。这里把判断交给调用方（传 `elapsedMS`）。
+    /// 手动后退只看实际队列顺序。跳回当前音轨开头由进度条负责。
     @discardableResult
-    public mutating func retreat(elapsedMS: Int = 0, restartThresholdMS: Int = 3_000) -> Bool {
-        guard !items.isEmpty else { return false }
-        if elapsedMS > restartThresholdMS {
-            return true   // 调用方据此把位置归零，不换曲
-        }
+    public mutating func retreat() -> Bool {
+        guard order.count > 1 else { return false }
         if cursor > 0 {
             cursor -= 1
             return true

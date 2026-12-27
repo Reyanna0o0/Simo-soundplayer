@@ -5,7 +5,10 @@ public struct ScriptEdition: Sendable {
     public let path: String
     public let digest: String
     public let tracks: Set<Int>
-    public init(path: String, digest: String, tracks: Set<Int>) {
+    /// Original work-relative path only. The source-relative label may contain a version tag in a parent library.
+    private let versionBound: Bool
+    public init(path: String, digest: String, tracks: Set<Int>, versionPath: String? = nil) {
+        self.versionBound = versionPath.map(ScriptRecording.hasVersionMarker) ?? false
         self.path = path
         self.digest = digest
         self.tracks = tracks
@@ -52,6 +55,18 @@ public struct ScriptEdition: Sendable {
     }
 
     public static func selection(from candidates: [ScriptEdition]) -> Set<String> {
+        let selection = compatibleEditions(candidates)
+        guard selection.isEmpty else { return selection }
+        // A generic booklet must not suppress this recording's own script.
+        // Never break a tie between two version-specific scripts, or hide a
+        // different language to manufacture a unique translation.
+        let explicit = candidates.filter(\.versionBound)
+        guard !explicit.isEmpty, explicit.count < candidates.count,
+              candidates.allSatisfy({ $0.language == explicit.first?.language }) else { return [] }
+        return compatibleEditions(explicit)
+    }
+
+    private static func compatibleEditions(_ candidates: [ScriptEdition]) -> Set<String> {
         let copies = Dictionary(grouping: candidates, by: \.digest)
         let editions = copies.values.compactMap { $0.min(by: preferredCopy) }
         if editions.count <= 1 { return Set(editions.map(\.path)) }

@@ -11,7 +11,15 @@ public struct NASFolderListing: Sendable, Equatable, Codable {
     /// Non-track entries are kept relative to their work root, with no extension filter.
     /// nil also decodes old snapshots, which did not contain a file inventory.
     public private(set) var otherFiles: [ResourcePath]? = nil
+    /// Relative to the work, collected during the existing directory traversal.
+    /// Missing metadata is not evidence of a deletion or of matching content.
+    public private(set) var fileRevisions: [String: ResourceRevision]? = nil
     public private(set) var deferred: Bool? = nil
+
+    public var attachmentRevisions: [ResourceRevision]? {
+        guard let otherFiles, let fileRevisions else { return nil }
+        return otherFiles.map { fileRevisions[$0.string] ?? ResourceRevision() }
+    }
 
     public struct Result: Sendable {
         public let folders: [NASFolderListing]
@@ -117,6 +125,7 @@ public struct NASFolderListing: Sendable, Equatable, Codable {
             var audio: [ResourcePath] = []
             var covers: [ResourcePath] = []
             var other: [ResourcePath] = []
+            var revisions = [String: ResourceRevision]()
             var deferred = false
             var hasNonemptyFile = false
             var unsupported = 0
@@ -246,12 +255,16 @@ public struct NASFolderListing: Sendable, Equatable, Codable {
                         let suffix = (name as NSString).pathExtension.lowercased()
                         let empty = entry.metadata.size.map { $0 <= 0 } ?? false
                         if !empty { buckets[owner,default:Bucket()].hasNonemptyFile = true }
+                        let relative = try ResourcePath(p.components.dropFirst(owner.components.count).joined(separator: "/"))
+                        let v = entry.metadata.revision
+                        buckets[owner, default: Bucket()].revisions[relative.string] =
+                            ResourceRevision(size: entry.metadata.size ?? v.size, etag: v.etag,
+                                             modifiedAt: v.modifiedAt, contentHash: v.contentHash)
                         if supported.contains(suffix), !empty {
                             buckets[owner,default:Bucket()].audio.append(p)
                         } else {
                             // Include even formats the phone cannot decode, and keep zero-byte
                             // entries visible alongside other files without adding empty tracks.
-                            let relative = try ResourcePath(p.components.dropFirst(owner.components.count).joined(separator:"/"))
                             buckets[owner,default:Bucket()].other.append(relative)
                             if empty { skipped += 1 }
                             else if ["jpg","jpeg","png","webp","heic","heif","avif"].contains(suffix) {
@@ -294,6 +307,7 @@ public struct NASFolderListing: Sendable, Equatable, Codable {
             return NASFolderListing(folder:path, audio:bucket.audio.sorted(by:natural), cover:image,
                                     unsupportedCount:bucket.unsupported, revision:bucket.revision,
                                     otherFiles:bucket.deferred ? nil : bucket.other.sorted(by:natural),
+                                    fileRevisions:bucket.deferred ? nil : bucket.revisions,
                                     deferred:bucket.deferred ? true : nil)
         }.sorted { natural($0.folder,$1.folder) }
         try Task.checkCancellation()

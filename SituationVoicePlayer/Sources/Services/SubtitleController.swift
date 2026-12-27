@@ -100,6 +100,47 @@ final class SubtitleController: ObservableObject {
     private var repository: SubtitleRepository?
     private(set) var loadedTrackID: Int64?
     private var loadedWork: WorkRecord?
+    private var nasLookup: Task<Void, Never>?
+
+    // Cache the decision at source load. The empty player view refreshes every
+    // clock tick and must not run a database query on every redraw.
+    @Published private(set) var canFindNASSubtitles = false
+
+    private func cancelNASLookup() {
+        nasLookup?.cancel()
+        nasLookup = nil
+        isLoading = false
+    }
+
+    func findNASSubtitles(for item: PlaybackQueueItem, store: LibraryStore, retry: Bool = false) {
+        guard item.isNetworkAudio, loadedTrackID == item.trackID, let work = loadedWork,
+              work.id == item.workID, let repository,
+              let existing = try? repository.tracks(forTrackID: item.trackID),
+              repository.shouldActivateNewSidecar(alongside: existing) else { return }
+        cancelNASLookup()
+        loadError = nil
+        isLoading = true
+        nasLookup = Task { [weak self] in
+            defer {
+                if !Task.isCancelled, self?.loadedTrackID == item.trackID {
+                    self?.isLoading = false
+                    self?.nasLookup = nil
+                }
+            }
+            do {
+                // Avoid competing with a rapid series of track changes.
+                if !retry { try await Task.sleep(for: .milliseconds(350)) }
+                try await store.loadNASSubtitles(for: work, trackID: item.trackID, refresh: retry)
+                guard !Task.isCancelled, let self, self.loadedTrackID == item.trackID else { return }
+                self.forceReload()
+            } catch is CancellationError { }
+            catch {
+                guard !Task.isCancelled, self?.loadedTrackID == item.trackID else { return }
+                self?.loadError = InterfaceLocalization.text("暂时无法读取 NAS 字幕，请检查连接后重试。")
+            }
+        }
+    }
+
     private var cancelBag = Set<AnyCancellable>()
     private let defaults: UserDefaults
 
@@ -130,6 +171,7 @@ final class SubtitleController: ObservableObject {
     }
 
     func attach(repository: SubtitleRepository) {
+        if self.repository !== repository { clear() }
         self.repository = repository
     }
 
@@ -138,6 +180,7 @@ final class SubtitleController: ObservableObject {
     func load(item: PlaybackQueueItem, store: LibraryStore) {
         guard !item.isVideo else { clear(); return }
         guard loadedTrackID != item.trackID else { return }
+        cancelNASLookup()
         if item.isSavedClip {
             guard item.trackID != Int64.min else { clear(); return }
             do {
@@ -148,7 +191,8 @@ final class SubtitleController: ObservableObject {
                 loadError = InterfaceLocalization.text("读取摘选字幕失败：\(error.localizedDescription)")
             }
         } else if let work = try? store.work(id: item.workID) {
-            load(trackID: item.trackID, work: work, audioPath: item.filePath)
+            load(trackID: item.trackID, work: work, audioPath: item.isNetworkAudio ? nil : item.filePath)
+            if item.isNetworkAudio { findNASSubtitles(for: item, store: store) }
         } else {
             clear()
         }
@@ -156,6 +200,8 @@ final class SubtitleController: ObservableObject {
 
     func loadSavedClip(entryID: Int64, cues: [SubtitleCue]) {
         guard entryID > 0, loadedTrackID != -entryID else { return }
+        cancelNASLookup()
+        canFindNASSubtitles = false
         loadedTrackID = -entryID
         loadedWork = nil
         loadedSubtitleTrackID = nil
@@ -171,6 +217,8 @@ final class SubtitleController: ObservableObject {
         // A view can request subtitles before the root finishes attaching the
         // database. Do not cache that request as a successful, empty load.
         guard loadedTrackID != trackID, let repository else { return }
+        cancelNASLookup()
+        canFindNASSubtitles = false
         loadedTrackID = trackID
         loadedWork = work
         loadedSubtitleTrackID = nil
@@ -187,6 +235,7 @@ final class SubtitleController: ObservableObject {
 
         // 有来源而没有启用项，表示用户关闭了字幕。播放时也保留这项选择。
         guard let tracks = try? repository.tracks(forTrackID: trackID) else { return }
+        canFindNASSubtitles = repository.shouldActivateNewSidecar(alongside: tracks)
         if !tracks.isEmpty {
             if let active = tracks.first(where: \.isActive),
                let saved = try? repository.activeCues(trackID: trackID) {
@@ -226,8 +275,10 @@ final class SubtitleController: ObservableObject {
 
     /// 清除当前曲目的全部字幕（数据库 + 内存）
     func clearAll(repository: SubtitleRepository) {
+        cancelNASLookup()
         guard let id = loadedTrackID else { return }
         _ = try? repository.clearSubtitles(trackID: id)
+        canFindNASSubtitles = false
         cues = []
         locator = nil
         currentCue = nil
@@ -238,6 +289,8 @@ final class SubtitleController: ObservableObject {
     }
 
     func clear() {
+        cancelNASLookup()
+        canFindNASSubtitles = false
         loadedTrackID = nil
         loadedSubtitleTrackID = nil
         loadedWork = nil

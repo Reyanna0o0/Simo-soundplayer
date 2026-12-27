@@ -116,6 +116,24 @@ struct PlaybackInterruptionChecks {
         commands.transition(allowsAudio: true)
         check(!commands.accepts(duringPreview), "preview-era command stays invalid after dismissal")
         check(commands.accepts(commands.capture()), "new control works after preview dismissal")
+        var progress = AudioProgressMonitor()
+        func observe(_ seconds: Double, _ position: Int, buffering: Bool = false) -> AudioProgressMonitor.Action {
+            progress.sample(positionMS: position, uptime: seconds, buffering: buffering, network: buffering)
+        }
+        check(observe(0, 80) == .wait && observe(1.9, 80) == .wait, "short start is not a stall")
+        check(observe(2, 80) == .retry, "one silent-start retry")
+        progress.suspend()
+        check(observe(12, 80) == .wait && observe(12.1, 100) == .wait, "seek time excluded")
+        check(observe(16.2, 100) == .stop, "single tick does not permit endless retries")
+        progress = AudioProgressMonitor()
+        check(observe(0, 0, buffering: true) == .wait && observe(9, 0, buffering: true) == .wait,
+              "normal network buffering does not cause a seek")
+        check(observe(10, 0, buffering: true) == .retry && observe(11, 0, buffering: true) == .wait &&
+              observe(23, 0, buffering: true) == .stop, "network stall has a hard stop")
+        progress = AudioProgressMonitor()
+        _ = observe(0, 0); _ = observe(3, 0)
+        for i in 0...30 { _ = observe(4 + Double(i) / 10, i * 30) }
+        check(observe(9.1, 900) == .retry, "sustained progress re-arms recovery")
         print("Playback interruption checks: \(passed) passed, 0 failed")
     }
 }

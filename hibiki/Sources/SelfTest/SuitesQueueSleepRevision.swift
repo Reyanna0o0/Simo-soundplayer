@@ -129,7 +129,7 @@ func runQueueSleepRevisionSuites(_ h: Harness) {
             q.repeatMode = .all
             let prior = q.current?.id
             let timer = PlaybackSleepTimer.endOfQueueItem(prior!)
-            _ = q.retreat(elapsedMS: 9_000)
+            _ = q.jump(toItemIndex: 2)
             h.expectEqual(timer.afterManualSelection(from: prior, in: q), timer)
             _ = q.advance(auto: false)
             h.expectEqual(timer.afterManualSelection(from: prior, in: q), .off)

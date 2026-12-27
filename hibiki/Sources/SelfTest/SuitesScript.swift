@@ -4,6 +4,19 @@ import HibikiCore
 func runScriptSuites(_ h: Harness) {
 
     h.suite("台本解析") {
+        h.test("长台本重复对白逐行对应，保留原有相同台词的次序") {
+            var rows = [ScriptTextLine]()
+            for i in 0..<900 {
+                let text = i % 3 == 0 ? "話者：もう一度。" : "次の言葉です。第\(i)行。"
+                rows.append(ScriptTextLine(text:text,sourceLineIndex:i))
+            }
+            let lines = ScriptSectioner.split(ScriptDocument(lines:rows)).flatMap(\.lines)
+            h.expectEqual(lines.count, rows.count, "保留每一行")
+            h.expectEqual(lines.flatMap(\.sourceLines).compactMap(\.sourceLineIndex), Array(rows.indices),
+                          "重复台词按原文顺序逐行关联，不串行或复用")
+            h.expectEqual(lines.first?.speaker, "話者", "角色名保留")
+        }
+
         h.test("名前「台词」格式") {
             let lines = ScriptParser.parse("男主「あ、そこはだめ……」\n女主「そんなこと言われても」")
             h.expectEqual(lines.count, 2, "两行")
@@ -437,6 +450,38 @@ func runScriptSectionSuites(_ h: Harness) {
             let ambiguous = ScriptImportPlan.make(sections: section, tracks: [pair[0], other])
             h.expect(ambiguous.allSatisfy { $0.trackID == nil }, "相同编号不同录音不匹配")
         }
+        h.test("本篇保留格式目录，镜像台本按编码和音效匹配") {
+            func track(_ id: Int64, _ path: String, main: Bool = false) -> TrackRecord {
+                let file = path as NSString
+                var row = TrackRecord(id:id, workID:7, fileName:file.lastPathComponent, filePath:"network-track:\(id)",
+                    relativePath:path, fileType:file.pathExtension)
+                row.categoryOverride = main ? "main" : "custom_folder_\(id)"
+                return row
+            }
+            let variants = [track(1,"WAV/SEあり/01.wav",main:true), track(2,"MP3/SEあり/01.mp3"),
+                            track(3,"WAV/SEなし/01.wav"), track(4,"MP3/SEなし/01.mp3")]
+            func scope(_ path:String) -> [Int64] {
+                ScriptRecording.scope(variants,scriptPath:path,preferMain:true).map(\.id)
+            }
+            h.expectEqual(scope("台本/WAV/SEあり/01.txt"), [1], "本篇原始路径仍为 WAV 有 SE")
+            h.expectEqual(scope("台本/ＭＰ３/SEなし/01.txt"), [4], "全角编码")
+            h.expectEqual(scope("台本/【WAV 有SE】/01.txt"), [1], "组合目录")
+            h.expectEqual(scope("台本/MP3 无SE/01.txt"), [4], "组合目录不串音效")
+            h.expectEqual(scope("台本/01.txt"), [1,2], "公共稿保留同版编码")
+            h.expectEqual(scope("台本/FLAC/SEあり/01.txt"), [], "指定编码不存在不能回落")
+            h.expectEqual(scope("台本/01 Wave.txt"), [1,2], "标题不是格式")
+            func edition(_ path:String,_ text:String) -> ScriptEdition {
+                ScriptEdition(path:path, digest:text, tracks:[1], versionPath:path)
+            }
+            let common=edition("台本/01.txt","A")
+            let specific=edition("WAV/SEあり/台本/01.txt","B")
+            let other=edition("WAV/SEあり/翻译/01.txt","C")
+            h.expectEqual(ScriptEdition.selection(from:[common,specific]), Set([specific.path]), "本篇专用稿不被公共稿排除")
+            h.expectEqual(ScriptEdition.selection(from:[specific,common]), Set([specific.path]), "与遍历顺序无关")
+            h.expect(ScriptEdition.selection(from:[other,common,specific]).isEmpty, "两份专用稿冲突仍须确认")
+            h.expect(ScriptEdition.selection(from:[common,edition("WAV/SEあり/English/01.txt","C")]).isEmpty,
+                     "不隐去另一种语言")
+        }
         h.test("分盘、多格式及音效版本分别处理，不把网络定位符当成本地名") {
             func audio(_ id: Int64, _ path: String, _ duration: Int? = nil, main: Bool = false) -> TrackRecord {
                 let file = path as NSString
@@ -453,6 +498,17 @@ func runScriptSectionSuites(_ h: Harness) {
             let all = [wav, mp3, dry, other, bonus]
             let section = ScriptSectioner.split("Track 1\n0:01 雨声")
             func plan(_ tracks: [TrackRecord]) -> [ScriptImportAssignment] { ScriptImportPlan.make(sections: section, tracks: tracks) }
+            let combined = [audio(11,"WAV 有SE/01 出发.wav",60000,main:true), audio(12,"MP3 有SE/01 出发.mp3",60100),
+                            audio(13,"WAV 无SE/01 出发.wav"), audio(14,"无SE（MP3）/01 出发.mp3")]
+            let wet = ScriptRecording.scope(combined, scriptPath:"台本/SEあり/01.txt", preferMain:true)
+            let dryPair = ScriptRecording.scope(combined, scriptPath:"台本/SEなし/01.txt", preferMain:true)
+            h.expectEqual(plan(wet).compactMap(\.trackID), [11,12], "组合目录按有 SE 共用同版台本")
+            h.expectEqual(plan(dryPair).compactMap(\.trackID), [13,14], "反序及全角括号不影响无 SE 配对")
+            h.expectEqual(plan(ScriptRecording.scope(combined,scriptPath:"台本/01.txt",preferMain:true)).compactMap(\.trackID),
+                          [11,12], "公共稿只给本篇的同版编码")
+            h.expect(plan([combined[0],combined[3]]).compactMap(\.trackID).isEmpty, "组合目录不跨音效配对")
+            let limited = audio(15, "MP3 有SE 限定/01 出发.mp3",60000)
+            h.expect(plan([combined[0],limited]).compactMap(\.trackID).isEmpty, "不抹除限定版说明")
             let main = ScriptRecording.scope(all, scriptPath: "台本/01.txt", preferMain: true)
             h.expectEqual(plan(main).compactMap(\.trackID), [1,2], "本篇带回不同层级的编码副本")
             h.expectEqual(ScriptRecording.scope(all, scriptPath:"台本/SEなし/01.txt", preferMain:true).map(\.id), [3], "明确版本优先")

@@ -1,8 +1,8 @@
 # 发布与验证状态
 
-## iOS 0.1.5 统一正式版 · build 60
+## iOS 0.1.5 统一正式版 · build 67
 
-[更新说明、安装与验证范围](RELEASE_BUILD60.md) · [GitHub Release](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5)
+[更新说明、安装与验证范围](RELEASE_BUILD67.md) · [GitHub Release](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-build67)
 
 ## Android 0.1.5 Beta 5 · versionCode 9
 
@@ -11,6 +11,10 @@
 真机登录、在线同步、真实 NAS 读取与播放仍待验证。
 
 以下为历史版本记录。
+
+## iOS 0.1.5 统一正式版 · build 60
+
+[更新说明、安装与验证范围](RELEASE_BUILD60.md) · [GitHub Release](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5)
 
 ## Android 0.1.5 Beta 4 · versionCode 8
 

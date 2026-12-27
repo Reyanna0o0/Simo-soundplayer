@@ -2,13 +2,13 @@
 
 [简体中文](../../DOWNLOAD.md) · **繁體中文** · [English](../en/DOWNLOAD.md) · [日本語](../ja/DOWNLOAD.md) · [한국어](../ko/DOWNLOAD.md)
 
-**iOS 0.1.5 統一正式版 · build 60**
+**iOS 0.1.5 統一正式版 · build 67**
 
-**[下載 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa)** · [更新說明](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) · [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-source.zip) · [校驗值](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa.sha256)
+**[下載 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa)** · [更新說明](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-build67) · [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-source.zip) · [校驗值](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa.sha256)
 
-IPA 需自行簽署。先備份，再沿用原簽署帳號與 App 識別碼覆蓋更新，請保留舊 App。
+IPA 需自行簽署。沿用原簽署帳號與 App 識別碼覆蓋更新，請保留舊 App。 升級前請匯出完整備份並另行保存。舊版可能無法讀取新版資料庫或備份。
 
-整庫還原會取代目前的資料庫。外部與 NAS 檔案需另行保存，換機後重新連線。兩台實機之間的整庫還原仍待驗證。 更新後請避免直接降級，舊版可能無法讀取新資料。
+整庫還原會取代目前的資料庫。外部與 NAS 檔案需另行保存，換機後重新連線。兩台實機之間的整庫還原仍待驗證。
 
 適用於 **iOS / iPadOS 18 或更新版本**。請在 Windows 或 Mac 電腦上下載，無需登入 GitHub。
 

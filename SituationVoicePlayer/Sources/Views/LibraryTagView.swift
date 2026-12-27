@@ -35,17 +35,27 @@ struct LibraryTagSymbol: View {
 
 struct LibraryTagView: View {
     @EnvironmentObject private var store: LibraryStore
-    @State private var ordering = false
+    enum Filter: Equatable {
+        case library(MediaLibraryKind, String, WorkFilter)
+        case catalog(CatalogScope?, String, Bool)
+    }
+
+    // Keep row offsets tied to the same tags until editing ends. A refresh may
+    // add people mid-drag. The store still validates each move against live IDs.
+    private typealias Entry = (tag: LibraryTag, count: Int)
+    @State private var editingRows: [Entry]?
+    private var ordering: Bool { editingRows != nil }
     @State private var message: String?
     let section: LibrarySection
     let works: [WorkRecord]
     // The local media library continues to count its actual records. Only the
     // catalog passes confirmed version links, scoped separately to each tag.
     var editionGroups: [Int64: UUID] = [:]
+    let filter: Filter
     let onSelect: (LibraryTag) -> Void
     private var scope: DirectoryOrderScope { section == .circles ? .circles : .performers }
 
-    private var entries: [(tag: LibraryTag, count: Int)] {
+    private var entries: [Entry] {
         var counts = [LibraryTag: Int]()
         var editions = [LibraryTag: Set<UUID>]()
         for work in works {
@@ -68,14 +78,16 @@ struct LibraryTagView: View {
     }
 
     var body: some View {
-        let displayed = entries
+        let displayed = editingRows ?? entries
         return List {
             HStack {
                 if !ordering { CatalogTagManagementButton(section: section, works: works) }
                 Spacer()
-                Button(ordering ? L10n.text("完成") : L10n.text("调整顺序")) { ordering.toggle() }
-                    .disabled(displayed.count < 2 && !ordering)
-                    .accessibilityIdentifier("directoryOrderToggle")
+                Button(ordering ? L10n.text("完成") : L10n.text("调整顺序")) {
+                    editingRows = ordering ? nil : displayed
+                }
+                .disabled(displayed.count < 2 && !ordering)
+                .accessibilityIdentifier("directoryOrderToggle")
             }.porcelainPlainRow()
             ForEach(displayed, id: \.tag) { entry in
                 Button { onSelect(entry.tag) } label: {
@@ -95,16 +107,22 @@ struct LibraryTagView: View {
             }
             .onMove { source, destination in
                 let original = displayed.map { $0.tag.orderID }
-                var ids = original
-                ids.move(fromOffsets: source, toOffset: destination)
-                do { try store.orderDirectory(scope, ids: ids, visibleIDs: original) }
-                catch { message = error.localizedDescription }
+                var moved = displayed
+                moved.move(fromOffsets: source, toOffset: destination)
+                do {
+                    try store.orderDirectory(scope, ids: moved.map { $0.tag.orderID }, visibleIDs: original)
+                    if ordering { editingRows = moved }
+                } catch {
+                    editingRows = nil
+                    message = error.localizedDescription
+                }
             }
         }.listStyle(.plain)
             .porcelainListBackground(AppTheme.card)
             .environment(\.editMode, .constant(ordering ? .active : .inactive))
-            .onChange(of: section) { _, _ in ordering = false }
-            .onDisappear { ordering = false }
+            .onChange(of: section) { _, _ in editingRows = nil }
+            .onChange(of: filter) { _, _ in editingRows = nil }
+            .onDisappear { editingRows = nil }
             .alert("调整顺序", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
                 Button("好") { message = nil }
             } message: { Text(message ?? "") }

@@ -22,7 +22,7 @@ enum NetworkPlaybackRuntimeChecks {
               let base = URL(string: CommandLine.arguments[index + 1]),
               ["127.0.0.1", "localhost"].contains(base.host ?? "") else { return }
         protocolName = argument("-networkPlaybackProtocol") ?? "http"
-        guard ["http", "webdav", "smb", "gate"].contains(protocolName),
+        guard ["http", "webdav", "smb", "gate", "resume"].contains(protocolName),
               base.scheme == (protocolName == "smb" ? "smb" : "http") else { return }
         started = true
         let buffer = NetworkAudioPlaybackEngine.configuredForwardBufferSeconds
@@ -31,6 +31,16 @@ enum NetworkPlaybackRuntimeChecks {
             .appendingPathComponent("network-playback-check\(suffix).json")
         record("run-start", player: player, extra: ["measurement": "media-clock-not-acoustic", "fixtureHost": "localhost"])
         guard store.repository != nil else { record("bootstrap-failed", player: player); return }
+        if protocolName == "resume" {
+            for network in [false,true] {
+                do { try await resumeCheck(network:network, base:base, player:player, store:store) }
+                catch { record("resume-failed", player:player,
+                    extra:["step":(error as? Failure)?.step ?? diagnostic(error),"remote":String(network)]) }
+                player.pause(immediately:true)
+            }
+            record("run-complete",player:player)
+            return
+        }
         if protocolName == "gate" {
             do {
                 guard let item = store.works.lazy.compactMap({ work in
@@ -247,6 +257,114 @@ enum NetworkPlaybackRuntimeChecks {
             "subtitleExpected": String(expected), "subtitleActual": String(displayed)])
         guard expected == displayed else { throw Failure(step: "subtitle-clock") }
     }
+
+    /// Use two silent WAV files, served over loopback, and a fresh simulator.
+    /// Capture both the work row and the actual player clock across transitions.
+    private static func resumeCheck(network: Bool, base: URL, player: PlayerController,
+                                    store: LibraryStore) async throws {
+        guard let repo = store.repository else { throw Failure(step:"repository") }
+        let names = ["01.wav","02.wav"]
+        let label = "Resume-" + UUID().uuidString
+        let id: Int64
+        if network {
+            let service = NetworkLibraryService.shared
+            try await service.save(existing:nil,name:label,kind:.webDAV,address:base.absoluteString,
+                                   username:"",password:"",domain:"",allowsHTTP:true,requiresEncryption:false)
+            guard let source = service.sources.first(where: { $0.name == label }) else { throw Failure(step:"source") }
+            id = try await service.importSelection(source:source, paths:try names.map { try ResourcePath($0) },
+                title:label, library:.collection, creatorID:nil, coverAssetPath:nil)
+        } else {
+            let dir = FileManager.default.temporaryDirectory.appendingPathComponent(label)
+            try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
+            let sid = try repo.saveSource(LibrarySource(name:label,rootPath:dir.path))
+            id = try repo.upsertWork(WorkRecord(title:label,folderPath:dir.path,folderRelativePath:"",sourceID:sid))
+            var tracks = [TrackRecord]()
+            for name in names {
+                let (data, response) = try await URLSession.shared.data(from:base.appendingPathComponent(name))
+                guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw Failure(step:"fixture") }
+                let file = dir.appendingPathComponent(name)
+                try data.write(to:file)
+                tracks.append(TrackRecord(workID:id,fileName:name,filePath:file.path,fileType:"wav"))
+            }
+            try repo.replaceTracks(workID:id,tracks:tracks)
+        }
+        store.reload()
+        guard let work = try repo.work(id:id) else { throw Failure(step:"work") }
+        let items = store.queueItems(for:work)
+        guard items.count == 2, items.allSatisfy({ $0.isNetworkAudio == network }) else { throw Failure(step:"queue") }
+        try repo.savePlaybackPosition(workID:id,trackID:items[0].trackID,positionMS:24_000,countAsPlay:false)
+        store.reload()
+        func ready(_ index:Int) async throws {
+            try await wait("ready", player:player,timeout:16) {
+                player.currentItem?.trackID == items[index].trackID && player.durationMS > 0 &&
+                    !player.isLoadingMedia && !player.isWaitingForNetwork && player.positionMS > 0
+            }
+        }
+        func verify(_ name:String,_ expected:Int, saved:Bool = false) throws {
+            let row = try repo.work(id:id)
+            let measured = saved ? row?.lastPlayedPositionMS ?? -1 : player.positionMS
+            let ok = abs(measured - expected) < 1_500 && (!saved || row?.lastPlayedTrackID == player.currentItem?.trackID)
+            record(ok ? "resume-ok" : "resume-mismatch", player:player,
+                   extra:["case":name,"expected":String(expected),"actual":String(measured)])
+        }
+        player.play(items:items)
+        try await ready(0)
+        try verify("startup",24_000)
+        player.seek(to:44_000)
+        try await wait("seek-A",player:player,timeout:8) { player.positionMS >= 44_000 }
+        player.next()
+        try await ready(1)
+        player.seek(to:28_000)
+        try await wait("seek-B",player:player,timeout:8) { player.positionMS >= 28_000 }
+        player.pause(immediately:true)
+        try verify("pause-B",28_000,saved:true)
+        player.previous()
+        try await ready(0)
+        try verify("previous-A",44_000)
+        player.jump(toItemIndex:1)
+        try await ready(1)
+        try verify("jump-B",28_000)
+        player.pause(immediately:true)
+        player.seek(to:58_000)
+        try await wait("paused-seek",player:player,timeout:8) { player.positionMS >= 57_900 }
+        try verify("paused-seek",58_000,saved:true)
+        player.resume()
+        player.seek(to:35_000)
+        player.seek(to:19_000)
+        player.pause(immediately:true)
+        try verify("immediate-pause",19_000,saved:true)
+        player.resume()
+        try await wait("resume-pending",player:player,timeout:8) { !player.isWaitingForNetwork && player.positionMS > 0 }
+        try verify("resume-after-pause",19_000)
+        player.seek(to:68_000)
+        player.previous()
+        try await ready(0)
+        player.next()
+        try await ready(1)
+        try verify("seek-switch",68_000)
+        player.seek(to:0)
+        player.pause(immediately:true)
+        try await wait("return-zero",player:player,timeout:8) { player.positionMS < 1_000 }
+        try verify("return-zero",0,saved:true)
+        player.play(items:items,startingAt:1)
+        try await ready(1)
+        try verify("restart-at-zero",0)
+        player.seek(to:32_000)
+        try await wait("background",player:player,timeout:8) { player.positionMS >= 31_950 && !player.isWaitingForNetwork }
+        player.checkpointBeforeBackground()
+        try verify("background",32_000,saved:true)
+        player.play(items:items, startingAt:0)
+        try await ready(0)
+        try verify("new-queue",44_000)
+        player.seek(to:95_000)
+        player.jump(toItemIndex:1)
+        try await ready(1)
+        try verify("other-unaffected",32_000)
+        player.previous()
+        try await ready(0)
+        try verify("skip-near-end",0)
+    }
+
 
     private static func localCheck(base: URL, player: PlayerController, store: LibraryStore) async throws {
         try await control(base, offline: false)

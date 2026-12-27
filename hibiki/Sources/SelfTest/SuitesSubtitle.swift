@@ -43,6 +43,25 @@ func runSubtitleSuites(_ h: Harness) {
             h.expectEqual(matches.first?.languageHint, "zh", "语言")
         }
 
+        h.test("同名的两套音轨优先用本目录的完整文件名字幕") {
+            let tracks = ["WAV SE有/01 同名.wav", "WAV SE無/01 同名.wav", "MP3/01 同名.mp3"]
+            let paths = tracks.map { $0 + ".vtt" } + ["WAV SE有/01 同名.vtt", "字幕/01 同名.vtt"]
+            let plan = SubtitleSidecarFinder.importMatches(audioPaths: tracks, subtitlePaths: paths,
+                                                           selectedAudioPaths: Set(tracks))
+            h.expectEqual(tracks.compactMap { plan[$0]?.path }, tracks.map { $0 + ".vtt" })
+            let ambiguous = SubtitleSidecarFinder.importMatches(audioPaths: tracks, subtitlePaths: ["字幕/01 同名.vtt"])
+            h.expect(ambiguous.isEmpty, "同名跨版本不猜")
+        }
+        h.test("保留语言后缀的字幕匹配和双语合并") {
+            let track = "本篇/01 Demo.wav"
+            let paths = [track + ".zh-Hans.VTT", track + ".ja-JP.vtt"]
+            let plan = SubtitleSidecarFinder.importMatches(audioPaths: [track], subtitlePaths: paths)
+            guard let selected = plan[track] else { h.expect(false, "没有配对"); return }
+            let pair = SubtitleSidecarFinder.importPair(for: selected, subtitlePaths: paths)
+            h.expectEqual(pair.primary.path, paths[1])
+            h.expectEqual(pair.secondary?.path, paths[0])
+        }
+
         h.test("真实多轨双扩展名，不依赖唯一剩余兜底") {
             let tracks = ["/w/WAV/01_本編.wav", "/w/WAV/02_特典.mp3", "/w/WAV/03_別編.mp3"]
             let matches = SubtitleSidecarFinder.importMatches(audioPaths: tracks, subtitlePaths: [

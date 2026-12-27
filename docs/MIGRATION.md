@@ -1,10 +1,10 @@
 # 换机、数据保留与无法启动排查
 
-**iOS 0.1.5 · build 60**　本地播放、NAS 与作品目录合并到同一个 App。可以按来源查看收藏，按文件夹折叠分组，在作品内浏览插图、台本和翻译。 整库恢复会替换当前库。外部和 NAS 文件请单独保存，换机后重新连接。两台真机间的整库恢复仍待验证。 [下载与更新](INSTALL.md)
+**iOS 0.1.5 · build 67**　升级前请导出整库备份并另存。旧版可能无法读取新版资料库或备份。 整库恢复会替换当前库。外部和 NAS 文件请单独保存，换机后重新连接。两台真机间的整库恢复仍待验证。 [下载与更新](INSTALL.md)
 
 ## 换机流程
 
-1. **保留旧机 App 和资料。** 使用原有签名身份、安装工具和 App 标识，覆盖更新旧机到 0.1.5（build 60）；不要先卸载。如果安装后出现第二个 App，先核对身份和标识，不要删除原 App。
+1. **保留旧机 App 和资料。** 使用原有签名身份、安装工具和 App 标识，覆盖更新旧机到 0.1.5（build 67）；不要先卸载。如果安装后出现第二个 App，先核对身份和标识，不要删除原 App。
 2. **在旧机导出。** 打开设置 → 整库备份与恢复 → 导出整库备份，等待完成。再把 `.simobackup` 文件保存或复制到电脑等旧机以外、且新机可读取的位置；只把备份留在旧机内不算完成这一步。
 3. **安装新机版本。** 为新机签名安装同一正式版或明确兼容的更新版本。如果新机已有独有资料，先另行导出并保存一份备份。恢复会整库替换，不会合并新旧两套资料。
 4. **选择备份并校验。** 在新机的整库备份与恢复页面选择旧机备份，等待校验；确认替换后，按页面提示关闭并重新打开 App。为迁移同一套作品无需再手动导入媒体，避免产生重复记录。
@@ -15,7 +15,7 @@
 
 ### 繁體中文
 
-**iOS 0.1.5 · build 60**　本機播放、NAS 與作品目錄整合到同一個 App。可依來源查看收藏、收合資料夾群組，在作品中瀏覽插圖、腳本與翻譯。 整庫還原會取代目前的資料庫。外部與 NAS 檔案需另行保存，換機後重新連線。兩台實機之間的整庫還原仍待驗證。
+**iOS 0.1.5 · build 67**　升級前請匯出完整備份並另行保存。舊版可能無法讀取新版資料庫或備份。 整庫還原會取代目前的資料庫。外部與 NAS 檔案需另行保存，換機後重新連線。兩台實機之間的整庫還原仍待驗證。
 
 1. 保留舊機 App，沿用原簽名身分、工具及 App 識別碼覆蓋更新到 0.1.5，不要先解除安裝。
 2. 在舊機「設定 → 整庫備份與恢復」匯出 `.simobackup`，並存到電腦等舊機以外、且新機可讀取的位置。
@@ -25,7 +25,7 @@
 
 ### English
 
-**iOS 0.1.5 · build 60**　Local playback, NAS and the catalog now share one app. Browse by source, collapse folder groups and open artwork, scripts and translations within a work. Restore replaces your entire library. Keep external and NAS files separately and reconnect them after migration. A full restore between two physical devices remains unverified.
+**iOS 0.1.5 · build 67**　Export a full backup and keep a separate copy before updating. Older versions may be unable to open the new library or its backups. Restore replaces your entire library. Keep external and NAS files separately and reconnect them after migration. A full restore between two physical devices remains unverified.
 
 1. Keep the old app installed. Update it in place to 0.1.5 using the original signing identity, tool and app identifier; do not uninstall first.
 2. On the old phone, export a `.simobackup` from Settings → full-library backup and restore. Save or copy it off that phone to a computer or another location the new phone can read.
@@ -35,7 +35,7 @@
 
 ### 日本語
 
-**iOS 0.1.5 · build 60**　ローカル再生、NAS、作品カタログが一つのアプリになりました。保存先ごとの表示、フォルダ単位の折りたたみ、作品内のイラスト・台本・翻訳の閲覧に対応します。 復元するとライブラリ全体が置き換わります。外部・NAS ファイルは別途保管し、移行後に再接続してください。実機間の全体復元は未検証です。
+**iOS 0.1.5 · build 67**　更新前にライブラリ全体のバックアップを書き出し、別の場所に保管してください。旧版では更新後のライブラリやバックアップを読み込めない場合があります。 復元するとライブラリ全体が置き換わります。外部・NAS ファイルは別途保管し、移行後に再接続してください。実機間の全体復元は未検証です。
 
 1. 旧端末の App を残し、従来の署名 ID・ツール・App 識別子で0.1.5 を上書き更新します。先にアンインストールしないでください。
 2. 旧端末の「設定 → ライブラリ全体のバックアップと復元」から `.simobackup` を書き出し、パソコンなど旧端末以外で新端末から読める場所に保存します。
@@ -45,7 +45,7 @@
 
 ### 한국어
 
-**iOS 0.1.5 · build 60**　로컬 재생, NAS, 작품 목록을 한 앱에서 이용할 수 있습니다. 저장 위치별로 작품을 보고 폴더 그룹을 접거나 작품 안에서 삽화와 대본, 번역을 열 수 있습니다. 복원하면 현재 보관함 전체가 교체됩니다. 외부 및 NAS 파일은 별도 보관하고 이전 후 다시 연결하세요. 실제 기기 두 대 사이의 전체 복원은 아직 검증하지 않았습니다.
+**iOS 0.1.5 · build 67**　업데이트 전에 보관함 전체를 백업하고 사본을 따로 보관하세요. 이전 버전에서는 새 보관함이나 백업을 읽지 못할 수 있습니다. 복원하면 현재 보관함 전체가 교체됩니다. 외부 및 NAS 파일은 별도 보관하고 이전 후 다시 연결하세요. 실제 기기 두 대 사이의 전체 복원은 아직 검증하지 않았습니다.
 
 1. 기존 앱을 유지하고 원래 서명 계정, 도구, 앱 식별자로 0.1.5를 덮어써 업데이트하세요. 먼저 삭제하지 마세요.
 2. 기존 휴대폰의 ‘설정 → 전체 라이브러리 백업 및 복원’에서 `.simobackup`을 내보내고, 컴퓨터 등 기존 휴대폰 밖이면서 새 휴대폰에서 읽을 수 있는 곳에 저장하세요.

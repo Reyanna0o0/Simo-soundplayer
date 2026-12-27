@@ -141,6 +141,27 @@ func runPlaylistOrderingSuites(_ h: Harness) {
             h.expectEqual(again.resolved(["A", "B"], scope: .circles), ["B", "A"], "社团保存")
             h.expectEqual(again.resolved(["A", "B"], scope: .performers), ["A", "B"], "声优不受影响")
         }
+        check("声优调整期间同步新增姓名，保留隐藏位置，重开后仍可继续移动") {
+            let suite = "simo.order.tests." + UUID().uuidString
+            let defaults = UserDefaults(suiteName: suite)!
+            defer { defaults.removePersistentDomain(forName: suite) }
+            let prefs = DirectoryOrderPreferences(defaults: defaults)
+            let visible = NaturalSort.sorted(["name:三上", "name:一花"])
+            let all = NaturalSort.sorted(["name:丁子", "name:三上", "name:一花", "name:A"])
+            let moved = Array(visible.reversed())
+            let expected = ["name:A", "name:三上", "name:丁子", "name:一花"]
+            let result = try prefs.reorder(moved, visibleIDs: visible, allIDs: all, scope: .performers)
+            h.expectEqual(result, expected, "新声优和筛选外的声优均不丢失")
+            let reopened = DirectoryOrderPreferences(defaults: UserDefaults(suiteName: suite)!)
+            h.expectEqual(reopened.resolved(all, scope: .performers), expected, "重开后保留调整")
+            do {
+                try reopened.reorder(visible, visibleIDs: moved, allIDs: all.filter { $0 != "name:三上" }, scope: .performers)
+                h.expect(false, "已移除的声优不可写入")
+            } catch DirectoryOrderError.staleOrder {}
+            h.expectEqual(reopened.resolved(all, scope: .performers), expected, "过期操作不覆盖原顺序")
+            let restored = try reopened.reorder(visible, visibleIDs: moved, allIDs: all, scope: .performers)
+            h.expectEqual(restored, all, "能在上次调整的基础上再次移动")
+        }
         check("筛选时只替换可见位置，过期或重复顺序不覆盖已保存内容") {
             let suite = "simo.order.tests." + UUID().uuidString
             let defaults = UserDefaults(suiteName: suite)!

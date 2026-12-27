@@ -17,6 +17,7 @@ struct CollectionWorkListRow: View {
         HStack(spacing: 12) {
             CoverImageView(path: work.resolvedCoverPath ?? work.coverPath, officialURL: work.dlsiteCoverURL)
                 .frame(width: 80, height: 60)
+                .overlay(alignment:.topLeading) { NASUpdateBadge(notice:store.nasUpdates[work.id]) }
                 .overlay(alignment: .topTrailing) {
                     WorkFileLinkBadge(work: work, store: store).padding(4)
                 }

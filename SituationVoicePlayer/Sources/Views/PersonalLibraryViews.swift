@@ -34,6 +34,7 @@ struct PersonalWorkRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
+                if let notice = store.nasUpdates[work.id] { NASUpdateBadge(notice:notice) }
                 CreatorAvatarView(path: creator.flatMap { store.creatorAvatarPath($0) },
                                   name: creator?.name ?? L10n.text("待填写"), size: 34)
                 Text(creator?.name ?? L10n.text("创作者待填写"))

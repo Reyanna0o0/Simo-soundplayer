@@ -33,7 +33,7 @@ public enum SubtitleSidecarFinder {
 
     /// 支持的"语言后缀"（出现在字幕扩展名之前）
     static let languageHints: Set<String> = [
-        "ja", "jp", "jpn", "zh", "cn", "chs", "cht", "zh-cn", "zh-tw",
+        "ja", "jp", "jpn", "ja-jp", "zh", "cn", "chs", "cht", "zh-cn", "zh-tw", "zh-hans", "zh-hant",
         "en", "eng", "ko", "kor", "yue"
     ]
 
@@ -145,7 +145,8 @@ public enum SubtitleSidecarFinder {
                         confidence = localExact.isEmpty ? 0.95 : 0.96
                     } else {
                         owners = named.count == 1 ? named : []
-                        confidence = localExact.isEmpty ? 0.98 : 1
+                        let formatSpecific = named.count == 1 && name(named[0]).lowercased() == base.lowercased()
+                        confidence = localExact.isEmpty ? 0.98 : (formatSpecific ? 1 : 0.99)
                     }
                 } else if let best = local.map({ $0.match.confidence }).max() {
                     let closest = local.filter { $0.match.confidence == best }
@@ -285,8 +286,8 @@ public enum SubtitleSidecarFinder {
 
     private static func languageIdentity(_ language: String) -> String {
         switch language.lowercased() {
-        case "ja", "jp", "jpn": return "ja"
-        case "zh", "cn", "chs", "cht", "zh-cn", "zh-tw": return "zh"
+        case "ja", "jp", "jpn", "ja-jp": return "ja"
+        case "zh", "cn", "chs", "cht", "zh-cn", "zh-tw", "zh-hans", "zh-hant": return "zh"
         case "en", "eng": return "en"
         case "ko", "kor": return "ko"
         default: return language.lowercased()

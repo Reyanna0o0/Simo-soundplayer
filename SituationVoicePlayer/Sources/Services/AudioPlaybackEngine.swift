@@ -21,6 +21,7 @@ final class AudioPlaybackEngine {
         case fileNotReadable(String)
         case audioNotDecodable(String)
         case engineStartFailed(String)
+        case missingPlaybackSource
 
         var errorDescription: String? {
             switch self {
@@ -30,6 +31,8 @@ final class AudioPlaybackEngine {
                 return InterfaceLocalization.text("无法打开「\((path as NSString).lastPathComponent)」，请确认文件已下载且原文件夹仍可访问。")
             case .audioNotDecodable(let path):
                 return InterfaceLocalization.text("无法解码「\((path as NSString).lastPathComponent)」的音频内容，请尝试同曲目的其他版本。")
+            case .missingPlaybackSource:
+                return InterfaceLocalization.text("音频播放已停滞，已保留当前位置，请点播放重试。")
             case .engineStartFailed(let message):
                 return InterfaceLocalization.text("音频引擎启动失败：\(message)")
             }
@@ -192,7 +195,7 @@ final class AudioPlaybackEngine {
                 throw error
             }
         }
-        guard let file else { return }
+        guard let file else { throw EngineError.missingPlaybackSource }
         try startEngineIfNeeded()
         seek(toMilliseconds: startMS, playing: false)
         if let endMS {

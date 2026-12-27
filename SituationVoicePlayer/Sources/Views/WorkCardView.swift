@@ -52,6 +52,7 @@ struct WorkCardView: View {
                     .padding(6)
             }
         }
+        .overlay(alignment:.topLeading) { NASUpdateBadge(notice:store.nasUpdates[work.id]) }
         .overlay(alignment: .topTrailing) {
             WorkFileLinkBadge(work: work, store: store).padding(6)
         }

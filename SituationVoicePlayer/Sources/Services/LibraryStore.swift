@@ -158,7 +158,10 @@ final class LibraryStore: ObservableObject {
     @Published private(set) var scriptImportSummary = ""
     let removedAttachmentIDs = PassthroughSubject<Set<Int64>, Never>()
     let removedTrackIDs = PassthroughSubject<Set<Int64>, Never>()
+    @Published var nasUpdates: [Int64: NASUpdateNotice] = [:]
+    @Published var updatingNASWorks = false
     let importedSubtitleTracks = PassthroughSubject<Set<Int64>, Never>()
+    private var nasSubtitleImports: [Int64: Task<Void, Never>] = [:]
     let relinkedTrackPaths = PassthroughSubject<[Int64: String], Never>()
     let replacedAudioSources = PassthroughSubject<[Int64: PlaybackQueueItem], Never>()
     let renamedPersonalAudio = PassthroughSubject<(workID: Int64, trackID: Int64, title: String), Never>()
@@ -228,6 +231,7 @@ final class LibraryStore: ObservableObject {
             self.playlist = playlist
             self.repository = repo
             try NetworkLibraryService.shared.attach(repository: repo)
+            NASCatalog.shared.updateStore = self
             observeCatalogSources()
             reload()
             // Old single excerpts can be recovered only while their source and
@@ -299,6 +303,7 @@ final class LibraryStore: ObservableObject {
             playlistGroups = try playlist?.groups() ?? []
             playlistEntries = try playlist?.entries() ?? []
             sources = try repository.sources(includeDisabled: true)
+            restoreNASNotices()
             try refreshIndividualFileLinks()
             rebuildRootCache()
             favoriteGroups = try playlist?.collections(.favorites) ?? []
@@ -670,9 +675,16 @@ final class LibraryStore: ObservableObject {
         return decorate(original).resolvedCoverPath
     }
 
-    func savePlaybackPosition(workID: Int64, trackID: Int64, positionMS: Int, durationMS: Int) {
+    func savePlaybackPosition(workID: Int64, trackID: Int64, positionMS: Int, durationMS: Int, fromSeek: Bool = false) {
         guard let repository else { return }
-        try? repository.savePlaybackPosition(workID: workID, trackID: trackID, positionMS: positionMS, countAsPlay: false)
+        do {
+            try repository.savePlaybackPosition(workID: workID, trackID: trackID, positionMS: positionMS, countAsPlay: false)
+        } catch {
+            DebugLog.write("音轨位置保存失败：\(error.localizedDescription)")
+            return
+        }
+        // A seek is a resume destination, not evidence the user listened to the end.
+        guard !fromSeek else { return }
         if ResumePolicy.shouldMarkListened(positionMS: positionMS, durationMS: durationMS) {
             try? repository.setListened(true, workID: workID)
         }
@@ -1347,6 +1359,27 @@ final class LibraryStore: ObservableObject {
         }
     }
 
+    func loadNASSubtitles(for work: WorkRecord, trackID: Int64, refresh: Bool) async throws {
+        _ = try await matchNASSubtitles(for: work, only: trackID, listSiblings: refresh)
+    }
+
+    /// Subtitle availability is independent of whether the audio import committed.
+    /// Run off the import sheet so dismissing it cannot abort the new work.
+    @discardableResult
+    func prepareNASSubtitles(workID: Int64) -> Task<Void, Never> {
+        if let pending = nasSubtitleImports[workID] { return pending }
+        let task = Task(priority: .utility) { [weak self] in
+            guard let self else { return }
+            defer { self.nasSubtitleImports[workID] = nil }
+            guard let work = try? self.work(id: workID) else { return }
+            do { _ = try await self.matchNASSubtitles(for: work) }
+            catch is CancellationError { }
+            catch { DebugLog.write("网络字幕暂未配对，可在作品内重试。") }
+        }
+        nasSubtitleImports[workID] = task
+        return task
+    }
+
     /// 从当前作品已获授权的目录重新取台本，不重新登记作品和音频。
     func rematchScripts(for work: WorkRecord) async throws -> WorkPDFMatchReport {
         guard let repository, let subtitleRepository else { throw LibraryEditingError.unavailable }
@@ -1436,7 +1469,8 @@ final class LibraryStore: ObservableObject {
                   try repository.attachmentRecords(workID: work.id).filter({ $0.attachment.kind == .pdf || $0.attachment.kind == .text }) == records,
                   self.tracks(for: current).map(\.id) == tracks.map(\.id) else { throw CancellationError() }
         }
-        let report = WorkPDFMatchReport(matchedCount: result.trackIDs.count, files: records.map { record in
+        let timed = remote ? try await matchNASSubtitles(for: work) : NASSubtitleResult()
+        let report = WorkPDFMatchReport(matchedCount: result.trackIDs.union(timed.matched).count, files: records.map { record in
             let path = inputs[record.id]?.relativePath
             let count = path.flatMap { result.savedCounts[$0] } ?? 0
             let note = path.flatMap { result.reasons[$0] }
@@ -1447,7 +1481,7 @@ final class LibraryStore: ObservableObject {
                 detail = issues[record.id] ?? note ?? InterfaceLocalization.text("无法读取这份文档，请检查原文件和来源连接。")
             }
             return WorkPDFMatchReport.File(record: record, detail: detail)
-        })
+        }, subtitleCount: timed.discovered.count, attachedCount: timed.attached.intersection(timed.discovered).count)
         DebugLog.write("重新匹配「\(work.title)」：\(report.summary)")
         return report
     }
@@ -1736,6 +1770,7 @@ extension LibraryStore {
             .debounce(for: .milliseconds(40), scheduler: RunLoop.main)
             .sink { [weak self] _ in
                 guard let self, self.repository != nil else { return }
+                self.restoreNASNotices()
                 self.rebuildCatalog()
                 self.updateDisplayedCatalogNames()
                 self.contentRevision &+= 1
@@ -1826,13 +1861,14 @@ extension LibraryStore {
         }
         do {
             try Task.checkCancellation()
-            _ = try await NetworkLibraryService.shared.importSelection(source:source, paths:folder.paths,
+            let workID = try await NetworkLibraryService.shared.importSelection(source:source, paths:folder.paths,
                 title:item.work.title,library:.collection,creatorID:nil,coverAssetPath:cover,indexedFolder:folder,mainVersion:mainVersion) { [weak self] repo,id in
                 guard let self, DLsiteAccount.shared.accountKey == account, index.source(for:folder) == source,
                       index.works.contains(folder), self.catalog.byKey[key]?.joined == false,
                       self.catalog.byKey[key]?.purchase == item.purchase else { throw CatalogError.stale }
                 try repo.linkCatalogWork(id,edition:item.productKey,imported:true,circle:item.work.circleName, actors:item.work.seiyuuNames)
             }
+            prepareNASSubtitles(workID: workID)
         } catch {
             if let cover { WorkAssetImporter.remove(cover) }
             throw error

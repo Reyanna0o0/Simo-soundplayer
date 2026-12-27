@@ -19,11 +19,13 @@
 
 ## 下载版本
 
-**iOS 0.1.5 统一正式版 · build 60**
+**iOS 0.1.5 统一正式版 · build 67**
 
-**[下载 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa)** · [更新说明](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) · [源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-source.zip) · [校验值](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa.sha256)
+**[下载 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa)** · [更新说明](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-build67) · [源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-source.zip) · [校验值](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa.sha256)
 
-本地播放、NAS 与作品目录合并到同一个 App。可以按来源查看收藏，按文件夹折叠分组，在作品内浏览插图、台本和翻译。 [新版使用指南](docs/RELEASE_BUILD60.md)
+本地和 NAS 都能逐轨续播，暂停时拖动也会保存进度。完整刷新 NAS 后，可预览新增音轨、特典和字幕，再单部或批量更新。 [更新指南](docs/RELEASE_BUILD67.md)
+
+**升级前请导出整库备份并另存。旧版可能无法读取新版资料库或备份。**
 
 ### Android 0.1.5 Beta 5
 
@@ -206,4 +208,4 @@ iOS / iPadOS 正式版和 Android 测试版均可下载。可在 **Watch → Cus
 ---
 
 <p align="center"><strong>把喜欢的声音，收进厮磨。</strong></p>
-<p align="center"><a href="https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa">下载 IPA</a> · <a href="docs/INSTALL.md">查看安装教程</a> · <a href="https://github.com/Reyanna0o0/Simo-soundplayer">在 GitHub 收藏项目</a></p>
+<p align="center"><a href="https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa">下载 IPA</a> · <a href="docs/INSTALL.md">查看安装教程</a> · <a href="https://github.com/Reyanna0o0/Simo-soundplayer">在 GitHub 收藏项目</a></p>

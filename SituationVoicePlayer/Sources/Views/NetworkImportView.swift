@@ -126,7 +126,8 @@ struct NetworkImportView: View {
                 wholeFolder=NASIndexedWork(id:UUID().uuidString,sourceID:source.id,revision:source.revision,
                     folder:root,title:name,rjCode:FolderNameParser.rjCode(from:name),paths:listing.audio,
                     coverPath:listing.cover,unsupportedCount:listing.unsupportedCount,folderRevision:listing.revision,
-                    trackCheck:listing.audio.isEmpty ? .empty : nil,otherFiles:listing.otherFiles)
+                    trackCheck:listing.audio.isEmpty ? .empty : nil,otherFiles:listing.otherFiles,
+                    attachmentRevisions:listing.attachmentRevisions)
                 showImport=true
             } catch { if !Task.isCancelled { message=NetworkLibraryService.message(for:error) } }
         }
@@ -274,12 +275,14 @@ private struct NetworkImportDetails: View {
         busy = true
         task = Task {
             do {
-                _ = try await NetworkLibraryService.shared.importSelection(source: source, paths: paths,
+                let workID = try await NetworkLibraryService.shared.importSelection(source: source, paths: paths,
                     title: title, library: library, creatorID: creatorID,
                     coverAssetPath: library == .collection ? cover : nil, indexedFolder:folder,manualFolder:true,mainVersion:selectedVersion)
                 if library == .personal { discardCover() }
                 committed = true
-                store.reload(); onImported(library); dismiss()
+                store.reload()
+                store.prepareNASSubtitles(workID: workID)
+                onImported(library); dismiss()
             } catch { if !Task.isCancelled { message = NetworkLibraryService.message(for: error) } }
             busy = false
         }

@@ -161,15 +161,16 @@ public final class SubtitleRepository {
         fileName: String,
         activateOverTimedSubtitles: Bool = false,
         automatically: Bool = false,
+        keepImportedHistory: Bool = false,
         durationsMS: [Int64: Int] = [:]
     ) throws -> Int {
         try importSections(assignments, fileName: fileName, automatically: automatically,
                            activateTargets: activateOverTimedSubtitles ? Set(assignments.compactMap(\.trackID)) : [],
-                           durationsMS: durationsMS)
+                           durationsMS: durationsMS, keepImportedHistory: keepImportedHistory)
     }
 
     private func importSections(_ assignments: [ScriptImportAssignment], fileName: String, automatically: Bool,
-                                activateTargets: Set<Int64>, durationsMS: [Int64: Int], legacyNames: Set<String> = []) throws -> Int {
+                                activateTargets: Set<Int64>, durationsMS: [Int64: Int], legacyNames: Set<String> = [], keepImportedHistory: Bool = false) throws -> Int {
         let selected = assignments.filter { $0.trackID != nil }
         guard !selected.isEmpty else { throw ScriptImportFailure.noSelection }
         let ids = selected.compactMap(\.trackID)
@@ -192,6 +193,25 @@ public final class SubtitleRepository {
                     for prior in existing where prior.kind == .script && prior.label == automaticLabel {
                         guard let baseline = try versions(subtitleTrackID: prior.id).first,
                               [Self.automaticScriptNote, Self.printedScriptNote, Self.completeScriptNote].contains(baseline.note) else { continue }
+                        if keepImportedHistory {
+                            let versions = try self.versions(subtitleTrackID: prior.id)
+                            guard let last = versions.last else { continue assignmentsLoop }
+                            if try self.cues(versionID: last.id).elementsEqual(cues, by: Self.sameImportedCue) {
+                                continue assignmentsLoop
+                            }
+                            let incoming = automaticLabel + " · NAS"
+                            if versions.allSatisfy({ Self.isAutomaticScript($0.note) && !$0.isPinned }) {
+                                _ = try insertVersion(subtitleTrackID: prior.id, note: note, isBaseline: false, cues: cues)
+                            } else if let alternate = existing.last(where: { $0.label == incoming && $0.kind == .script }),
+                                      let version = alternate.latestVersionID,
+                                      try self.cues(versionID: version).elementsEqual(cues, by: Self.sameImportedCue) {
+                                continue assignmentsLoop
+                            } else {
+                                try createTrack(trackID: trackID, kind: .script, language: nil, label: incoming,
+                                                cues: cues, note: note, activate: false)
+                            }
+                            continue assignmentsLoop
+                        }
                         // 只更新未经过手改的自动底稿。重复扫描不增加字幕来源或版本。
                         if prior.versionCount == 1 && !baseline.isPinned {
                             let old = try self.cues(versionID: baseline.id)
@@ -235,6 +255,42 @@ public final class SubtitleRepository {
     private static let automaticScriptNote = "从作品 PDF 自动识别 · 尚未设置时间"
     private static let printedScriptNote = "从作品 PDF 初步对齐 · 采用印刷起点，结束待校准"
     private static let completeScriptNote = "从作品 PDF 导入 · 采用完整印刷时间"
+
+    private static func isAutomaticScript(_ note: String) -> Bool {
+        [automaticScriptNote, printedScriptNote, completeScriptNote].contains(note)
+    }
+
+    /// Keep prior texts and timecodes. A restored, edited or pinned source
+    /// keeps its identity and selection. New content gets its own inactive source.
+    @discardableResult
+    public func saveNetworkSubtitle(trackID: Int64, previousID: Int64?, label: String,
+                                    language: String?, cues: [SubtitleCue]) throws -> Int64 {
+        try db.transaction {
+            guard cues.contains(where: { $0.hasTiming && !$0.text.isEmpty }) else {
+                throw LibraryEditingError.unavailable
+            }
+            let sources = try tracks(forTrackID: trackID)
+            let note = "NAS 字幕更新"
+            if let id = previousID {
+                guard let row = sources.first(where: { $0.id == id && $0.kind == .sidecar }),
+                      let version = row.latestVersionID else { throw CatalogError.stale }
+                if try self.cues(versionID: version).elementsEqual(cues, by: Self.sameImportedCue) { return id }
+                let history = try versions(subtitleTrackID: id)
+                if history.allSatisfy({ !$0.isPinned && ($0.note == note || $0.note == "导入作品时自动配对") }) {
+                    _ = try insertVersion(subtitleTrackID: id, note: note, isBaseline: false, cues: cues)
+                    return id
+                }
+            }
+            let suffix = sources.contains(where: { $0.label == label }) ? " · NAS" : ""
+            var activate = previousID == nil && shouldActivateNewSidecar(alongside: sources)
+            if activate, let selected = sources.first(where: \.isActive),
+               try versions(subtitleTrackID: selected.id).contains(where: \.isPinned) {
+                activate = false
+            }
+            return try createTrack(trackID: trackID, kind: .sidecar, language: language, label: label + suffix,
+                                   cues: cues, note: note, activate: activate).track
+        }
+    }
 
     private static func sameImportedCue(_ left: SubtitleCue, _ right: SubtitleCue) -> Bool {
         left.text == right.text && left.speaker == right.speaker && left.translatedText == right.translatedText

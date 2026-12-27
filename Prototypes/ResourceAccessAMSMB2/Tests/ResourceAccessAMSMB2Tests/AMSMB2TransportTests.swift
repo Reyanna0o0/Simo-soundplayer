@@ -26,6 +26,10 @@ final class AMSMB2TransportTests: XCTestCase {
         XCTAssertThrowsError(try AMSMB2Transport(operationTimeout: 0))
         XCTAssertThrowsError(try AMSMB2Transport(operationTimeout: .infinity))
         XCTAssertThrowsError(try AMSMB2Transport(operationTimeout: 121))
+        for invalid in [0.0, -1.0, 26.0, .infinity, .nan] {
+            XCTAssertThrowsError(try AMSMB2Transport(operationTimeout: 25, connectedReadTimeout: invalid))
+        }
+        XCTAssertEqual(try AMSMB2Transport(operationTimeout: 25, connectedReadTimeout: 4).operationTimeout, 25)
         XCTAssertEqual(try AMSMB2Transport(operationTimeout: 3).operationTimeout, 3)
     }
     func testSDKMetadataMappingDoesNotInventHashOrETag() throws {

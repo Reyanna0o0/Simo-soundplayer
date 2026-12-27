@@ -105,6 +105,9 @@ extension LibraryRepository {
                            [.integer(byteCount), modifiedAt.map { SQLValue($0) } ?? .null, .integer(trackID)])
             try db.execute("UPDATE work SET last_played_position = 0 WHERE id = ? AND last_played_track_id = ?",
                            [.integer(workID), .integer(trackID)])
+            // A replacement must forget this track even when a sibling was
+            // played more recently. Verified relocations never come here.
+            try db.execute("DELETE FROM audio_playback_position WHERE track_id = ?", [.integer(trackID)])
         }
     }
 }

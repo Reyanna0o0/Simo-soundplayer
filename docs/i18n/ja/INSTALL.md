@@ -4,11 +4,11 @@
 
 [简体中文](../../INSTALL.md) · [繁體中文](../zh-Hant/INSTALL.md) · [English](../en/INSTALL.md) · **日本語** · [한국어](../ko/INSTALL.md)
 
-**iOS 0.1.5 正式版 · build 60**
+**iOS 0.1.5 正式版 · build 67**
 
-**[IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa)** · [更新内容](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) · [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-source.zip) · [チェックサム](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa.sha256)
+**[IPA をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa)** · [更新内容](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-build67) · [ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-source.zip) · [チェックサム](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa.sha256)
 
-IPA は自己署名が必要です。バックアップを取り、アプリを削除せずに同じ署名アカウントとアプリ ID で上書き更新してください。
+IPA は自己署名が必要です。アプリを削除せずに同じ署名アカウントとアプリ ID で上書き更新してください。 更新前にライブラリ全体のバックアップを書き出し、別の場所に保管してください。旧版では更新後のライブラリやバックアップを読み込めない場合があります。
 
 復元するとライブラリ全体が置き換わります。外部・NAS ファイルは別途保管し、移行後に再接続してください。実機間の全体復元は未検証です。
 
@@ -78,7 +78,7 @@ Apple Account へのサインインは署名ツール上で行います。Simo �
 Mac：
 
 ```bash
-shasum -a 256 -c simo-0.1.5-build60-unsigned.ipa.sha256
+shasum -a 256 -c simo-0.1.5-build67-unsigned.ipa.sha256
 ```
 
 `OK` なら一致しています。`FAILED` の場合は、同じリリースから両方のファイルを取得し直してください。
@@ -86,7 +86,7 @@ shasum -a 256 -c simo-0.1.5-build60-unsigned.ipa.sha256
 Windows PowerShell：
 
 ```powershell
-Get-FileHash .\simo-0.1.5-build60-unsigned.ipa -Algorithm SHA256
+Get-FileHash .\simo-0.1.5-build67-unsigned.ipa -Algorithm SHA256
 ```
 
 `.sha256` をテキストエディタで開き、先頭の文字列を `Hash` と比較します。英字の大文字・小文字以外は完全に一致する必要があります。

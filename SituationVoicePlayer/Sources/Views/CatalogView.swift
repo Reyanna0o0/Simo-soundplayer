@@ -48,6 +48,9 @@ struct CatalogView: View {
                             .accessibilityIdentifier("catalogRangeReset")
                     }.font(.footnote).padding(.horizontal).padding(.vertical,5)
                 }
+                if section == .works && !onlyNew {
+                    NASBatchUpdateButton(store:store).padding(.horizontal,16)
+                }
                 let items = entries
                 switch section {
                 case .works:
@@ -58,7 +61,8 @@ struct CatalogView: View {
                     }
                 case .circles, .performers:
                     LibraryTagView(section:section, works:items.map(\.work),
-                                   editionGroups: store.catalog.groupIDs(for: items)) { selected=$0 }
+                                   editionGroups: store.catalog.groupIDs(for: items),
+                                   filter: .catalog(scope, search, onlyNew)) { selected=$0 }
                         .id(section).modifier(ScrollContentEdges.library)
                 case .favorites:
                     CatalogFavoriteFolders(items:items, scope:scope ?? .nas)
@@ -343,6 +347,7 @@ private struct CatalogEditionChooser: View {
 }
 
 struct CatalogWorkCard:View {
+    @EnvironmentObject private var store: LibraryStore
     @Environment(\.catalogOrder) private var order
     let item:CatalogItem
     var list:Bool
@@ -382,6 +387,10 @@ struct CatalogWorkCard:View {
     }
     var cover:some View {
         CatalogCover(item:item)
+            .overlay(alignment:.topLeading) {
+                let ids = (versionCount > 1 ? store.catalog.editions(of:item) : [item]).flatMap(\.members).map(\.id)
+                NASUpdateBadge(notices:ids.compactMap { store.nasUpdates[$0] })
+            }
             .overlay(alignment:.bottomTrailing) {
                 if item.work.favorite {Image(systemName:"heart.fill").font(.caption).foregroundStyle(.white).padding(7)}
             }
@@ -389,23 +398,38 @@ struct CatalogWorkCard:View {
 }
 
 struct CatalogFavoriteFolders: View {
-    let items:[CatalogItem]
-    let scope:CatalogScope
+    let items: [CatalogItem]
+    let scope: CatalogScope
     @EnvironmentObject private var store: LibraryStore
-    var body:some View {
-        AppList {
+    @Environment(\.catalogOrder) private var order
+    @AppStorage(DLsiteCoverMode.key) private var coverMode: DLsiteCoverMode = .visible
+    @AppStorage(CoverPrivacy.settingKey) private var privacyEnabled = false
+
+    var body: some View {
+        let allowed = Set(items.map(\.id))
+        let previews = store.catalog.favoritePreviews(
+            in: items, order: order,
+            allowOfficial: !privacyEnabled && coverMode != .never && CatalogCoverLoader.activeAccount() != nil,
+            allowNAS: !privacyEnabled)
+        List {
             ForEach(store.favoriteGroups) { group in
-                let matches=items.filter { item in
-                    item.favoriteGroups.contains(group.id)
-                }
+                let preview = previews[group.id]
                 NavigationLink {
-                    CatalogFavoriteContents(groupID:group.id,allowed:Set(items.map(\.id)),scope:scope)
-                        .appPageBackground().appNavigationColors().navigationTitle(group.name).toolbar(.visible,for:.navigationBar)
-                } label:{
-                    HStack {Label(group.name,systemImage:"folder");Spacer();Text("\(store.catalog.displaying(matches).count) 部").foregroundStyle(AppTheme.secondaryText)}
+                    CatalogFavoriteContents(groupID: group.id, allowed: allowed, scope: scope)
+                        .appPageBackground().appNavigationColors().navigationTitle(group.name)
+                        .toolbar(.visible, for: .navigationBar)
+                } label: {
+                    FavoriteFolderRow(group: group, count: preview?.count ?? 0,
+                                      cover: preview?.cover, nasFallback: preview?.nasFallback)
                 }
+                .accessibilityIdentifier("catalogFavoriteCollection-\(group.id)")
+                .porcelainPlainRow()
             }
         }
+        .listStyle(.plain)
+        .porcelainListBackground(AppTheme.card)
+        .accessibilityIdentifier("catalogFavoriteCollectionsList")
+        .modifier(ScrollContentEdges.library)
     }
 }
 

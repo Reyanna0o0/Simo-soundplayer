@@ -139,6 +139,13 @@ final class NetworkLibraryService: ObservableObject {
     /// directory. All workers use one credential snapshot, never a new login.
     func catalogReaders(for source: NetworkLibrarySource, parallel: Bool, adaptive: Bool = false,
                         metrics: NASScanMetrics? = nil) async throws -> [any ResourceAdapter] {
+        let locked = try await credentialSnapshot(for: source)
+        let count = parallel && source.connection.kind == .smb
+            ? (adaptive ? NASFolderListing.maximumSMBReaders : 3) : 1
+        return try (0..<count).map { _ in try makeAdapter(source, credentials: locked, metrics: metrics) }
+    }
+
+    private func credentialSnapshot(for source: NetworkLibrarySource) async throws -> InMemoryCredentialStore {
         guard sources.contains(source), source.enabled else { throw NetworkLibraryError.changedDuringOperation }
         let locked = InMemoryCredentialStore()
         if let ref = source.connection.credentialReference {
@@ -149,9 +156,13 @@ final class NetworkLibraryService: ObservableObject {
             await locked.set(credential,for:ref)
         }
         guard sources.contains(source) else { throw NetworkLibraryError.changedDuringOperation }
-        let count = parallel && source.connection.kind == .smb
-            ? (adaptive ? NASFolderListing.maximumSMBReaders : 3) : 1
-        return try (0..<count).map { _ in try makeAdapter(source, credentials: locked, metrics: metrics) }
+        return locked
+    }
+
+    /// Playback owns its socket. Indexing, imports, attachment reads and writes retain their normal timeouts.
+    func playbackAdapter(for source: NetworkLibrarySource) async throws -> any ResourceAdapter {
+        let locked = try await credentialSnapshot(for: source)
+        return try makeAdapter(source, credentials: locked, playback: true)
     }
 
     func storedCredential(for source: NetworkLibrarySource) throws -> ResourceCredential? {
@@ -352,6 +363,12 @@ final class NetworkLibraryService: ObservableObject {
             }
             if let files = indexedFolder?.otherFiles {
                 try repository.addNetworkAttachments(workID: id, files: NASWorkReference.attachments(files))
+                if let revisions = indexedFolder?.attachmentRevisions, files.count == revisions.count,
+                   let work = try repository.work(id: id), let folder = indexedFolder {
+                    try NASAcceptedFiles(source: source, root: folder.folder, files:
+                        Dictionary(zip(files.map(\.string), revisions), uniquingKeysWith: { a, _ in a }))
+                        .save(for: work, in: repository)
+                }
             }
             try commit?(repository, id)
             return id
@@ -390,10 +407,11 @@ final class NetworkLibraryService: ObservableObject {
     }
 
     private func makeAdapter(_ source: NetworkLibrarySource, credentials: any CredentialProvider,
-                             metrics: NASScanMetrics? = nil) throws -> any ResourceAdapter {
+                             metrics: NASScanMetrics? = nil, playback: Bool = false) throws -> any ResourceAdapter {
         if source.connection.kind == .smb {
             return try SMBResourceAdapter(connection: source.connection, credentialProvider: credentials,
-                transport: AMSMB2Transport(operationTimeout: 25), requiresEncryption: source.requiresSMBEncryption,
+                transport: AMSMB2Transport(operationTimeout: 25, connectedReadTimeout: playback ? 4 : nil),
+                requiresEncryption: source.requiresSMBEncryption,
                 metrics: metrics)
         }
         return try HTTPResourceAdapter(connection: source.connection, credentials: credentials, timeout: 25,

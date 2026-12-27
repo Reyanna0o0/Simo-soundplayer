@@ -37,6 +37,27 @@ public final class NASReadBudget: @unchecked Sendable {
         lock.withLock { sessions[session]?.draggingUntil = now + .seconds(4) }
     }
 
+    /// Background file updates do not share the player's connection. Pause
+    /// before each download and each chunk during a seek or initial buffering.
+    public func yieldToPlayback(on source: UUID) async throws {
+        while true {
+            try Task.checkCancellation()
+            let phase = lock.withLock { () -> Int in
+                let now = ContinuousClock.now
+                var busy = false
+                for item in sessions.values where item.source == source {
+                    busy = true
+                    if item.draggingUntil.map({ $0 > now }) == true ||
+                       (item.phase == .buffering && item.since.duration(to: now) < .seconds(4)) { return 2 }
+                }
+                return busy ? 1 : 0
+            }
+            if phase == 0 { return }
+            try await Task.sleep(for: .milliseconds(phase == 2 ? 150 : 80))
+            if phase == 1 { return }
+        }
+    }
+
     func limit(for source: UUID, idleLimit: Int = 3, now: ContinuousClock.Instant = .now) -> Int {
         lock.withLock {
             var allowed = idleLimit

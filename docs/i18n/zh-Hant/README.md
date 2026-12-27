@@ -8,11 +8,13 @@
 
 <p align="center">iOS / iPadOS 18 或更新版本 · Android 10+ Beta 5</p>
 
-**iOS 0.1.5 統一正式版 · build 60**
+**iOS 0.1.5 統一正式版 · build 67**
 
-**[下載 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa)** · [更新說明](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) · [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-source.zip) · [校驗值](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa.sha256)
+**[下載 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa)** · [更新說明](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-build67) · [原始碼 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-source.zip) · [校驗值](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa.sha256)
 
-本機播放、NAS 與作品目錄整合到同一個 App。可依來源查看收藏、收合資料夾群組，在作品中瀏覽插圖、腳本與翻譯。
+本機與 NAS 都會分別記住每條音軌的播放位置，暫停時拖曳也會儲存。完整重新整理 NAS 後，可預覽新增的音軌、特典和字幕，再逐部或批次更新。
+
+**升級前請匯出完整備份並另行保存。舊版可能無法讀取新版資料庫或備份。**
 
 ### Android 0.1.5 Beta 5
 

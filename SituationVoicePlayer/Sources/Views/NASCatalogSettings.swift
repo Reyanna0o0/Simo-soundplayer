@@ -44,6 +44,7 @@ struct NASCatalogSettings: View {
                 } footer: {
                     Text("手动导入仍可选择个人音声或社团作品。目录索引不会自动入库。")
                 }
+                NASBatchUpdateButton(store:store,sourceID:sourceID).disabled(working)
                 if catalog.unreadable.contains(sourceID) {
                     Section {
                         Text(NASCatalogError.damaged.localizedDescription)

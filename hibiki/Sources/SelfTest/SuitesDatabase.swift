@@ -562,6 +562,51 @@ func runDatabaseSuites(_ h: Harness) {
             h.expectEqual(work?.listened, true, "已听")
             h.expectEqual(work?.rating, 5, "评分被夹到 5")
         }
+        h.test("v29 升级只沿用最后有效音轨，换轨后各自续播") {
+            let path = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".db")
+            defer { try? FileManager.default.removeItem(at: path) }
+            do {
+                let db = try SQLiteDatabase(path: path.path)
+                _ = try db.migrate(Schema.migrations.filter { $0.version <= 29 })
+                let repo = LibraryRepository(database: db)
+                let sid = try repo.saveSource(LibrarySource(name:"原库",rootPath:"/m"))
+                let id = try repo.upsertWork(WorkRecord(title:"双轨",folderPath:"/m/a",sourceID:sid))
+                let other = try repo.upsertWork(WorkRecord(title:"另一部",folderPath:"/m/b",sourceID:sid))
+                let tracks = ["01.wav","02.wav"].map {
+                    TrackRecord(workID:id,fileName:$0,filePath:"/m/a/"+$0,fileType:"wav")
+                }
+                try repo.replaceTracks(workID:id,tracks:tracks)
+                let rows = try repo.tracks(workID:id)
+                let a = rows[0].id, b = rows[1].id
+                func save(_ track:Int64,_ time:Int) throws {
+                    try repo.savePlaybackPosition(workID:id,trackID:track,positionMS:time,countAsPlay:false)
+                }
+                try save(a,185_226)
+                try repo.savePlaybackPosition(workID:other,trackID:a,positionMS:5_555)
+                _ = try repo.prepare()
+                func clock(_ track:Int64) -> Int { (try? repo.audioPlaybackPosition(workID:id,trackID:track)) ?? -1 }
+                h.expectEqual(clock(a),185_226,"保留有效的旧进度，忽略其他作品的错配")
+                h.expectEqual(clock(b),0,"不将旧进度复制给同作品其他音轨")
+                let foreign = try repo.audioPlaybackPosition(workID:other,trackID:a)
+                h.expectEqual(foreign,0,"作品和音轨必须同时匹配")
+                try save(a,205_300)
+                try save(b,352_000)
+                let work = try repo.work(id:id)
+                h.expect(work?.lastPlayedTrackID==b && work?.lastPlayedPositionMS==352_000 && work?.playCount==0,"最近播放与收听计数语义不变")
+                h.expectEqual(clock(a),205_300,"上一首取切走时保存的进度")
+                try repo.replaceTracks(workID:id,tracks:Array(tracks.reversed()))
+                let reopened = LibraryRepository(database:try SQLiteDatabase(path:path.path))
+                let prior = try reopened.audioPlaybackPosition(workID:id,trackID:a)
+                h.expectEqual(prior,205_300,"重扫、换序、重开后仍按轨保存")
+                try save(a,0)
+                h.expectEqual(clock(a),0,"拖回零点清除旧值")
+                h.expectEqual(clock(b),352_000,"不影响相邻音轨")
+                try db.execute("DELETE FROM track WHERE id = ?",[.integer(b)])
+                let orphan = try db.query("SELECT * FROM audio_playback_position WHERE track_id = ?",[.integer(b)])
+                h.expect(orphan.isEmpty,"删除音轨时一并清除续播位置")
+            } catch { h.expect(false,"按音轨续播迁移失败 \(error)") }
+        }
+
         h.test("断点续播") {
             let repo = try! makeRepo()
             let sid = try! repo.saveSource(LibrarySource(name: "s", rootPath: "/m"))

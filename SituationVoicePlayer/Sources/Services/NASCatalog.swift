@@ -18,6 +18,8 @@ struct NASIndexedWork: Identifiable, Codable, Equatable, Sendable {
     var trackCheck: TrackCheck?
     /// Relative to folder. nil = the saved index predates file inventories.
     var otherFiles: [ResourcePath]?
+    // Parallel to otherFiles. Audio already has its own expected revision.
+    var attachmentRevisions: [ResourceRevision]?
     var canImport: Bool { hasTracks || (trackCheck == .empty && otherFiles?.isEmpty == false) }
     var hasTracks: Bool { trackCheck == nil && !paths.isEmpty }
     var trackSummary: String {
@@ -85,6 +87,7 @@ enum NASCatalogError: LocalizedError {
 @MainActor
 final class NASCatalog: ObservableObject {
     static let shared = NASCatalog()
+    weak var updateStore: LibraryStore?
 
     // Developer-only comparisons can cap selected full scans at the prior
     // three readers in the same process. No setting is stored in the library.
@@ -361,7 +364,7 @@ final class NASCatalog: ObservableObject {
                     paths:folder.audio,coverPath:folder.cover,unsupportedCount:folder.unsupportedCount,
                     folderRevision:folder.revision,
                     trackCheck:paidOnly || folder.deferred == true ? .pending : (folder.audio.isEmpty ? .empty : nil),
-                    otherFiles:folder.otherFiles)
+                    otherFiles:folder.otherFiles, attachmentRevisions:folder.attachmentRevisions)
             }
             let now = Date()
             var updated = NASCatalogScope(root:root,singleWork:singleWork,sourceID:source.id,revision:source.revision,
@@ -389,6 +392,11 @@ final class NASCatalog: ObservableObject {
             }
             NetworkTiming.mark("scan \(mode) saved works \(updated.entries.count) audio \(updated.entries.reduce(0) { $0 + $1.paths.count }) other \(updated.entries.reduce(0) { $0 + ($1.otherFiles?.count ?? 0) })")
             if full { stale.remove(updated.id) }
+            // Initial discovery can defer opening RJ folders. It is a new
+            // index but not evidence that any files disappeared.
+            if mode == .full {
+                await updateStore?.recordNASChanges(source: source, scope: updated, listings: result.folders)
+            }
             // A successful manual check need not run again when returning to the tab.
             if updated.automatic { automaticAttempts[updated.id] = now }
         } catch {
@@ -426,7 +434,7 @@ final class NASCatalog: ObservableObject {
         let verified = NASIndexedWork(id:work.id,sourceID:work.sourceID,revision:work.revision,
             folder:work.folder,title:work.title,rjCode:work.rjCode,paths:loaded?.audio ?? [],
             coverPath:loaded?.cover,unsupportedCount:result.unsupportedCount,folderRevision:work.folderRevision,
-            trackCheck:loaded?.audio.isEmpty != false ? .empty : nil, otherFiles:loaded?.otherFiles ?? [])
+            trackCheck:loaded?.audio.isEmpty != false ? .empty : nil, otherFiles:loaded?.otherFiles ?? [], attachmentRevisions:loaded?.attachmentRevisions)
         var updated = scope
         guard let position = updated.entries.firstIndex(of:work) else { throw NASCatalogError.concurrent }
         updated.entries[position] = verified
@@ -498,7 +506,7 @@ final class NASCatalog: ObservableObject {
             }
             let renamed = NASIndexedWork(id:work.id,sourceID:source.id,revision:source.revision,folder:target,
                 title:name,rjCode:work.rjCode,paths:try work.paths.map(relocated),coverPath:try work.coverPath.map(relocated),
-                unsupportedCount:work.unsupportedCount,folderRevision:replacement.metadata.revision,otherFiles:work.otherFiles)
+                unsupportedCount:work.unsupportedCount,folderRevision:replacement.metadata.revision,otherFiles:work.otherFiles,attachmentRevisions:work.attachmentRevisions)
             var updated = scope
             updated.entries = scope.entries.map { $0.id == work.id ? renamed : $0 }
             try save(scopes.filter { $0.sourceID == source.id }.map { $0.id == scope.id ? updated : $0 },for:source)

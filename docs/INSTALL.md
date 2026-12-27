@@ -4,11 +4,11 @@
 
 **简体中文** · [繁體中文](i18n/zh-Hant/INSTALL.md) · [English](i18n/en/INSTALL.md) · [日本語](i18n/ja/INSTALL.md) · [한국어](i18n/ko/INSTALL.md)
 
-**iOS 0.1.5 统一正式版 · build 60**
+**iOS 0.1.5 统一正式版 · build 67**
 
-**[下载 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa)** · [更新说明](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) · [源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-source.zip) · [校验值](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa.sha256)
+**[下载 IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa)** · [更新说明](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-build67) · [源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-source.zip) · [校验值](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa.sha256)
 
-IPA 需要自行签名。更新前请备份，用原签名账户和应用标识覆盖安装，保留原 App。
+IPA 需要自行签名。请保留原 App，沿用原签名账户和应用标识覆盖安装。升级前请导出整库备份并另存。旧版可能无法读取新版资料库或备份。
 
 整库恢复会替换当前库。外部和 NAS 文件请单独保存，换机后重新连接。两台真机间的整库恢复仍待验证。
 
@@ -79,7 +79,7 @@ Mac + Sideloadly 安装与 build 33 覆盖更新已有实测记录；Windows、A
 Mac：
 
 ```bash
-shasum -a 256 -c simo-0.1.5-build60-unsigned.ipa.sha256
+shasum -a 256 -c simo-0.1.5-build67-unsigned.ipa.sha256
 ```
 
 看到该文件名后跟着 `OK` 表示通过。若显示 `FAILED`，先重新下载 IPA 和同一版本的校验文件再核对。
@@ -87,7 +87,7 @@ shasum -a 256 -c simo-0.1.5-build60-unsigned.ipa.sha256
 Windows PowerShell：
 
 ```powershell
-Get-FileHash .\simo-0.1.5-build60-unsigned.ipa -Algorithm SHA256
+Get-FileHash .\simo-0.1.5-build67-unsigned.ipa -Algorithm SHA256
 ```
 
 用记事本打开 `.sha256` 文件，将开头那串字符与命令输出中的 `Hash` 比较，忽略英文字母大小写，其余字符应完全相同。若不同，先确认两个文件来自同一版本，再重新下载核对。

@@ -152,10 +152,14 @@ final class NetworkResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @unc
 
     private func read(_ range: ByteRange) async throws -> ResourceChunk {
         do { return try await adapter.read(at: path, range: range, expectedRevision: metadata.revision) }
-        catch ResourceAccessError.temporarilyUnavailable where adapter.connection.kind != .smb {
-            // Retry only the failed read, without appending partial bytes. The SMB
-            // session already retries a dropped connection once. A changed version
-            // and rejected credentials must always surface to the user.
+        catch let error as ResourceAccessError {
+            // A reused SMB socket can retry one operation internally. After a
+            // second stall, retry just this range once from the initial stat.
+            // No bytes have been delivered yet. Revalidate both sides of the read.
+            let smb = adapter.connection.kind == .smb
+            guard smb ? error == .timedOut : error == .temporarilyUnavailable else { throw error }
+            try Task.checkCancellation()
+            NetworkTiming.mark(smb ? "retry stalled SMB range" : "retry HTTP range")
             try await Task.sleep(nanoseconds: 250_000_000)
             try Task.checkCancellation()
             return try await adapter.read(at: path, range: range, expectedRevision: metadata.revision)
@@ -167,7 +171,6 @@ final class NetworkResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @unc
             queue.async { [self] in
                 let sum = cumulativeBytes.addingReportingOverflow(Int64(count))
                 cumulativeBytes = sum.overflow ? Int64.max : sum.partialValue
-                onBytes(cumulativeBytes)
                 continuation.resume()
             }
         }
@@ -179,6 +182,7 @@ final class NetworkResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @unc
                 guard !invalidated, let pending = requests[id], pending.token == token,
                       !pending.request.isCancelled else { continuation.resume(returning: false); return }
                 pending.request.dataRequest?.respond(with: data)
+                onBytes(cumulativeBytes)
                 continuation.resume(returning: true)
             }
         }

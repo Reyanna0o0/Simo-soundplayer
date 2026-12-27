@@ -8,6 +8,7 @@ import HibikiCore
     let repository: LibraryRepository
     init(_ repository: LibraryRepository) { self.repository = repository }
     func work(id: Int64) throws -> WorkRecord { try repository.work(id: id)! }
+    func loadNASSubtitles(for work: WorkRecord, trackID: Int64, refresh: Bool) async throws { }
     func savedClipSubtitles(entryID: Int64) throws -> [SubtitleCue] { [] }
 }
 
@@ -40,6 +41,7 @@ import HibikiCore
         controller.load(trackID: trackID, work: work, audioPath: nil)
         expect(controller.cues.count, 2, "same track loads after database attachment")
         expect(controller.loadedSubtitleTrackID, saved.track, "active source retained")
+        expect(controller.canFindNASSubtitles, false, "an active manual source is protected")
         controller.update(positionMS: 9500)
         expect(controller.currentCue?.text, "second", "resume inside a later cue")
         expect(controller.compactCue?.translatedText, "第二句", "translation available on resume")
@@ -67,6 +69,11 @@ import HibikiCore
         expect(controller.compactCue?.text, "second", "independent clip subtitles still follow playback")
         controller.clear()
         expect(controller.compactCue, nil, "track clearing drops compact line")
+        controller.load(trackID: trackID, work: work, audioPath: nil)
+        expect(controller.canFindNASSubtitles, false, "disabled source stays disabled")
+        _ = try repository.clearSubtitles(trackID: trackID)
+        controller.forceReload()
+        expect(controller.canFindNASSubtitles, true, "track with no sources can discover subtitles")
         print("Subtitle controller: \(checks) checks passed")
     }
 }

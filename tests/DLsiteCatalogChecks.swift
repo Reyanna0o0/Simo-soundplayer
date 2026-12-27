@@ -10,6 +10,7 @@ struct NASIndexedWork: Equatable {
     let rjCode: String?
     let title: String
     var paths: [TrackPath] = []
+    var coverPath: TrackPath?
     var hasTracks = false
     var trackCheck: TrackCheck? = .pending
 }
@@ -105,6 +106,34 @@ struct CatalogChecks {
         precondition(search.count == 1 && search.first?.id == b.id)
         precondition(snapshotView.editions(of: search[0]).map(\.id) == [b.id,a.id])
         print("PASS grouping after filtering, correct per-edition NAS, library and receipt identity; pending receipt does not hide matching NAS folder")
+
+        // Two editions share one folder, but only one of them is in the NAS folder.
+        var first = snapshotView.byKey[a.id]!
+        var second = snapshotView.byKey[b.id]!
+        var third = snapshotView.byKey[c.id]!
+        first.favoriteGroups = [1]
+        second.favoriteGroups = [1, 2]
+        third.favoriteGroups = [1, 3]
+        second.folders[0].coverPath = .init(string: "folder/cover.jpg")
+        third.work.resolvedCoverPath = "/fixture/local.jpg"
+        third.work.title = "A"
+        let saved = [first, second, third]
+        func previews(_ items: [CatalogItem], order: CatalogOrder = .original,
+                      official: Bool = true, nas: Bool = true) -> [Int64: CatalogSnapshot.FavoritePreview] {
+            snapshotView.favoritePreviews(in: items, order: order, allowOfficial: official, allowNAS: nas)
+        }
+        let folders = previews(saved)
+        precondition(folders[1]?.count == 2 && folders[1]?.cover?.id == first.work.id)
+        precondition(folders[2]?.count == 1 && folders[2]?.cover?.id == second.work.id)
+        precondition(folders[3]?.cover?.resolvedCoverPath == "/fixture/local.jpg" && folders[4] == nil)
+        precondition(previews(saved, order: .code)[1]?.cover?.id == second.work.id)
+        let onNAS = previews(saved.filter(\.inNAS), official: false)
+        precondition(onNAS[1]?.count == 1 && onNAS[1]?.nasFallback?.id == nas.id && onNAS[3] == nil)
+        precondition(previews(saved, official: false)[1]?.cover?.id == third.work.id)
+        let hidden = previews(saved, official: false, nas: false)
+        precondition(hidden[2]?.count == 1 && hidden[2]?.cover == nil && hidden[2]?.nasFallback == nil)
+        precondition(previews([]).isEmpty)
+        print("PASS favorite folder artwork follows scope, order, membership, editions, local/NAS fallback and privacy")
 
         let later = t.addingTimeInterval(86400)
         let early = DLsitePurchase(rjCode:a.id, title:"A", purchasedAt:t, releasedAt:later, updatedAt:t)

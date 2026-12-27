@@ -53,6 +53,28 @@ func runMediaSuites(_ h: Harness) {
         h.test("相同则稳定") {
             h.expectEqual(NaturalSort.compare("a", "a"), false, "相等返回 false")
         }
+        h.test("姓名用字按文字排，目录不受输入顺序影响") {
+            let expected = ["一花", "丁子", "三上"]
+            for first in expected {
+                let rest = expected.filter { $0 != first }
+                for input in [[first] + rest, [first] + rest.reversed()] {
+                    h.expectEqual(NaturalSort.sorted(input), expected, "原先三者比较成环")
+                }
+            }
+            let names = expected + ["千秋", "七瀬", "二宮", "Ⅳ", "五十嵐", "a", "A", "2", "9", "１０", "١٠", "李1", "李１", "李01"]
+            let sorted = NaturalSort.sorted(names)
+            for (i, name) in sorted.enumerated() {
+                h.expect(sorted.dropFirst(i + 1).allSatisfy {
+                    NaturalSort.compare(name, $0) && !NaturalSort.compare($0, name)
+                }, "任意两项都与最终次序一致")
+            }
+        }
+        h.test("十进制数字跨宽度按数值比较，长编号不溢出") {
+            let large = "第" + String(repeating: "9", count: 36)
+            let larger = "第1" + String(repeating: "0", count: 36)
+            let expected = ["第1", "第０１", "第２", "第10", "第١١", large, larger]
+            h.expectEqual(NaturalSort.sorted(expected.reversed()), expected, "全角和其他十进制数字")
+        }
         h.test("track 序列") {
             let input = (1...12).map { "track\($0).mp3" }.shuffled()
             h.expectEqual(NaturalSort.sorted(input), (1...12).map { "track\($0).mp3" }, "乱序还原")

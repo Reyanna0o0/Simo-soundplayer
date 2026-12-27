@@ -83,35 +83,46 @@ public enum NaturalSort {
         return a < b   // 完全等价时用字典序保证稳定
     }
 
+    // Character.isNumber also includes characters such as 一, 千 and Ⅳ.
+    // Treating them as zero only when both names start with a number led to
+    // cycles (一花 < 丁子 < 三上 < 一花). Keep them in the text ordering.
+    private static func decimalDigit(_ character: Character) -> Int? {
+        if let ascii = character.asciiValue {
+            return (48...57).contains(ascii) ? Int(ascii) - 48 : nil
+        }
+        guard character.unicodeScalars.count == 1,
+              character.unicodeScalars.first?.properties.numericType == .decimal else { return nil }
+        return character.wholeNumberValue
+    }
+
     public static func naturalCompare(_ a: String, _ b: String) -> ComparisonResult {
         let left = Array(a.lowercased())
         let right = Array(b.lowercased())
         var i = 0
         var j = 0
-
         while i < left.count && j < right.count {
-            let lc = left[i]
-            let rc = right[j]
-
-            if lc.isNumber && rc.isNumber {
-                // 取出两边的数字串比较数值
-                var ln = ""
-                while i < left.count, left[i].isNumber { ln.append(left[i]); i += 1 }
-                var rn = ""
-                while j < right.count, right[j].isNumber { rn.append(right[j]); j += 1 }
-                let lv = Int(ln) ?? 0
-                let rv = Int(rn) ?? 0
-                if lv != rv { return lv < rv ? .orderedAscending : .orderedDescending }
-                // 数值相等时，前导零少的优先（"2" < "02"）
-                if ln.count != rn.count {
-                    return ln.count < rn.count ? .orderedAscending : .orderedDescending
-                }
+            let lc = left[i], rc = right[j]
+            let isLeftDigit = decimalDigit(lc) != nil
+            let isRightDigit = decimalDigit(rc) != nil
+            if isLeftDigit && isRightDigit {
+                // Compare decimal runs without converting the entire value to
+                // Int. Full-width digits and long product numbers work too.
+                var l: [Int] = [], r: [Int] = []
+                while i < left.count, let digit = decimalDigit(left[i]) { l.append(digit); i += 1 }
+                while j < right.count, let digit = decimalDigit(right[j]) { r.append(digit); j += 1 }
+                let lv = l.drop(while: { $0 == 0 })
+                let rv = r.drop(while: { $0 == 0 })
+                if lv.count != rv.count { return lv.count < rv.count ? .orderedAscending : .orderedDescending }
+                if lv != rv { return lv.lexicographicallyPrecedes(rv) ? .orderedAscending : .orderedDescending }
+                if l.count != r.count { return l.count < r.count ? .orderedAscending : .orderedDescending }
                 continue
             }
 
-            if lc != rc {
-                return lc < rc ? .orderedAscending : .orderedDescending
-            }
+            // All decimal runs occupy the same position relative to text,
+            // regardless of which script the digits were written in.
+            let l: Character = isLeftDigit ? "0" : lc
+            let r: Character = isRightDigit ? "0" : rc
+            if l != r { return l < r ? .orderedAscending : .orderedDescending }
             i += 1
             j += 1
         }

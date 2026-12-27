@@ -35,10 +35,14 @@ struct WorkScriptImportSheet: View {
                         .accessibilityIdentifier("chooseScript")
                     Button("从 Scriptbin 链接导入", systemImage: "link") { showScriptbin = true }
                         .accessibilityIdentifier("chooseScriptbin")
-                    Button("重新匹配作品内的台本", action: rematch)
+                    Button(work.folderPath.hasPrefix("network-work:") ? L10n.text("重新匹配字幕和台本") : L10n.text("重新匹配作品内的台本"), action: rematch)
                         .accessibilityIdentifier("rematchWorkScript")
                 } header: { Text(work.title).textCase(nil) } footer: {
-                    Text("支持 PDF、TXT 和 Markdown。无法确定对应音轨时，可手动指定。")
+                    if work.folderPath.hasPrefix("network-work:") {
+                        Text("自动匹配 VTT、SRT、LRC、ASS 等字幕。PDF、TXT 和 Markdown 台本也可手动指定音轨。")
+                    } else {
+                        Text("支持 PDF、TXT 和 Markdown。无法确定对应音轨时，可手动指定。")
+                    }
                 }
                 if let busyText { ProgressView(busyText) }
                 if let errorMessage { Text(errorMessage).font(.footnote).foregroundStyle(.red) }

@@ -274,34 +274,76 @@ public enum ScriptParser {
 
     /// Legacy no-time scripts retain source rows without enabling layout guesses.
     /// A provenance match must be exact (apart from known speaker/language labels).
+    /// Source indices stay in page order. A failed multi-row match never
+    /// consumes a row that a later line might still need.
+    private struct SourceIndex {
+        private var positions = [String: [Int]]()
+        private var starts = [String: Int]()
+
+        init(_ rows: [String], transform: (String) -> String = { $0 }) {
+            for (offset, row) in rows.enumerated() {
+                positions[transform(row), default: []].append(offset)
+            }
+        }
+
+        mutating func available(_ key: String, used: Set<Int>) -> ArraySlice<Int> {
+            guard let list = positions[key] else { return [] }
+            var cursor = starts[key] ?? 0
+            // Only permanently consumed rows can be discarded. Repeated
+            // dialogue must keep its original first-unused occurrence.
+            while cursor < list.count, used.contains(list[cursor]) { cursor += 1 }
+            starts[key] = cursor
+            return list[cursor...]
+        }
+    }
+
     private static func attachSources(_ lines: [ScriptLine], source: [ScriptTextLine]) -> [ScriptLine] {
+        guard !lines.isEmpty, !source.isEmpty else { return lines }
+        var seen = Set<String>()
+        var duplicates = Set<String>()
+        for line in lines where !seen.insert(line.rawLine).inserted {
+            duplicates.insert(line.rawLine)
+        }
+        let trimmed = source.map { $0.text.trimmingCharacters(in: .whitespaces) }
+        var exact = SourceIndex(trimmed)
+        var normalized: SourceIndex?
         var used = Set<Int>()
         return lines.map { line in
             var copy = line
-            let raw = line.rawLine.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
-            let duplicateRaw = lines.filter { $0.rawLine == line.rawLine }.count > 1
-            if !duplicateRaw, let start = source.indices.first(where: { index in
-                index + raw.count <= source.count
-                    && (index..<index + raw.count).allSatisfy { !used.contains($0) }
-                    && Array(source[index..<index + raw.count]).map { $0.text.trimmingCharacters(in: .whitespaces) } == raw
-            }) {
-                copy.sourceLines = Array(source[start..<start + raw.count])
-                used.formUnion(start..<start + raw.count)
-                return copy
+            if !duplicates.contains(line.rawLine) {
+                let raw = line.rawLine.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+                if let key = raw.first, let start = exact.available(key, used: used).first(where: { start in
+                    start + raw.count <= source.count && raw.indices.allSatisfy {
+                        !used.contains(start + $0) && trimmed[start + $0] == raw[$0]
+                    }
+                }) {
+                    let range = start..<start + raw.count
+                    copy.sourceLines = Array(source[range])
+                    used.formUnion(range)
+                    return copy
+                }
+            }
+            // Normalize once per source row, and only if an exact match
+            // failed. Repeated Foundation pattern matching inside the old
+            // per-cue scan could exhaust memory on long unnumbered PDFs.
+            if normalized == nil {
+                normalized = SourceIndex(trimmed) {
+                    BilingualText.withoutSpeaker(BilingualText.withoutLanguageLabel($0))
+                        .trimmingCharacters(in: .whitespaces)
+                }
             }
             let texts = (line.text + (line.translatedText.map { "\n" + $0 } ?? ""))
                 .components(separatedBy: "\n").filter { !$0.isEmpty }
-            var selected: [Int] = []
+            var selected = Set<Int>()
             for text in texts {
-                guard let match = source.indices.first(where: { index in
-                    !used.contains(index) && !selected.contains(index)
-                        && BilingualText.withoutSpeaker(BilingualText.withoutLanguageLabel(source[index].text.trimmingCharacters(in: .whitespaces)))
-                        .trimmingCharacters(in: .whitespaces) == text.trimmingCharacters(in: .whitespaces)
-                }) else { return copy }
-                selected.append(match)
+                let key = text.trimmingCharacters(in: .whitespaces)
+                guard let match = normalized?.available(key, used: used).first(where: { !selected.contains($0) })
+                else { return copy }
+                selected.insert(match)
             }
             if let first = selected.min(), let last = selected.max(), last - first + 1 == selected.count {
-                copy.sourceLines = Array(source[first...last]); used.formUnion(first...last)
+                copy.sourceLines = Array(source[first...last])
+                used.formUnion(first...last)
             }
             return copy
         }

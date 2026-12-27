@@ -540,7 +540,8 @@ struct LibraryView: View {
             if isPersonal { personalWorks }
             else { grid(store.works) }
         } else {
-            LibraryTagView(section: section == .circles ? .circles : .performers, works: store.works) { selectedTag = $0 }
+            LibraryTagView(section: section == .circles ? .circles : .performers, works: store.works,
+                           filter: .library(store.currentLibrary, store.searchText, store.filter)) { selectedTag = $0 }
         }
     }
 

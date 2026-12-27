@@ -16,9 +16,16 @@ public struct ScriptRecording {
         let path = track.relativePath ?? track.filePath
         let parts = path.split(separator: "/").map { Self.normalized(String($0)) }
         let stem = Self.normalized((track.fileName as NSString).deletingPathExtension)
-        let dirs = parts.dropLast().filter { folder in
-            let plain = folder.trimmingCharacters(in: CharacterSet(charactersIn: "【】[]() "))
-            return plain != ext
+        let dirs = parts.dropLast().compactMap { folder -> String? in
+            let plain = folder.trimmingCharacters(in: Self.wrappers)
+            if plain == ext { return nil }
+            // “WAV 有SE” and “MP3 有SE” differ only in encoding. Keep
+            // the effect tag and every disc, language and edition component.
+            guard Self.encodings.contains(ext), plain.hasPrefix(ext) || plain.hasSuffix(ext) else { return folder }
+            let remainder = plain.hasPrefix(ext) ? plain.dropFirst(ext.count) : plain.dropLast(ext.count)
+            let marker = String(remainder).trimmingCharacters(in: Self.wrappers)
+            guard !marker.isEmpty, Self.removingEffect(marker).isEmpty else { return folder }
+            return marker
         }
         let components = dirs + [stem]
         let valid = !track.isVideo && !stem.isEmpty && !ext.isEmpty &&
@@ -71,14 +78,33 @@ public struct ScriptRecording {
         })
     }
 
+    // Only use edition labels from the original work path. A UI group called
+    // 本篇, a song title containing "wav", or the script's own extension is not a format.
+    private static let encodings: Set<String> = ["wav", "mp3", "flac", "aac", "m4a", "ogg", "opus", "aif", "aiff", "alac"]
+    private static let wrappers = CharacterSet(charactersIn: "【】[]() -_.")
+    static func scriptFormat(_ path: String) -> String? {
+        let found = Set(path.split(separator: "/").dropLast().compactMap { component -> String? in
+            let part = normalized(String(component)).trimmingCharacters(in: wrappers)
+            let format = removingEffect(part).trimmingCharacters(in: wrappers)
+            return encodings.contains(format) ? format : nil
+        })
+        return found.count == 1 ? found.first : nil
+    }
+
+    public static func hasVersionMarker(_ path: String) -> Bool {
+        scriptFormat(path) != nil || CatalogGrouping.effect(path) != nil || !discNumbers(in: path).isEmpty
+    }
+
     /// 先按台本所在目录、内容类型和明确版本缩小范围。只有无版本标记的公共台本
     /// 才参考用户选择的本篇，并带回本篇同录音的编码副本。
     public static func scope(_ tracks: [TrackRecord], scriptPath: String, preferMain: Bool) -> [TrackRecord] {
         let effect = CatalogGrouping.effect(scriptPath)
         let category = CatalogGrouping.category(scriptPath)
         let discs = discNumbers(in: scriptPath)
+        let encoding = scriptFormat(scriptPath)
         let eligible = tracks.filter { track in
             let path = track.relativePath ?? track.fileName
+            if let encoding, normalized(track.fileType) != encoding { return false }
             if !discs.isEmpty, discNumbers(in: track.relativePath ?? track.filePath) != discs { return false }
             if let effect, CatalogGrouping.effect(path) != effect { return false }
             if category == .bonus || category == .talk { return CatalogGrouping.category(path) == category }

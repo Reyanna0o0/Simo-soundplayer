@@ -345,6 +345,16 @@ public final class LibraryRepository {
     }
 
     /// 保存断点续播位置
+    /// A library display snapshot can predate the most recent seek. Read just
+    /// this track's clock, even if another track is now the work's last play.
+    public func audioPlaybackPosition(workID: Int64, trackID: Int64) throws -> Int {
+        try db.query("""
+            SELECT p.position_ms FROM audio_playback_position p
+            JOIN track t ON t.id = p.track_id
+            WHERE t.id = ? AND t.work_id = ?
+            """, [.integer(trackID), .integer(workID)]).first?.int("position_ms") ?? 0
+    }
+
     public func savePlaybackPosition(workID: Int64, trackID: Int64, positionMS: Int, countAsPlay: Bool = true) throws {
         try db.execute(
             """

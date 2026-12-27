@@ -282,19 +282,30 @@ func runPlaybackSuites(_ h: Harness) {
         }
         h.test("上一首") {
             var queue = PlaybackQueue.make(items: makeItems(3), startingAt: 1)
-            h.expect(queue.retreat(elapsedMS: 0), "能后退")
+            h.expect(queue.retreat(), "能后退")
             h.expectEqual(queue.current?.trackTitle, "曲1", "第一首")
         }
-        h.test("播放超过 3 秒时上一首应回到本曲开头") {
-            var queue = PlaybackQueue.make(items: makeItems(3), startingAt: 2)
-            let handled = queue.retreat(elapsedMS: 5_000)
-            h.expect(handled, "应被处理")
-            h.expectEqual(queue.current?.trackTitle, "曲3", "不换曲（调用方负责归零）")
+        h.test("上一首始终按实际顺序切换，单曲循环也能手动退回") {
+            var queue = PlaybackQueue.make(items: makeItems(4), shuffled: true, seed: 17)
+            queue.repeatMode = .one
+            let start = queue.current?.id
+            h.expect(queue.advance(auto: false), "换到第二首")
+            h.expect(queue.retreat(), "能后退")
+            h.expectEqual(queue.current?.id, start, "按播放顺序退回")
+        }
+        h.test("无上一首时保留当前项，不触发重载") {
+            var queue = PlaybackQueue.make(items: makeItems(3))
+            let first = queue.current?.id
+            h.expect(!queue.retreat(), "不重复时停在队首")
+            h.expectEqual(queue.current?.id, first)
+            var only = PlaybackQueue.make(items: makeItems(1))
+            only.repeatMode = .all
+            h.expect(!only.retreat(), "单项不重播")
         }
         h.test("第一首再上一首：列表循环到末尾") {
             var queue = PlaybackQueue.make(items: makeItems(3))
             queue.repeatMode = .all
-            h.expect(queue.retreat(elapsedMS: 0), "能循环")
+            h.expect(queue.retreat(), "能循环")
             h.expectEqual(queue.current?.trackTitle, "曲3", "跳到最后一首")
         }
         h.test("跳转到指定曲目") {

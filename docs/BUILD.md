@@ -16,7 +16,7 @@
 ```bash
 git clone https://github.com/Reyanna0o0/Simo-soundplayer.git
 cd Simo-soundplayer
-git checkout v0.1.5
+git checkout v0.1.5-build67
 python3 scripts/verify-resources.py
 python3 tools/localization/build_resources.py --check
 bash scripts/test-core.sh
@@ -26,11 +26,11 @@ bash scripts/test-import-regression.sh
 bash scripts/test-work-relink-session.sh
 ```
 
-也可以从 [build 60 正式版下载页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) 获取 `simo-0.1.5-build60-source.zip`，解压后在 `simo-source/` 目录执行上方的核验与构建命令。源码包包含应用源码、第三方源材料和许可，不包含个人签名证书。若需要 0.1.4 正式版，请使用 [0.1.4 / build 42 对应源码](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-source.zip)。
+也可以从 [build 67 正式版下载页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-build67) 获取 `simo-0.1.5-build67-source.zip`，解压后在 `simo-source/` 目录执行上方的核验与构建命令。源码包包含应用源码、第三方源材料和许可，不包含个人签名证书。若需要 0.1.4 正式版，请使用 [0.1.4 / build 42 对应源码](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.4-build42/simo-0.1.4-build42-source.zip)。
 
 资源检查覆盖 LAME 与 AMSMB2 上游/修补源文件、FFmpeg 归档、模型、五份许可副本和 ZIPFoundation 锁定版本。`test-media-picker.sh` 在 Mac 上检查选择会话的取消、重复回调、目标隔离和图片数据读取；它不代替 iOS 系统图库界面或云端资源实测。
 
-统一正式版使用标签 `v0.1.5`，版本 0.1.5，构建号 60。核对 IPA 同名 JSON 中的 `sourceCommit` 与 SHA-256。后续 Android 更新可能继续推进默认分支。
+统一正式版使用标签 `v0.1.5-build67`，版本 0.1.5，构建号 67。核对 IPA 同名 JSON 中的 `sourceCommit` 与 SHA-256。后续 Android 更新可能继续推进默认分支。
 
 ## 生成未签名 IPA
 
@@ -42,7 +42,7 @@ bash scripts/build.sh ipa
 
 产物位于 `dist/`：
 
-- `simo-0.1.5-build60-unsigned.ipa`
+- `simo-0.1.5-build67-unsigned.ipa`
 - 同名 `.sha256` 文件，供下载校验。
 - 同名 `.json` 文件，记录版本、构建号、标识、工具链与源码提交。
 

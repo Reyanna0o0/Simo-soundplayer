@@ -86,6 +86,25 @@ final class NetworkAudioPlaybackEngine {
     var isActuallyPlaying: Bool {
         isReady && !hasFailed && !isSeeking && wantsPlayback && player.timeControlStatus == .playing && player.rate > 0
     }
+    var canMonitorProgress: Bool { isReady && !hasFailed && wantsPlayback && !isSeeking }
+    var isBuffering: Bool { player.timeControlStatus == .waitingToPlayAtSpecifiedRate }
+
+    func recoverProgress(at positionMS: Int) {
+        guard canMonitorProgress else { return }
+        if player.timeControlStatus == .paused {
+            // Keep already buffered bytes and do not re-open or re-verify the file.
+            applyIntent()
+        } else {
+            seek(to: positionMS, playing: true)
+        }
+    }
+
+    func reportStall() {
+        guard canMonitorProgress else { return }
+        fail(ResourceAccessError.timedOut, message: InterfaceLocalization.text(
+            "读取音频数据超时。已保留播放位置，请检查网络或共享后重新连接。"))
+    }
+
     var isWaiting: Bool {
         isReady && !hasFailed && wantsPlayback && (isSeeking || player.timeControlStatus != .playing)
     }
@@ -149,7 +168,9 @@ final class NetworkAudioPlaybackEngine {
                 try? await Task.sleep(for: .seconds(2))
                 guard !Task.isCancelled, let self, self.generation == token, !self.isReady else { return }
                 if self.lastPreparationProgress.duration(to: .now) >= .seconds(30) {
-                    self.fail(ResourceAccessError.timedOut)
+                    NetworkTiming.mark("timeout prepare")
+                    self.fail(ResourceAccessError.timedOut, message: InterfaceLocalization.text(
+                        "网络音频准备超时。请检查共享连接后重试，原播放位置已保留。"))
                     return
                 }
             }
@@ -159,6 +180,7 @@ final class NetworkAudioPlaybackEngine {
                 var resource = try await resolve()
                 try Task.checkCancellation()
                 guard self?.generation == token, self?.hasFailed == false else { return }
+                self?.lastPreparationProgress = .now
                 self?.scanSource = resource.adapter.connection.id
                 self?.updateScanBudget()
                 let service = NetworkLibraryService.shared
@@ -219,6 +241,7 @@ final class NetworkAudioPlaybackEngine {
                 }
                 try Task.checkCancellation()
 
+                self?.lastPreparationProgress = .now
                 let binding = resource.binding
                 let ref = binding.reference
                 try service.validate(binding)
@@ -287,10 +310,19 @@ final class NetworkAudioPlaybackEngine {
                                     NetworkTiming.mark("baseline saved")
                                 } catch { /* Learning is optional. Never interrupt playback on a stale write. */ }
                             }
-                        }, onBytes: { _ in }, onFailure: { [weak self] error in
+                        }, onBytes: { [weak self] _ in
+                            Task { @MainActor in
+                                guard let self, self.generation == token, !self.hasFailed, !self.isReady else { return }
+                                self.lastPreparationProgress = .now
+                            }
+                        }, onFailure: { [weak self] error in
                             Task { @MainActor in
                                 guard let self, self.generation == token else { return }
-                                if !(error is CancellationError) { self.fail(error) }
+                                if case ResourceAccessError.timedOut = error {
+                                    NetworkTiming.mark("timeout read")
+                                    self.fail(error, message: InterfaceLocalization.text(
+                                        "读取音频数据超时。已保留播放位置，请检查网络或共享后重新连接。"))
+                                } else if !(error is CancellationError) { self.fail(error) }
                             }
                         })
                     self.bridge = bridge
@@ -382,7 +414,9 @@ final class NetworkAudioPlaybackEngine {
             try? await Task.sleep(nanoseconds: 20_000_000_000)
             guard !Task.isCancelled, let self, self.generation == token,
                   self.seekQueue.active?.id == request.id else { return }
-            self.fail(ResourceAccessError.timedOut)
+            NetworkTiming.mark("timeout seek")
+            self.fail(ResourceAccessError.timedOut, message: InterfaceLocalization.text(
+                "跳转播放位置超时。已保留目标位置，可重新连接后继续。"))
         }
     }
 
@@ -450,7 +484,7 @@ final class NetworkAudioPlaybackEngine {
         case ResourceAccessError.resourceChanged, NetworkLoaderFailure.changedResource:
             return InterfaceLocalization.text("网络文件信息或来源与原记录不一致。请核对当前文件，原播放位置已保留。")
         case ResourceAccessError.timedOut:
-            return InterfaceLocalization.text("网络读取或定位超时，当前位置已保留，可检查网络后重新连接。")
+            return InterfaceLocalization.text("连接共享或核对网络文件超时。请检查连接后重试，原播放位置已保留。")
         default:
             // SDK errors can contain URLs/paths/credentials. Do not surface their raw text.
             return InterfaceLocalization.text("网络音频暂时无法播放，当前位置已保留，可检查连接后重试。")

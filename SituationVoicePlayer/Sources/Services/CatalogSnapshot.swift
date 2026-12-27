@@ -63,6 +63,33 @@ struct CatalogSnapshot {
         }
     }
 
+    struct FavoritePreview {
+        let count: Int
+        let cover: WorkRecord?
+        let nasFallback: NASIndexedWork?
+    }
+
+    /// Filter by folder before collapsing editions, just as the destination grid
+    /// does. A different edition may be the only one saved in this folder.
+    func favoritePreviews(in items: [CatalogItem], order: CatalogOrder,
+                          allowOfficial: Bool, allowNAS: Bool) -> [Int64: FavoritePreview] {
+        var folders = [Int64: [CatalogItem]]()
+        for item in order.ordered(items.filter { !$0.favoriteGroups.isEmpty }) {
+            for id in item.favoriteGroups { folders[id, default: []].append(item) }
+        }
+        return folders.mapValues { members in
+            let visible = displaying(members)
+            let cover = visible.first {
+                $0.work.resolvedCoverPath != nil || (allowOfficial && $0.work.dlsiteCoverURL != nil)
+            }
+            // Index lookups only. A visible row may request at most one NAS
+            // fallback, and only if there is no local or enabled official cover.
+            let nas = cover == nil && allowNAS
+                ? visible.lazy.flatMap(\.folders).first { $0.coverPath != nil } : nil
+            return FavoritePreview(count: visible.count, cover: cover?.work, nasFallback: nas)
+        }
+    }
+
     func groupIDs(for items: [CatalogItem]) -> [Int64: UUID] {
         guard !editionKeys.isEmpty else { return [:] }
         var map = [Int64: UUID]()

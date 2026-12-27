@@ -4,11 +4,11 @@
 
 [简体中文](../../INSTALL.md) · [繁體中文](../zh-Hant/INSTALL.md) · **English** · [日本語](../ja/INSTALL.md) · [한국어](../ko/INSTALL.md)
 
-**iOS 0.1.5 Stable · build 60**
+**iOS 0.1.5 Stable · build 67**
 
-**[Download IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa)** · [Release notes](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) · [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-source.zip) · [Checksum](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa.sha256)
+**[Download IPA](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa)** · [Release notes](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-build67) · [Source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-source.zip) · [Checksum](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa.sha256)
 
-Sign the IPA yourself. Back up first and update in place with the original signing account and app identifier. Keep the existing app installed.
+Sign the IPA yourself. Update in place with the original signing account and app identifier. Keep the existing app installed. Export a full backup and keep a separate copy before updating. Older versions may be unable to open the new library or its backups.
 
 Restore replaces your entire library. Keep external and NAS files separately and reconnect them after migration. A full restore between two physical devices remains unverified.
 
@@ -78,7 +78,7 @@ Download the matching `.ipa.sha256` from the same release and verify it in the f
 Mac:
 
 ```bash
-shasum -a 256 -c simo-0.1.5-build60-unsigned.ipa.sha256
+shasum -a 256 -c simo-0.1.5-build67-unsigned.ipa.sha256
 ```
 
 `OK` means the check passed. If it says `FAILED`, download both files from the same release again.
@@ -86,7 +86,7 @@ shasum -a 256 -c simo-0.1.5-build60-unsigned.ipa.sha256
 Windows PowerShell:
 
 ```powershell
-Get-FileHash .\simo-0.1.5-build60-unsigned.ipa -Algorithm SHA256
+Get-FileHash .\simo-0.1.5-build67-unsigned.ipa -Algorithm SHA256
 ```
 
 Open the `.sha256` file in a text editor and compare its first string with `Hash`. Letter case may differ; all other characters must match.

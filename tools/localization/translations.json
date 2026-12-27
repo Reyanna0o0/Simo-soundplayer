@@ -13663,5 +13663,345 @@
     "zh-Hant": "正在準備所選檔案…",
     "ja": "選択したファイルを準備中…",
     "ko": "선택한 파일 준비 중…"
+  },
+  "保留旧关联。请先核对原文件，音轨可在播放时尝试找回。": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Existing links are kept. Check the files first. Playback can try to locate missing tracks.",
+    "ja": "元のリンクを保持します。ファイルを確認してください。見つからないトラックは再生時にも検索できます。",
+    "ko": "기존 연결을 유지합니다. 원본 파일을 확인하세요. 누락된 트랙은 재생할 때 찾을 수 있습니다.",
+    "zh-Hant": "保留舊關聯。請先核對原檔案，音軌可在播放時嘗試找回。"
+  },
+  "停止更新": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Stop",
+    "ja": "停止",
+    "ko": "중지",
+    "zh-Hant": "停止更新"
+  },
+  "即使时间和大小未变，也会读取这部作品的字幕和台本。适合旧版已入库的作品。": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Read this work’s subtitles and scripts even if size and date are unchanged. Useful for older imports.",
+    "ja": "日時やサイズが同じでも、この作品の字幕と台本を読み込みます。旧版で追加した作品に便利です。",
+    "ko": "크기와 날짜가 같아도 이 작품의 자막과 대본을 읽습니다. 이전 버전에서 추가한 작품에 유용합니다.",
+    "zh-Hant": "即使時間和大小未變，也會讀取這部作品的字幕和台本。適合舊版已入庫的作品。"
+  },
+  "原位置未找到": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Missing at original location",
+    "ja": "元の場所にありません",
+    "ko": "원래 위치에서 찾을 수 없음",
+    "zh-Hant": "原位置找不到"
+  },
+  "只读取 NAS，保留原分组、顺序和手动字幕。缺失或存疑的文件不会自动移除。": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "NAS access is read-only. Groups, order and manual subtitles are preserved. Missing or uncertain links are kept for review.",
+    "ja": "NAS は読み取り専用です。グループ、順序、手動字幕を保持します。見つからないファイルや確認が必要な項目も削除しません。",
+    "ko": "NAS에서 읽기만 합니다. 기존 그룹, 순서, 수동 자막을 유지하며 누락되거나 불확실한 파일은 자동 삭제하지 않습니다.",
+    "zh-Hant": "只讀取 NAS，保留原分組、順序和手動字幕。缺少或有疑義的檔案不會自動移除。"
+  },
+  "可能已移动或有冲突": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Possible moves or conflicts",
+    "ja": "移動の可能性または競合",
+    "ko": "이동 가능성 또는 충돌",
+    "zh-Hant": "可能已移動或有衝突"
+  },
+  "同时核对同名字幕和台本": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Recheck existing subtitles and scripts",
+    "ja": "同名の字幕と台本も再確認",
+    "ko": "같은 이름의 자막과 대본도 확인",
+    "zh-Hant": "同時核對同名字幕和台本"
+  },
+  "字幕没有可用的时间轴，已保留原内容。": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "No usable subtitle timing. Existing content was kept.",
+    "ja": "字幕の時刻情報を読み取れません。元の内容を保持しました。",
+    "ko": "사용할 수 있는 자막 타임코드가 없어 기존 내용을 유지했습니다.",
+    "zh-Hant": "字幕沒有可用的時間軸，已保留原內容。"
+  },
+  "已停止，已完成的作品保留更新。": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Stopped. Completed updates have been saved.",
+    "ja": "停止しました。更新済みの作品は保存されています。",
+    "ko": "중지했습니다. 완료한 작품의 변경 사항은 유지됩니다.",
+    "zh-Hant": "已停止，已完成的作品保留更新。"
+  },
+  "已更新": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Updated",
+    "ja": "更新済み",
+    "ko": "업데이트됨",
+    "zh-Hant": "已更新"
+  },
+  "应用更新": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Apply updates",
+    "ja": "更新を適用",
+    "ko": "업데이트 적용",
+    "zh-Hant": "套用更新"
+  },
+  "待查看": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Pending",
+    "ja": "未確認",
+    "ko": "검토 대기",
+    "zh-Hant": "待檢視"
+  },
+  "待核对": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Needs review",
+    "ja": "要確認",
+    "ko": "확인 필요",
+    "zh-Hant": "待核對"
+  },
+  "批量更新": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Batch update",
+    "ja": "一括更新",
+    "ko": "일괄 업데이트",
+    "zh-Hant": "批次更新"
+  },
+  "文件或关联已改变，请重新检查后再更新。": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Files or links have changed. Check again before updating.",
+    "ja": "ファイルまたはリンクが変わりました。再確認してから更新してください。",
+    "ko": "파일 또는 연결이 변경되었습니다. 다시 확인한 후 업데이트하세요.",
+    "zh-Hant": "檔案或關聯已變更，請重新檢查後再更新。"
+  },
+  "新增": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "New",
+    "ja": "追加",
+    "ko": "신규",
+    "zh-Hant": "新增"
+  },
+  "新增附件": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "New attachments",
+    "ja": "追加の添付ファイル",
+    "ko": "새 첨부 파일",
+    "zh-Hant": "新增附件"
+  },
+  "新增音轨": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "New tracks",
+    "ja": "追加トラック",
+    "ko": "새 트랙",
+    "zh-Hant": "新增音軌"
+  },
+  "无法确认这部作品的原文件夹。请先在作品文件中核对来源。": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Unable to identify the original folder. Check the source in Work Files.",
+    "ja": "元のフォルダを特定できません。作品ファイルで場所を確認してください。",
+    "ko": "원본 폴더를 찾을 수 없습니다. 작품 파일에서 경로를 확인하세요.",
+    "zh-Hant": "無法確認這部作品的原始資料夾。請先在作品檔案中核對來源。"
+  },
+  "更新": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Updates",
+    "ja": "更新",
+    "ko": "업데이트",
+    "zh-Hant": "更新"
+  },
+  "更新作品内容": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Update work files",
+    "ja": "作品ファイルを更新",
+    "ko": "작품 파일 업데이트",
+    "zh-Hant": "更新作品內容"
+  },
+  "更新完成": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Update complete",
+    "ja": "更新完了",
+    "ko": "업데이트 완료",
+    "zh-Hant": "更新完成"
+  },
+  "有更新": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Update available",
+    "ja": "更新あり",
+    "ko": "업데이트 있음",
+    "zh-Hant": "有更新"
+  },
+  "未找到作品": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Work not found",
+    "ja": "作品が見つかりません",
+    "ko": "작품을 찾을 수 없음",
+    "zh-Hant": "找不到作品"
+  },
+  "未自动配对的文档": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Documents to match manually",
+    "ja": "手動割り当てが必要な書類",
+    "ko": "수동 연결이 필요한 문서",
+    "zh-Hant": "未自動配對的文件"
+  },
+  "核对所选作品": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Review selected works",
+    "ja": "選択した作品を確認",
+    "ko": "선택한 작품 확인",
+    "zh-Hant": "核對所選作品"
+  },
+  "正在更新": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Updating",
+    "ja": "更新中",
+    "ko": "업데이트 중",
+    "zh-Hant": "正在更新"
+  },
+  "正在检查": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Checking",
+    "ja": "確認中",
+    "ko": "확인 중",
+    "zh-Hant": "正在檢查"
+  },
+  "没有发现变化": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "No changes found",
+    "ja": "変更はありません",
+    "ko": "변경 사항 없음",
+    "zh-Hant": "沒有發現變化"
+  },
+  "确认移动": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Verified moves",
+    "ja": "移動を確認済み",
+    "ko": "확인된 이동",
+    "zh-Hant": "已確認移動"
+  },
+  "返回选择作品": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Back to selection",
+    "ja": "作品選択に戻る",
+    "ko": "작품 선택으로 돌아가기",
+    "zh-Hant": "返回選擇作品"
+  },
+  "重新检查": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Check again",
+    "ja": "再確認",
+    "ko": "다시 확인",
+    "zh-Hant": "重新檢查"
+  },
+  "附件内容有变化": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Changed attachments",
+    "ja": "変更された添付ファイル",
+    "ko": "변경된 첨부 파일",
+    "zh-Hant": "附件內容有變化"
+  },
+  "音频有变化 · 播放时核对": {
+    "context": [
+      "NASUpdateSheet",
+      "NASWorkUpdates"
+    ],
+    "en": "Audio changed · verify at playback",
+    "ja": "音声変更あり・再生時に確認",
+    "ko": "오디오 변경됨 · 재생 시 확인",
+    "zh-Hant": "音訊有變化 · 播放時核對"
   }
 }

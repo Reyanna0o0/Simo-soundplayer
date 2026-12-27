@@ -440,9 +440,21 @@ struct SubtitlePageView: View {
 
     private var emptyState: some View {
         ContentUnavailableView {
-            Label("没有字幕", systemImage: "text.bubble")
+            if subtitles.isLoading {
+                ProgressView("正在查找字幕…")
+            } else {
+                Label("没有字幕", systemImage: "text.bubble")
+            }
         } description: {
-            Text("有字幕文件时，可点底部「⋯」导入。整部作品的 PDF 或 TXT 台本可在作品详情的「⋯」菜单里按音轨配对。")
+            if let error = subtitles.loadError { Text(error) }
+            else if !subtitles.isLoading {
+                Text("有字幕文件时，可点底部「⋯」导入。整部作品的 PDF 或 TXT 台本可在作品详情的「⋯」菜单里按音轨配对。")
+            }
+        } actions: {
+            if let item = player.currentItem, item.isNetworkAudio, !subtitles.isLoading, subtitles.canFindNASSubtitles {
+                Button("查找同目录字幕") { subtitles.findNASSubtitles(for: item, store: store, retry: true) }
+                    .accessibilityIdentifier("findNASSubtitles")
+            }
         }
     }
 

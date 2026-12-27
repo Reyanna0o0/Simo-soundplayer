@@ -11,11 +11,33 @@ import Foundation
 /// - 时间一律存**毫秒整数**，避免时区/浮点问题
 public enum Schema {
 
-    public static let currentVersion = 29
+    public static let currentVersion = 30
 
     public static var migrations: [Migration] {
-        [migration1, migration2, migration3, migration4, migration5, migration6, migration7, migration8, migration9, migration10, migration11, migration12, migration13, migration14, migration15, migration16, migration17, migration18, migration19, migration20, migration21, migration22, migration23, migration24, migration25, migration26, migration27, migration28, migration29]
+        [migration1, migration2, migration3, migration4, migration5, migration6, migration7, migration8, migration9, migration10, migration11, migration12, migration13, migration14, migration15, migration16, migration17, migration18, migration19, migration20, migration21, migration22, migration23, migration24, migration25, migration26, migration27, migration28, migration29, migration30]
     }
+
+    // Retain the work summary for browsing. The independent clock follows the
+    // track ID across reorders, relinks and moves. Seed only real matching rows.
+    static let migration30 = Migration(version: 30, sql: """
+    CREATE TABLE audio_playback_position (
+        track_id INTEGER PRIMARY KEY REFERENCES track(id) ON DELETE CASCADE,
+        position_ms INTEGER NOT NULL CHECK(position_ms >= 0)
+    );
+    INSERT INTO audio_playback_position(track_id, position_ms)
+        SELECT t.id, w.last_played_position FROM work w
+        JOIN track t ON t.id = w.last_played_track_id AND t.work_id = w.id
+        WHERE w.last_played_position > 0;
+    CREATE TRIGGER save_audio_playback_position
+    AFTER UPDATE OF last_played_track_id, last_played_position ON work
+    WHEN NEW.last_played_track_id IS NOT NULL
+    BEGIN
+        INSERT INTO audio_playback_position(track_id, position_ms)
+            SELECT id, MAX(0, NEW.last_played_position) FROM track
+            WHERE id = NEW.last_played_track_id AND work_id = NEW.id
+            ON CONFLICT(track_id) DO UPDATE SET position_ms = excluded.position_ms;
+    END;
+    """)
 
     static let migration29 = Migration(version: 29, sql: """
     \(CatalogTagRegistry.schemaSQL)

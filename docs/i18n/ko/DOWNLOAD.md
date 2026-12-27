@@ -2,13 +2,13 @@
 
 [简体中文](../../DOWNLOAD.md) · [繁體中文](../zh-Hant/DOWNLOAD.md) · [English](../en/DOWNLOAD.md) · [日本語](../ja/DOWNLOAD.md) · **한국어**
 
-**iOS 0.1.5 정식 버전 · build 60**
+**iOS 0.1.5 정식 버전 · build 67**
 
-**[IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa)** · [업데이트 내역](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) · [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-source.zip) · [체크섬](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa.sha256)
+**[IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa)** · [업데이트 내역](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-build67) · [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-source.zip) · [체크섬](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa.sha256)
 
-IPA는 직접 서명해야 합니다. 먼저 백업한 뒤 기존 앱을 삭제하지 말고 같은 서명 계정과 앱 식별자로 덮어써서 업데이트하세요.
+IPA는 직접 서명해야 합니다. 기존 앱을 삭제하지 말고 같은 서명 계정과 앱 식별자로 덮어써서 업데이트하세요. 업데이트 전에 보관함 전체를 백업하고 사본을 따로 보관하세요. 이전 버전에서는 새 보관함이나 백업을 읽지 못할 수 있습니다.
 
-복원하면 현재 보관함 전체가 교체됩니다. 외부 및 NAS 파일은 별도 보관하고 이전 후 다시 연결하세요. 실제 기기 두 대 사이의 전체 복원은 아직 검증하지 않았습니다. 이전 버전이 새 데이터를 읽지 못할 수 있으므로 다운그레이드를 피하세요.
+복원하면 현재 보관함 전체가 교체됩니다. 외부 및 NAS 파일은 별도 보관하고 이전 후 다시 연결하세요. 실제 기기 두 대 사이의 전체 복원은 아직 검증하지 않았습니다.
 
 **iOS / iPadOS 18 이상**이 필요합니다. Windows PC 또는 Mac에서 다운로드하세요. GitHub 계정은 필요하지 않습니다.
 

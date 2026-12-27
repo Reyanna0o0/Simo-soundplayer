@@ -54,7 +54,7 @@ enum AutomaticPDFScripts {
             let prefix = parent.joined(separator: "/") + "/"
             let local = tracks.filter { $0.relativePath?.hasPrefix(prefix) == true }
             if !local.isEmpty {
-                return contentScope(ScriptRecording.scope(local, scriptPath: path, preferMain: false), fileName: name)
+                return contentScope(ScriptRecording.scope(local, scriptPath: path, preferMain: local.count == tracks.count), fileName: name)
             }
             parent = parent.dropLast()
         }
@@ -172,7 +172,15 @@ enum AutomaticPDFScripts {
                 if !matches.isEmpty {
                     let bytes = try Data(contentsOf: url, options: .mappedIfSafe)
                     let digest = Data(SHA256.hash(data: bytes)).base64EncodedString()
-                    let edition = ScriptEdition(path: relative, digest: digest, tracks: Set(sections.compactMap(\.trackNumber)))
+                    let versionPath: String?
+                    if let root = input.workRoot {
+                        let base = URL(fileURLWithPath: root).resolvingSymlinksInPath().standardizedFileURL.path + "/"
+                        versionPath = url.path.hasPrefix(base) ? String(url.path.dropFirst(base.count)) : nil
+                    } else {
+                        versionPath = input.isNetwork ? relative : nil
+                    }
+                    let edition = ScriptEdition(path: relative, digest: digest, tracks: Set(sections.compactMap(\.trackNumber)),
+                                                versionPath: versionPath)
                     result.documents.append(Document(relativePath: relative, assignments: matches, edition: edition))
                 }
             } catch {
@@ -197,7 +205,12 @@ enum AutomaticPDFScripts {
                     result.forReview.insert(document.relativePath)
                     result.reasons[document.relativePath] = InterfaceLocalization.text("多份不同的台本指向同一条音轨，需手动确认。")
                 } else if !paths.contains(document.relativePath), result.reasons[document.relativePath] == nil {
-                    result.reasons[document.relativePath] = InterfaceLocalization.text("这份台本有内容相同的副本，已合并处理。")
+                    let duplicate = editionsByTrack[id]?.contains {
+                        paths.contains($0.path) && $0.digest == document.edition.digest
+                    } == true
+                    result.reasons[document.relativePath] = duplicate
+                        ? InterfaceLocalization.text("这份台本有内容相同的副本，已合并处理。")
+                        : InterfaceLocalization.text("已优先匹配对应版本的台本。")
                 }
                 return paths.contains(document.relativePath)
             }
@@ -248,8 +261,13 @@ struct WorkPDFMatchReport {
 
     let matchedCount: Int
     let files: [File]
+    var subtitleCount = 0
+    var attachedCount = 0
 
     var summary: String {
-        files.isEmpty ? InterfaceLocalization.text("未找到 PDF、TXT 或 Markdown 台本，可从「文件」中选择。") : InterfaceLocalization.text("找到 \(files.count) 份文档，台本已匹配 \(matchedCount) 条音轨。")
+        if subtitleCount > 0 {
+            return InterfaceLocalization.text("匹配到 \(matchedCount) 条音轨，已挂载 \(attachedCount) / \(subtitleCount) 份字幕。")
+        }
+        return files.isEmpty ? InterfaceLocalization.text("未找到 PDF、TXT 或 Markdown 台本，可从「文件」中选择。") : InterfaceLocalization.text("找到 \(files.count) 份文档，台本已匹配 \(matchedCount) 条音轨。")
     }
 }

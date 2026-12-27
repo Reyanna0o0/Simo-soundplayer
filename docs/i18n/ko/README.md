@@ -8,11 +8,13 @@
 
 <p align="center">iOS / iPadOS 18 이상 · Android 10+ Beta 5</p>
 
-**iOS 0.1.5 정식 버전 · build 60**
+**iOS 0.1.5 정식 버전 · build 67**
 
-**[IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa)** · [업데이트 내역](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5) · [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-source.zip) · [체크섬](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5/simo-0.1.5-build60-unsigned.ipa.sha256)
+**[IPA 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa)** · [업데이트 내역](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-build67) · [소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-source.zip) · [체크섬](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-build67/simo-0.1.5-build67-unsigned.ipa.sha256)
 
-로컬 재생, NAS, 작품 목록을 한 앱에서 이용할 수 있습니다. 저장 위치별로 작품을 보고 폴더 그룹을 접거나 작품 안에서 삽화와 대본, 번역을 열 수 있습니다.
+기기와 NAS의 트랙마다 재생 위치를 기억합니다. 일시 정지 중에 옮긴 위치도 저장합니다. NAS 전체를 새로 고친 뒤 추가된 트랙, 특전, 자막을 확인하고 작품을 하나씩 또는 한꺼번에 업데이트할 수 있습니다.
+
+**업데이트 전에 보관함 전체를 백업하고 사본을 따로 보관하세요. 이전 버전에서는 새 보관함이나 백업을 읽지 못할 수 있습니다.**
 
 ### Android 0.1.5 Beta 5
 

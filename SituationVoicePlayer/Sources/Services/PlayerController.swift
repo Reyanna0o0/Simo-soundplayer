@@ -106,7 +106,7 @@ final class PlayerController: ObservableObject {
         pause(immediately: true)
         // AVPlayer's seek is asynchronous. Submit only one seek on resume,
         // without reporting an unconfirmed time or resuming at the old clock.
-        if !isNetworkAudio { seek(to: startMS) }
+        if !isNetworkAudio { seek(to: startMS, saveTarget: false) }
         let audition = ClipAudition(itemID: itemID, startMS: startMS, endMS: endMS)
         clipAudition = audition
         resume()
@@ -210,6 +210,7 @@ final class PlayerController: ObservableObject {
     private(set) var queueCollection: SavedPlaylistGroup?
     private var clock = PlaybackClock()
     private var ticker: Timer?
+    private var audioProgress = AudioProgressMonitor()
     private weak var libraryStore: LibraryStore?
     private var relinkSubscription: AnyCancellable?
     private var audioReplacementSubscription: AnyCancellable?
@@ -558,7 +559,7 @@ final class PlayerController: ObservableObject {
         invalidatePendingPlaybackCommands()
         if needsMediaReload {
             if isNetworkAudio { reloadNetworkAudio(autoplay: true) }
-            else { loadAndPlayCurrent() }
+            else { loadAndPlayCurrent(advanceOnFailure: false) }
             return
         }
         if isLoadingMedia {
@@ -569,9 +570,12 @@ final class PlayerController: ObservableObject {
         if isVideo, movie.player.currentItem == nil || movie.player.currentItem?.status == .failed {
             loadAndPlayCurrent(); return
         }
-        if durationMS > 0, positionMS >= durationMS { positionMS = 0 }
+        // A pause can arrive before AVPlayer has acknowledged the latest drag.
+        // Keep the pending destination separate from the displayed media clock.
+        let pending = isNetworkAudio ? network.requestedPositionMS : nil
+        if pending == nil, durationMS > 0, positionMS >= durationMS { positionMS = 0 }
         do {
-            try startMedia(at: positionMS)
+            try startMedia(at: pending ?? positionMS)
         } catch {
             interruptionState.cancelPlaybackIntent()
             cancelSleepTimerForUnplayableTarget()
@@ -580,6 +584,9 @@ final class PlayerController: ObservableObject {
         }
         errorMessage = nil
         isPlaying = true
+        // The synchronous seek callback ran while isPlaying was still false.
+        // Do not publish a ready state with the pre-drag AVPlayer clock.
+        if isNetworkAudio { isWaitingForNetwork = network.isWaiting }
         clock.play()
         startTicker()
         updateNowPlaying()
@@ -597,7 +604,6 @@ final class PlayerController: ObservableObject {
                       candidate.current?.isSavedClip == false else { endCall(); return }
                 // Preserve the user's loop setting; only the call's progression is bounded.
                 candidate.repeatMode = queue.repeatMode
-                persistPosition()
                 queue = candidate
                 reconcileSleepTimer(previousItemID: previousID, manualSelection: true,
                                     notice: InterfaceLocalization.text("已跳过所选停止音轨，定时已取消。"))
@@ -606,7 +612,6 @@ final class PlayerController: ObservableObject {
             }
             return
         }
-        persistPosition()
         if queue.advance(auto: false) {
             reconcileSleepTimer(previousItemID: previousID, manualSelection: true,
                                 notice: InterfaceLocalization.text("已跳过所选停止音轨，定时已取消。"))
@@ -619,32 +624,17 @@ final class PlayerController: ObservableObject {
     func previous() {
         guard !libraryBackupLocksPlayback, videoPreviewToken == nil else { return }
         if callPhase == .connecting { endCall(); return }
-        persistPosition()
-        let elapsed = capturePositionMS
+        var candidate = queue
+        if isInCall { candidate.repeatMode = .off }
+        guard candidate.retreat(), let target = candidate.current else { return }
+        if isInCall, target.workID != callWorkID || target.isSavedClip { return }
+        candidate.repeatMode = queue.repeatMode
         let previousID = currentItem?.id
-        if isInCall {
-            var candidate = queue
-            candidate.repeatMode = .off
-            guard candidate.retreat(elapsedMS: elapsed), candidate.current?.workID == callWorkID,
-                  candidate.current?.isSavedClip == false else { return }
-            candidate.repeatMode = queue.repeatMode
-            queue = candidate
-            reconcileSleepTimer(previousItemID: previousID, manualSelection: true,
-                                notice: InterfaceLocalization.text("已离开所选停止音轨，定时已取消。"))
-            if elapsed > 3_000 { seek(to: 0) }
-            else { loadAndPlayCurrent() }
-            return
-        }
-        if queue.retreat(elapsedMS: elapsed) {
-            reconcileSleepTimer(previousItemID: previousID, manualSelection: true,
-                                notice: InterfaceLocalization.text("已离开所选停止音轨，定时已取消。"))
-            if elapsed > 3_000 {
-                // 回到本曲开头
-                seek(to: 0)
-            } else {
-                loadAndPlayCurrent()
-            }
-        }
+        queue = candidate
+        reconcileSleepTimer(previousItemID: previousID, manualSelection: true,
+                            notice: InterfaceLocalization.text("已离开所选停止音轨，定时已取消。"))
+        // Never skip forward to the item we just left if the previous file is unavailable.
+        loadAndPlayCurrent(advanceOnFailure: false)
     }
 
     func prepareForTimelineDrag() {
@@ -652,16 +642,27 @@ final class PlayerController: ObservableObject {
     }
 
     func seek(to positionMS: Int) {
+        seek(to: positionMS, saveTarget: true)
+    }
+
+    private func seek(to positionMS: Int, saveTarget: Bool) {
         guard !libraryBackupLocksPlayback, videoPreviewToken == nil else { return }
         if clipAudition != nil { clipAudition = nil }
+        audioProgress = AudioProgressMonitor()
         let target = durationMS > 0 ? min(max(0, positionMS), durationMS) : max(0, positionMS)
         if isNetworkAudio {
             checkpointListening(ending: true)
             networkListeningEvidence.resetBaseline()
-            networkRecoveryPositionMS = target
-            if isLoadingMedia { networkRestorePositionMS = target; return }
             guard !network.hasFailed else { return }
+            networkRecoveryPositionMS = target
+            if isLoadingMedia {
+                networkRestorePositionMS = target
+                if saveTarget { persistPosition(seekTarget: target) }
+                return
+            }
+            guard network.isReady else { return }
             network.seek(to: target, playing: isPlaying)
+            if saveTarget { persistPosition(seekTarget: target) }
             // Do not move subtitle/media time to an unfulfilled request.
             updateNowPlaying()
             return
@@ -673,6 +674,7 @@ final class PlayerController: ObservableObject {
         } else if isPlaying { engine.seek(toMilliseconds: target, playing: true) }
         clock.seek(to: target)
         self.positionMS = target
+        if saveTarget, !isVideo { persistPosition(seekTarget: target) }
         updateNowPlaying()
     }
 
@@ -688,7 +690,6 @@ final class PlayerController: ObservableObject {
         guard queue.items.indices.contains(index) else { return }
         if callPhase == .connecting { endCall(); return }
         if isInCall, queue.items[index].workID != callWorkID || queue.items[index].isSavedClip { endCall(); return }
-        persistPosition()
         let previousID = currentItem?.id
         if queue.jump(toItemIndex: index) {
             reconcileSleepTimer(previousItemID: previousID, manualSelection: true,
@@ -885,7 +886,7 @@ final class PlayerController: ObservableObject {
         network.load(previous: previous) {
             let service = NetworkLibraryService.shared
             let binding = try service.binding(for: item)
-            let adapter = try await service.catalogAdapter(for: binding.source)
+            let adapter = try await service.playbackAdapter(for: binding.source)
             return .init(adapter: adapter, binding: binding)
         }
         updateNowPlaying()
@@ -1064,13 +1065,17 @@ final class PlayerController: ObservableObject {
         interruptionState.cancelPlaybackIntent()
         invalidatePendingPlaybackCommands()
         persistPosition()
+        // Keep the existing spoken-audio session across an uninterrupted switch.
+        // Deactivation invites other apps to take it back between two tracks.
+        let keepSession = autoplay && isPlaying && ownsAudioSession && !isVideo
+            && queue.current?.isVideo == false && !interruptionState.isInterrupted
         stopTicker()
         isPlaying = false
         pendingMediaAutoplay = false
         isLoadingMedia = false
         engine.stop(); movie.stop(); network.stop(); videoLease = nil; audioFileLease = nil
         isWaitingForNetwork = false
-        releaseAudioSession()
+        if !keepSession { releaseAudioSession() }
         videoScale = 1
         needsMediaReload = false
         // 删除或离线的文件可能仍在已打开的队列里；循环模式下也只尝试一轮。
@@ -1087,6 +1092,7 @@ final class PlayerController: ObservableObject {
                     return
                 }
                 if item.isVideo {
+                    releaseAudioSession()
                     try loadVideo(item, autoplay: autoplay)
                     return
                 }
@@ -1100,6 +1106,7 @@ final class PlayerController: ObservableObject {
                 return
             } catch {
                 SpeakerProtection.shared.endPlayback(owner: "main")
+                releaseAudioSession()
                 needsMediaReload = true
                 errorMessage = error.localizedDescription
                 DebugLog.write("无法打开 \(item.trackTitle)：\(error.localizedDescription)")
@@ -1108,16 +1115,16 @@ final class PlayerController: ObservableObject {
                     sleepTimerNotice = InterfaceLocalization.text("所选停止音轨无法播放，定时已取消。")
                 }
                 if !advanceOnFailure {
-                    // A confirmed source replacement must not select another
-                    // recording if reopening this one fails. Keep the repaired
-                    // queue item available for an explicit later retry.
+                    // Keep a failed selection for retry without copying the outgoing time.
+                    if isInCall { stopCallAfterFailedLoad(); return }
+                    let sameItem = currentItem?.id == item.id
                     waveformTask?.cancel()
                     waveform = .empty
                     clearClipStart()
                     currentItem = item
                     currentWorkTitle = libraryStore?.displayWorkTitle(for: item) ?? item.workTitle
                     durationMS = max(0, item.durationMS ?? 0)
-                    positionMS = min(max(0, positionMS), durationMS)
+                    positionMS = sameItem ? min(max(0, positionMS), durationMS) : resumePosition(for: item)
                     clock.reset(positionMS: positionMS, durationMS: durationMS)
                     hasQueue = !queue.isEmpty
                     queuePositionText = queue.progressDescription
@@ -1156,8 +1163,8 @@ final class PlayerController: ObservableObject {
         // Retain queue order/identity and the failed selection for an explicit retry.
         needsMediaReload = true
         currentItem = queue.current
-        positionMS = queue.current.map(resumePosition) ?? 0
         durationMS = queue.current?.durationMS ?? 0
+        positionMS = queue.current.map(resumePosition) ?? 0
         currentWorkTitle = queue.current.map { libraryStore?.displayWorkTitle(for: $0) ?? $0.workTitle } ?? ""
         currentOfficialCover = queue.current.flatMap { libraryStore?.catalog.byWork[$0.workID]?.dlsiteCoverURL }
         currentCoverPath = queue.current.flatMap { libraryStore?.coverPath(forWorkID: $0.workID) }
@@ -1207,7 +1214,7 @@ final class PlayerController: ObservableObject {
         guard videoPreviewToken == nil, isPlaying, isVideo || isNetworkAudio || engine.isEngineRunning else { return }
         if let audition = clipAudition, audition.itemID == currentItem?.id {
             pause(immediately: true)
-            seek(to: audition.endMS)
+            seek(to: audition.endMS, saveTarget: false)
             return
         }
         persistPosition(finalPositionReached: true)
@@ -1258,8 +1265,48 @@ final class PlayerController: ObservableObject {
     }
 
     private func stopTicker() {
+        audioProgress = AudioProgressMonitor()
         ticker?.invalidate()
         ticker = nil
+    }
+
+    /// Uses the ticker for the current item only. System pauses, seeks, preview
+    /// audio and pending file checks must never be interpreted as a stalled start.
+    private func recoverAudioIfNeeded(uptime: TimeInterval) -> Bool {
+        guard !isVideo, !isLoadingMedia, !needsMediaReload, ownsAudioSession,
+              !libraryBackupLocksPlayback, videoPreviewToken == nil, !interruptionState.isInterrupted,
+              clipAudition == nil, let item = currentItem, item.id == queue.current?.id,
+              !isNetworkAudio || network.canMonitorProgress else {
+            audioProgress.suspend()
+            return false
+        }
+        let action = audioProgress.sample(positionMS: positionMS, uptime: uptime,
+            buffering: isNetworkAudio && network.isBuffering, network: isNetworkAudio)
+        guard action != .wait else { return false }
+        checkpointListening(ending: true)
+        if action == .retry {
+            DebugLog.write("音轨进度停滞，尝试原位恢复。网络音频=\(isNetworkAudio)")
+            do {
+                if isNetworkAudio {
+                    networkListeningEvidence.resetBaseline()
+                    network.recoverProgress(at: positionMS)
+                } else {
+                    engine.prepareForInterruptionRecovery()
+                    try startAudio(at: positionMS)
+                }
+                return true
+            } catch {
+                DebugLog.write("音频引擎恢复失败：\(error.localizedDescription)")
+            }
+        }
+        if isNetworkAudio {
+            network.reportStall()
+        } else {
+            if isInCall { endCall() } else { pause(immediately: true) }
+            engine.prepareForInterruptionRecovery()
+            errorMessage = InterfaceLocalization.text("音频播放已停滞，已保留当前位置，请点播放重试。")
+        }
+        return true
     }
 
     private func tick() {
@@ -1269,6 +1316,7 @@ final class PlayerController: ObservableObject {
         clock.reconcile(enginePositionMS: positionMS)
 
         let uptime = ProcessInfo.processInfo.systemUptime
+        if recoverAudioIfNeeded(uptime: uptime) { return }
         if isNetworkAudio {
             networkListeningEvidence.sample(positionMS: positionMS, uptime: uptime, rate: rate,
                 advancing: network.isActuallyPlaying)
@@ -1335,16 +1383,31 @@ final class PlayerController: ObservableObject {
             return ResumePolicy.resumePosition(savedMS: (try? store.repository?.videoPlaybackPosition(attachmentID: attachmentID)) ?? 0,
                                                durationMS: durationMS)
         }
-        guard !item.isSavedClip, let store = libraryStore,
-              let work = try? store.work(id: item.workID),
-              work.lastPlayedTrackID == item.trackID
-        else { return 0 }
-        return ResumePolicy.resumePosition(savedMS: work.lastPlayedPositionMS, durationMS: durationMS)
+        guard !item.isSavedClip, let repo = libraryStore?.repository else { return 0 }
+        let saved = (try? repo.audioPlaybackPosition(workID: item.workID, trackID: item.trackID)) ?? 0
+        return ResumePolicy.resumePosition(savedMS: saved, durationMS: durationMS)
     }
 
-    private func persistPosition(finalPositionReached: Bool = false) {
+    func checkpointBeforeBackground() {
+        flushListeningStatistics()
+        if isPlaying { persistPosition() }
+    }
+
+    private func persistPosition(finalPositionReached: Bool = false, seekTarget: Int? = nil) {
         guard !libraryBackupLocksPlayback || isQuiescingForBackup,
               let store = libraryStore, let item = currentItem, !item.isSavedClip else { return }
+        // A committed drag is durable immediately, including a paused drag
+        // back to zero. While a network seek is pending the old confirmed
+        // clock remains useful for captions, but cannot overwrite that target.
+        if let seekTarget {
+            guard item.attachmentID == nil else { return }
+            store.savePlaybackPosition(workID: item.workID, trackID: item.trackID,
+                                       positionMS: seekTarget, durationMS: durationMS, fromSeek: true)
+            lastSavedAt = Date()
+            return
+        }
+        if isNetworkAudio, !finalPositionReached,
+           isLoadingMedia || !network.isReady || network.isSeeking || network.hasFailed { return }
         let position = finalPositionReached ? durationMS : capturePositionMS
         if let attachmentID = item.attachmentID {
             guard !isLoadingMedia else { return }

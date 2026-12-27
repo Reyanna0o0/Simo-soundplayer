@@ -28,6 +28,7 @@ struct WorkFavoritesView: View {
                     Group {
                         if managing {
                             collectionRow(group)
+                                .accessibilityElement(children: .contain)
                         } else {
                             NavigationLink {
                                 FavoriteGroupDetail(groupID: group.id)
@@ -74,23 +75,40 @@ struct WorkFavoritesView: View {
         let works = store.favoriteWorks.filter {
             $0.libraryKind == store.currentLibrary && store.favoriteMemberships[$0.id]?.contains(group.id) == true
         }
-        return HStack(spacing: 12) {
-            CoverImageView(path: works.first?.resolvedCoverPath, officialURL: works.first?.dlsiteCoverURL)
+        return FavoriteFolderRow(group: group, count: works.count, cover: works.first,
+                                 rename: managing ? { editing = group } : nil,
+                                 remove: managing ? { removing = group } : nil)
+    }
+}
+
+/// Both directories share the artwork slot and typography. Only the media
+/// library supplies editing actions; the catalog keeps its own membership rules.
+struct FavoriteFolderRow: View {
+    let group: NamedCollection
+    let count: Int
+    let cover: WorkRecord?
+    var nasFallback: NASIndexedWork? = nil
+    var rename: (() -> Void)? = nil
+    var remove: (() -> Void)? = nil
+
+    var body: some View {
+        HStack(spacing: 12) {
+            CoverImageView(path: cover?.resolvedCoverPath, officialURL: cover?.dlsiteCoverURL,
+                           nasFallback: nasFallback)
                 .frame(width: 80, height: 60)
             VStack(alignment: .leading, spacing: 4) {
-                if managing {
-                    CollectionRenameLabel(group: group) { editing = group }
+                if let rename {
+                    CollectionRenameLabel(group: group, rename: rename)
                 } else {
                     Text(group.name)
                 }
-                Text("\(works.count) 部作品").font(.caption).foregroundStyle(AppTheme.secondaryText)
+                Text("\(count) 部作品").font(.caption).foregroundStyle(AppTheme.secondaryText)
             }
             Spacer(minLength: 0)
-            if managing && group.id != CollectionKind.favorites.defaultID {
-                CollectionDeleteButton(group: group) { removing = group }
+            if let remove, group.id != CollectionKind.favorites.defaultID {
+                CollectionDeleteButton(group: group, remove: remove)
             }
         }
-        .accessibilityElement(children: .contain)
     }
 }
 

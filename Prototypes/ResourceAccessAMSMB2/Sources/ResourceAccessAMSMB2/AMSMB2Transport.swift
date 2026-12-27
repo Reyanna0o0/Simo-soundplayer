@@ -10,9 +10,14 @@ public struct AMSMB2Transport: SMBTransport {
     private let diagnosticSink: SMBDiagnosticSink?
     private let reads: SMBReadSession<SMB2Manager>?
 
-    public init(operationTimeout: TimeInterval = 15, diagnosticSink: SMBDiagnosticSink? = nil) throws {
-        guard operationTimeout.isFinite, operationTimeout > 0, operationTimeout <= 120 else {
-            throw ResourceAccessError.invalidConfiguration("SMB timeout must be within 0...120 seconds")
+    /// A sleeping share may need longer to connect than a live player can wait for one packet.
+    /// The shorter timeout only applies to established, read-only sessions.
+    public init(operationTimeout: TimeInterval = 15, connectedReadTimeout: TimeInterval? = nil,
+                diagnosticSink: SMBDiagnosticSink? = nil) throws {
+        let live = connectedReadTimeout ?? operationTimeout
+        guard operationTimeout.isFinite, operationTimeout > 0, operationTimeout <= 120,
+              live.isFinite, live > 0, live <= operationTimeout else {
+            throw ResourceAccessError.invalidConfiguration("SMB timeouts must satisfy 0 < read timeout <= connection timeout <= 120 seconds")
         }
         self.operationTimeout = operationTimeout
         self.diagnosticSink = diagnosticSink
@@ -21,6 +26,7 @@ public struct AMSMB2Transport: SMBTransport {
             do {
                 try await manager.connectShare(name: request.configuration.share,
                                                 encrypted: request.configuration.requiresEncryption)
+                if connectedReadTimeout != nil { manager.timeout = live }
                 return manager
             } catch {
                 try? await manager.disconnectShare(gracefully: true)
