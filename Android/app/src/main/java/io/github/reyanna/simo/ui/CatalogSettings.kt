@@ -161,9 +161,14 @@ internal fun CatalogSettings(c:CatalogController,library:LibrarySnapshot,back:()
                 if (account!=null && link) ChoiceRow(t.text("快速索引已购作品")){run(ScanMode.QUICK)}
                 ChoiceRow(t.text("检查新增作品")){run(ScanMode.NEW)}
                 ChoiceRow(t.text("完整刷新")){run(ScanMode.FULL)}
-                SimoText(t.text("快速索引和检查新增只看当前层。完整刷新会检查子文件夹，并为已入库的对应作品补齐附件。"),
+                SimoText(t.text("快速索引和检查新增只看当前层。完整刷新会标记已有作品的变化，确认后再更新。"),
                     Modifier.padding(16.dp),style=SimoTheme.typography.footnote)
                 ChoiceRow(t.text("选择作品文件夹")) { path="";menu="choose" }
+            }
+            val updates = c.plans.filter { it.source.id == source.id && it.flagged }
+            if (updates.isNotEmpty()) ChoiceRow(t.text("更新作品内容") + " · " + updates.size) {
+                menu = ""
+                c.selectUpdates(updates.map { it.workId }.toSet())
             }
             if(index!=null) ChoiceRow(t.text("移除目录索引"),destructive=true){ menu="forget" }
         }

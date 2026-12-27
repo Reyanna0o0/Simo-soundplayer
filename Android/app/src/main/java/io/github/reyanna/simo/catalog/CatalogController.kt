@@ -94,6 +94,102 @@ internal class CatalogController(context: Context, val repo:SimoRepository, priv
     var generation by mutableIntStateOf(0); private set
     private var active:Job?=null
     private var loadSeq=0
+    private val updater = ContentUpdater(repo, access)
+    private val companions = NasCompanions(app, repo)
+    var plans by mutableStateOf<List<ContentUpdate>>(emptyList()); private set
+    var review by mutableStateOf<List<ContentUpdate>?>(null); private set
+    var failedChecks by mutableIntStateOf(0); private set
+    var checked by mutableStateOf(false); private set
+    var matchNotice by mutableStateOf<String?>(null); private set
+    fun acknowledgeMatch() { matchNotice = null }
+
+    suspend fun computePlans(library: LibrarySnapshot, indices: List<NasIndex>) {
+        plans = withContext(Dispatchers.Default) { ContentUpdates.plans(library, indices) }
+    }
+    fun dismissReview() {
+        if (busy) { cancel(); return }
+        review = null
+    }
+    fun selectUpdates(ids: Set<Long>) {
+        if (busy) return
+        failedChecks = 0
+        checked = false
+        notice = ""
+        review = plans.filter { it.workId in ids && it.flagged }
+    }
+    fun checkUpdates(selected: List<ContentUpdate>) = launch {
+        failedChecks = 0
+        review = selected
+        checked = false
+        val scanned = mutableMapOf<String, NasWork>()
+        for ((i, plan) in selected.withIndex()) {
+            ensureScanActive()
+            progress = "${i+1} / ${selected.size}"
+            try { scanned[plan.item.id] = updater.inspect(plan) }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) { failedChecks++ }
+        }
+        val refreshed = data.indices.map { index ->
+            val items = index.works.map { scanned[it.id] ?: it }
+            index.copy(works = items, missing = index.missing.filter { path ->
+                index.works.none { it.root == path && it.id in scanned }
+            })
+        }
+        withContext(Dispatchers.IO) {
+            for (index in refreshed) if (index.works.any { it.id in scanned }) disk.save(index)
+        }
+        data = data.copy(indices = refreshed)
+        computePlans(repo.snapshot(), refreshed)
+        val requested = selected.associate { it.workId to it.item.id }
+        review = plans.filter { it.item.id in scanned && requested[it.workId] == it.item.id }
+        checked = true
+    }
+    private suspend fun ensureScanActive() {
+        currentCoroutineContext().ensureActive()
+        val playing = io.github.reyanna.simo.playback.PlaybackRuntime.state.value
+        if (playing.current?.isNetworkAudio == true && (playing.playing || playing.buffering)) delay(if (playing.buffering) 300 else 60)
+    }
+    fun applyUpdates(selected: List<ContentUpdate>) = launch {
+        require(checked && selected.isNotEmpty() && selected.all { it in review.orEmpty() && it.applicable })
+        var applied = 0
+        var failed = 0
+        try {
+            for ((i, plan) in selected.withIndex()) {
+                ensureScanActive()
+                progress = "${i+1} / ${selected.size}"
+                try {
+                    require(plan in plans)
+                    updater.apply(plan, updater.inspect(plan), notify = false)
+                    applied++
+                    matchFiles(plan.workId)
+                } catch (e: CancellationException) { throw e }
+                catch (_: Exception) { failed++ }
+            }
+            notice = if (failed == 0) "作品内容已更新" else "部分作品未更新，请重新核对"
+            failedChecks = failed
+        } finally {
+            withContext(NonCancellable) {
+                repo.refresh()
+                computePlans(repo.snapshot(), data.indices)
+                checked = false
+                review = if (applied == selected.size) null else plans.filter { p -> p.flagged && selected.any { it.workId == p.workId } }
+            }
+        }
+    }
+    fun matchFiles(id:Long, retry:Boolean=false) {
+        scope.launch {
+            try {
+                if (retry) matchNotice = "正在处理…"
+                companions.match(id, retry)
+                if (retry) matchNotice = "匹配检查完成，未匹配的文件仍在附件中"
+            }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) {
+                notice = "部分文件未能匹配，可在作品文件中查看"
+                if (retry) matchNotice = notice
+            }
+        }
+    }
     private fun launch(block:suspend ()->Unit) {
         if (busy) return
         busy=true; notice="";progress=""
@@ -220,34 +316,14 @@ internal class CatalogController(context: Context, val repo:SimoRepository, priv
         if (!current(source)) throw CatalogProblem("来源已变化，请重新确认。")
         withContext(Dispatchers.IO) { ensureActive();disk.save(fresh) }
         reload()
-        var skipped=0
-        if (mode==ScanMode.FULL) {
-            val library=repo.snapshot()
-            val rows=withContext(Dispatchers.Default) { CatalogMatch.project(library,null,listOf(fresh),false) }
-            val tracks=library.tracks.groupBy { it.workId }
-            try {
-                for(row in rows) for(work in row.works.filter { it.sourceId==source.librarySourceId && it.folderPath.startsWith("network-work:") }) {
-                    val key=library.settings["catalog.root."+work.id]
-                    val paths=tracks[work.id].orEmpty().mapNotNull { it.relativePath }
-                    val target=row.nas.filter { it.checked && (one==null || it.root==one) }.singleOrNull { folder ->
-                        if (key!=null) key==folder.id else paths.isNotEmpty() && paths.all { path->path in folder.paths }
-                    } ?: continue
-                    if (target.files.isEmpty()) continue
-                    try { repo.importCatalogWork(source,target,null,existingId=work.id,attachmentsOnly=true) }
-                    catch(e:CancellationException) { throw e } catch (_:Exception) { skipped++ }
-                }
-            } finally { withContext(NonCancellable) { repo.refresh() } }
-        }
-        notice=when {
-            skipped>0 -> "索引完成，部分旧作品需手动核对"
-            fresh.missing.isNotEmpty() -> "部分旧目录未找到，已保留原索引"
-            else -> "索引完成"
-        }
+        // Indexing must remain read-only with respect to the media library.
+        notice=if (fresh.missing.isNotEmpty()) "部分旧目录未找到，已保留原索引" else "索引完成"
         done(fresh)
     }
     fun add(source:NetworkSource,item:NasWork,folder:String?,purchase:Purchase?,existing:Long?,onDone:(Long)->Unit)=launch {
         require(item in data.indices.single { it.matches(source) }.works)
         val result=repo.importCatalogWork(source,item,folder,purchase,existing)
+        matchFiles(result)
         notice="已加入媒体库"
         onDone(result)
     }

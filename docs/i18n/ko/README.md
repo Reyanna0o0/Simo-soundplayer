@@ -6,7 +6,7 @@
 <p align="center"><strong>좋아하는 목소리를, 나만의 라이브러리로.</strong></p>
 <p align="center">개인 개발 · 개인의 비상업적 이용은 모든 기능 무료 · 소스 공개</p>
 
-<p align="center">iOS / iPadOS 18 이상 · Android 10+ Beta 5</p>
+<p align="center">iOS / iPadOS 18 이상 · Android 10+ Beta 6</p>
 
 **iOS 0.1.5 정식 버전 · build 67**
 
@@ -16,11 +16,11 @@
 
 **업데이트 전에 보관함 전체를 백업하고 사본을 따로 보관하세요. 이전 버전에서는 새 보관함이나 백업을 읽지 못할 수 있습니다.**
 
-### Android 0.1.5 Beta 5
+### Android 0.1.5 Beta 6
 
-DLsite 로그인 및 구매 동기화, 통합 작품 목록과 NAS 첨부 파일 색인을 추가했습니다. **Android 실기기 로그인, 온라인 동기화와 실제 NAS 동작은 아직 검증하지 않았습니다.**
+기기 및 NAS의 트랙별 이어 듣기, 작품 개별·일괄 업데이트, 자막과 대본 자동 연결을 지원합니다. 작품 목록에 즐겨찾기 폴더 표지와 수동 정렬을 추가했습니다. **덮어쓰기 전에 백업하세요. Android 실기기 재생, 실제 NAS 및 계정 동기화는 아직 검증하지 않았습니다.**
 
-Android 10 이상의 ARM64 / ARMv7 휴대폰용 베타입니다. **[APK 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/Simo-0.1.5-android.9-dev.apk)** · [해당 소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/simo-0.1.5-android-beta.5-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/SHA256SUMS.txt) · [릴리스 페이지](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.5). APK는 개발용 디버그 서명을 사용하며 바로 설치할 수 있습니다. iOS 자체 서명은 필요하지 않습니다. Android 실기기 인수 검증은 아직 완료되지 않았습니다.
+Android 10 이상의 ARM64 / ARMv7 휴대폰용 베타입니다. **[APK 다운로드](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.6/Simo-0.1.5-android.10-dev.apk)** · [해당 소스 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.6/simo-0.1.5-android-beta.6-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.6/SHA256SUMS.txt) · [릴리스 페이지](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.6). APK는 개발용 디버그 서명을 사용하며 바로 설치할 수 있습니다. iOS 자체 서명은 필요하지 않습니다. Android 실기기 인수 검증은 아직 완료되지 않았습니다.
 
 [설치 및 업데이트](../../../Android/docs/i18n/ko/INSTALL.md) · [빌드 및 검증 기록](../../../Android/docs/BUILD_REPORT.md) · [Android 소스 안내](../../../Android/README.md)
 

@@ -136,7 +136,7 @@ class MainActivity : ComponentActivity() {
         return builder.build()
     }
     override fun onResume() { super.onResume(); PlaybackRuntime.appActive = true }
-    override fun onPause() { PlaybackRuntime.appActive = false; PlaybackRuntime.stopLaunchVoice(); super.onPause() }
+    override fun onPause() { PlaybackRuntime.appActive = false; PlaybackRuntime.service?.checkpoint(); PlaybackRuntime.stopLaunchVoice(); super.onPause() }
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig); pip = isInPictureInPictureMode
         if (!isInPictureInPictureMode) { subtitlePip = false; SubtitlePipRuntime.setPaused(false) }

@@ -404,6 +404,7 @@ internal fun WorkCollection(
             if (header != null) item(key = "header", span = { GridItemSpan(maxLineSpan) }) { header() }
             if (reorderEnabled) item(key = "orderingHint", span = { GridItemSpan(maxLineSpan) }) { SimoControlText(text.text("长按作品卡片拖动排序"), Modifier.testTag("mediaWorkOrderingHint"), style = SimoTheme.typography.caption, color = SimoTheme.colors.secondary) }
             items(works, key = { it.id }) { work ->
+                val updateTag = snapshot.catalogUpdates[work.id]?.let { text.text(if (it) "有更新" else "待核对") + " · " }.orEmpty()
                 val creator = snapshot.creators.firstOrNull { it.id == work.creatorId }
                 val cover = imageModel(if (personal) creator?.effectiveCoverAssetPath ?: creator?.avatarAssetPath else work.coverAssetPath ?: work.coverPath)
                 val highlighted = if (drag?.moving == work.id) Modifier.border(2.dp, SimoTheme.colors.iconTint, RoundedCornerShape(14.dp)) else Modifier
@@ -421,7 +422,7 @@ internal fun WorkCollection(
                             SimoText(creator?.name ?: text.text("创作者待填写"), color = SimoTheme.colors.secondary, style = SimoTheme.typography.subheadline, maxLines = 2)
                         }
                         SimoText(work.title, style = SimoTheme.typography.headline)
-                        SimoText(workFacts(work), color = SimoTheme.colors.secondary, style = SimoTheme.typography.caption)
+                        SimoText(updateTag + workFacts(work), color = SimoTheme.colors.secondary, style = SimoTheme.typography.caption)
                     }
                     SymbolButton(Icons.Outlined.MoreHoriz, text.text("作品菜单"), Modifier.padding(top = 8.dp, end = 8.dp)) { onMenu(work) }
                 } else if (covers) Column(highlighted.clickable(onClick = { onOpen(work) }), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -434,8 +435,8 @@ internal fun WorkCollection(
                     }
                     SimoText(work.title, style = SimoTheme.typography.footnote.copy(fontWeight = FontWeight.Medium), maxLines = 2, overflow = TextOverflow.Ellipsis)
                     SimoText(work.subtitle.replace("、", "/").ifEmpty { " " }, color = SimoTheme.colors.secondary, style = SimoTheme.typography.caption2, maxLines = 1)
-                    SimoText(workFacts(work), color = SimoTheme.colors.tertiary, style = SimoTheme.typography.caption2, maxLines = 1)
-                } else SimoActionRow(work.title, highlighted, subtitle = work.subtitle, onClick = { onOpen(work) },
+                    SimoText(updateTag + workFacts(work), color = SimoTheme.colors.tertiary, style = SimoTheme.typography.caption2, maxLines = 1)
+                } else SimoActionRow(work.title, highlighted, subtitle = updateTag + work.subtitle, onClick = { onOpen(work) },
                     leading = { MediaCover(cover, Modifier.size(80.dp, 60.dp), privacy) }, trailing = { SymbolButton(Icons.Outlined.MoreHoriz, text.text("作品菜单")) { onMenu(work) } })
                 if (drag?.target == work.id) Box(Modifier.align(if (drag?.after == true) Alignment.BottomCenter else Alignment.TopCenter).fillMaxWidth().height(3.dp).background(SimoTheme.colors.iconTint).testTag("mediaWorkDropMarker"))
                 }

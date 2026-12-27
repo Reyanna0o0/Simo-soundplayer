@@ -1,12 +1,12 @@
-# 厮磨 Android · 0.1.5 Beta 5
+# 厮磨 Android · 0.1.5 Beta 6
 
-> Android 10+ ARM64 / ARMv7 测试版 · `0.1.5-android.9-dev`（versionCode 9）· GitHub tag `v0.1.5-android-beta.5`
+> Android 10+ ARM64 / ARMv7 测试版 · `0.1.5-android.10-dev`（versionCode 10）· GitHub tag `v0.1.5-android-beta.6`
 
-**[下载 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/Simo-0.1.5-android.9-dev.apk)** · [对应源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/simo-0.1.5-android-beta.5-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/SHA256SUMS.txt) · [发布页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.5)
+**[下载 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.6/Simo-0.1.5-android.10-dev.apk)** · [对应源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.6/simo-0.1.5-android-beta.6-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.6/SHA256SUMS.txt) · [发布页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.6)
 
 [简体中文安装说明](docs/INSTALL.md) · [繁體中文](docs/i18n/zh-Hant/INSTALL.md) · [English](docs/i18n/en/INSTALL.md) · [日本語](docs/i18n/ja/INSTALL.md) · [한국어](docs/i18n/ko/INSTALL.md)
 
-新增 DLsite 官网登录与已购同步、跨来源作品目录和 NAS 附件索引。**Android 真机登录、在线同步和真实 NAS 待验证。** [版本说明](docs/RELEASE_BETA5.md) · [真机验收清单](docs/DEVICE_ACCEPTANCE.md)
+支持本地和 NAS 逐轨续播、单部或批量更新作品、自动匹配字幕和台本。作品目录新增收藏夹封面和手动排序。**请先备份再覆盖更新。Android 真机播放、真实 NAS 和账号同步仍待验证。** [版本说明](docs/RELEASE_BETA6.md) · [真机验收清单](docs/DEVICE_ACCEPTANCE.md)
 
 从底栏「作品目录」进入目录设置。可同步已购作品，也可仅选择 SMB 或 WebDAV 目录。完整刷新会检查子文件夹。登录状态、购买清单和索引不随整库备份迁移，恢复后需重新连接。
 

@@ -25,8 +25,8 @@ android {
         applicationId = "io.github.reyanna.simo.android"
         minSdk = 29
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.1.5-android.9-dev"
+        versionCode = 10
+        versionName = "0.1.5-android.10-dev"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

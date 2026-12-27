@@ -12,7 +12,7 @@
   <a href="https://github.com/Reyanna0o0/Simo-soundplayer/releases"><strong>版本更新</strong></a>
 </p>
 
-<p align="center">iOS 统一正式版 0.1.5 · Android Beta 5 &nbsp; | &nbsp; iOS / iPadOS 18+ · Android 10+</p>
+<p align="center">iOS 统一正式版 0.1.5 · Android Beta 6 &nbsp; | &nbsp; iOS / iPadOS 18+ · Android 10+</p>
 <p align="center"><strong>简体中文</strong> · <a href="docs/i18n/zh-Hant/README.md">繁體中文</a> · <a href="docs/i18n/en/README.md">English</a> · <a href="docs/i18n/ja/README.md">日本語</a> · <a href="docs/i18n/ko/README.md">한국어</a></p>
 
 厮磨是一款以作品整理与沉浸式播放为核心的音声播放器，提供 iOS 版与 Android 测试版。个人音声与社团作品分库管理，音频、视频、封面、台本和收听记录集中在同一个地方。无需注册账户，导入自己的收藏，就可以开始收听。
@@ -27,11 +27,11 @@
 
 **升级前请导出整库备份并另存。旧版可能无法读取新版资料库或备份。**
 
-### Android 0.1.5 Beta 5
+### Android 0.1.5 Beta 6
 
-新增 DLsite 官网登录与已购同步、跨来源作品目录和 NAS 附件索引。**Android 真机登录、在线同步和真实 NAS 待验证。**
+支持本地和 NAS 逐轨续播、单部或批量更新作品、自动匹配字幕和台本。作品目录新增收藏夹封面和手动排序。**请先备份再覆盖更新。Android 真机播放、真实 NAS 和账号同步仍待验证。**
 
-Android 10 及以上 ARM64 / ARMv7 手机测试版。**[下载 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/Simo-0.1.5-android.9-dev.apk)** · [对应源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/simo-0.1.5-android-beta.5-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/SHA256SUMS.txt) · [发布页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.5)。APK 使用开发调试签名，可直接安装，无需 iOS 自签；真实安卓设备验收仍待完成。
+Android 10 及以上 ARM64 / ARMv7 手机测试版。**[下载 APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.6/Simo-0.1.5-android.10-dev.apk)** · [对应源码 ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.6/simo-0.1.5-android-beta.6-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.6/SHA256SUMS.txt) · [发布页](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.6)。APK 使用开发调试签名，可直接安装，无需 iOS 自签；真实安卓设备验收仍待完成。
 
 [安装与更新](Android/docs/INSTALL.md) · [构建与验证记录](Android/docs/BUILD_REPORT.md) · [Android 源码说明](Android/README.md)
 

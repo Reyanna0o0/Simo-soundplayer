@@ -66,6 +66,7 @@ SHA-256：`{artifact['sha256']}`
 - ui / ui36 采用 Robolectric Native graphics，API 29 / 36 分进程执行，共保存 {len(summary['screenshots'])} 张 PNG：{len(summary['screenshots']) - export_count} 张实际 Android DecorView 与 Dialog 的 Canvas 宿主截图，以及 {export_count} 张从真实分享 Intent 读取的生产报告导出图。完整 App 双库、播放器、通话取景、弹层、字幕、台本导入、报告等截图分别注明来源。字体1/1.3/2及窄屏/横屏覆盖关键控件；IME用真实Dialog窗口合成insets，不是实际键盘。PixelCopy 在该宿主环境不回调，未将其超时当作产品截图。
 - Robolectric 会缓存 libcore Linux 对象，切换目录 fsync shadow 可能产生 ClassCastException；因此分组独立 JVM，原生图形按 API 29 / 36 分开。四个 XML 目录均保留，未忽略失败测试。
 - 通话外观测试预先解码同一原始PNG，验证布局与数据库草稿；此前宿主原生图片I/O产生 JNI CharBuffer 进程崩溃，限制与日志见 `host-limitations/`。原生滚轮通过真实accessibility动作和框架computeScroll帧推进验证数值与提交，不等同真机手指滚动。
+- 在 API 29 和 36 上验证了数据库从版本 28 升级、逐轨续播、作品更新和本机 WebDAV 的 VTT 配对。另验证了时钟停住时的重试、文件版本变化保护、目录排序、收藏分组和批量操作。实际听感和 NAS 网速需在真机上验证。
 - 作品目录使用虚构购买记录、本机 WebDAV 服务器及临时数据库，覆盖去重、附件按需读取与入库。尚未验证真机 WebView 登录、在线同步或真实共享盘。
 - 另覆盖作品分组折叠与展开、跨组拖动、PDF / TXT / Markdown 筛选、按碟号与音效版本缩小候选、译文共用时移除时间和按点选顺序分配。另保留摘取微调、试听中断和字幕显示回归。试听引擎由测试替身驱动，真实 Media3 出声与电话中断仍待实机验收。
 - 本地导入用真实 WAV 和 ActivityResult 回调验证预览、取消、个人音声新建创作者返回与确认后落库；系统文件选择器本身未操作。内嵌作品/创作者通话草稿验证取消、事务回滚及保存。报告完成后浏览器、横滑、重播和实际分享 PNG 单独覆盖；字幕浮窗验证设置、应用内预览和启动参数，未启动系统画中画。

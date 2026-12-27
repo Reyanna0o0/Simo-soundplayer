@@ -1,5 +1,7 @@
 package io.github.reyanna.simo.backup
 
+import io.github.reyanna.simo.data.LIBRARY_SCHEMA_VERSION
+
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import org.json.JSONArray
@@ -18,7 +20,7 @@ internal object BackupDatabase {
             val candidate = File(directory, "candidate.db")
             file.copyTo(candidate)
             SQLiteDatabase.openDatabase(candidate.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-            require(db.version in 1..28 && db.version == declaredVersion) { "备份数据库版本不受支持。" }
+            require(db.version in 1..LIBRARY_SCHEMA_VERSION && db.version == declaredVersion) { "备份数据库版本不受支持。" }
             SQLiteDatabase.create(null).use { reference ->
                 for (version in 1..db.version) {
                     val statements = JSONArray(context.assets.open("database/migration-${version.toString().padStart(2, '0')}.json").bufferedReader().use { it.readText() })

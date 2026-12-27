@@ -74,7 +74,11 @@ class SimoRepository(context: Context) : Closeable {
             worksDb(db), tracksDb(db), attachmentsDb(db), creatorsDb(db), sourcesDb(db),
             favoritesDb(db), db.rows("SELECT work_id,group_id FROM favorite_membership") { it.long("work_id")!! to it.long("group_id")!! }
                 .groupBy({ it.first }, { it.second }).mapValues { it.value.toSet() }, groupsDb(db), entriesDb(db), network, settings,
-            StatsAggregator.aggregate(bucketsDb(db, StatisticsQuery())))
+            StatsAggregator.aggregate(bucketsDb(db, StatisticsQuery())),
+            db.rows("SELECT work_id,kind,relative_path FROM excluded_work_file") {
+                it.long("work_id")!! to (it.text("kind")!! to it.text("relative_path")!!)
+            }.groupBy({ it.first }, { it.second }).mapValues { it.value.toSet() },
+            NasCompanions.mounted(db, settings))
     }
 
     suspend fun sources(): List<LibrarySource> = read(::sourcesDb)
@@ -337,7 +341,10 @@ class SimoRepository(context: Context) : Closeable {
 
     /** One transaction for all editions and attachments. Refresh never overwrites edits, progress, subtitle or track IDs. */
     suspend fun importCatalogWork(source:NetworkSource, item:NasWork, mainFolder:String?, official:Purchase?=null,
-                                  existingId:Long?=null, attachmentsOnly:Boolean=false):Long = write(notify = !attachmentsOnly) { db ->
+                                  existingId:Long?=null, attachmentsOnly:Boolean=false, update:ContentUpdate?=null,
+                                  notify:Boolean = !attachmentsOnly):Long = write(notify = notify) { db ->
+        require(update == null || (update.workId == existingId && update.source == source && update.item == item && update.applicable))
+        val approved = update?.let { (it.added + it.revised).toHashSet() }
         val current=JsonCodec.networks(settingDb(db,NETWORK_SOURCES)).singleOrNull { it.id==source.id }
         require(current==source && source.enabled && item.matches(source) && item.checked) { "来源已变化，请重新确认。" }
         require(official==null || official.confirmed && official.code==item.code)
@@ -363,11 +370,12 @@ class SimoRepository(context: Context) : Closeable {
         }
         val occupied=settings.asSequence().filter { it.key.startsWith("networkTrack.") }.map { JsonCodec.resource(it.value) }
             .filter { it.sourceId==source.id }.map { it.relativePath }.toHashSet()
+        val mainPath = if(existingId == null) mainFolder else bound("catalog.main.$existingId")
         val versions=if (attachmentsOnly) emptyList() else item.versions
-        val groups=versions.filter { it!=mainFolder }.mapIndexed { index,path ->
+        val groups=versions.filter { it!=mainPath }.mapIndexed { index,path ->
             WorkCategory("custom_"+UUID.randomUUID().toString(),item.versionTitle(path),index+7)
         }
-        val byFolder=versions.filter { it!=mainFolder }.zip(groups).toMap()
+        val byFolder=versions.filter { it!=mainPath }.zip(groups).toMap()
         val key="network-work:"+UUID.randomUUID()
         val workId=existingId ?: saveWorkDb(db, WorkRecord(title=official?.title ?: item.name,sourceId=source.librarySourceId,
             rjCode=item.code,circleName=official?.circle,seiyuuNames=official?.voices.orEmpty(),folderPath=key,folderRelativePath=key,
@@ -381,18 +389,21 @@ class SimoRepository(context: Context) : Closeable {
         val extraGroups = if (existing==null) emptyList() else groups.filter { group ->
             val path = byFolder.entries.first { it.value==group }.key
             path !in knownFolders && existing.customCategories.none { it.title==group.title } &&
-                item.audio.any { it.folder==path && ("track" to it.path) !in excluded }
+                item.audio.any { it.folder==path && ("track" to it.path) !in excluded && (approved==null || it.path in approved) }
         }
         if (existing!=null && extraGroups.isNotEmpty()) {
-            val order=existing.categoryOrder.filter { it!="attachments" } + extraGroups.map { it.key } + "attachments"
+            val order=existing.categoryOrder.toMutableList()
+            val at=order.indexOf("attachments").takeIf { it >= 0 } ?: order.size
+            order.addAll(at,extraGroups.map { it.key })
             requireUpdated(db.update("work",cv("custom_categories" to JsonCodec.categories(existing.customCategories+extraGroups),
                 "category_order" to JSONArray(order).toString()),"id=?",arrayOf(workId.toString())))
         }
         var order=nextMediaOrder(db,workId).toInt()
         if (!attachmentsOnly) for (file in item.audio) {
+            if (approved!=null && file.path !in approved) continue
             if (file.path in existingTracks || ("track" to file.path) in excluded) continue
             require(file.path !in occupied) { "所选文件已有作品，请保留原作品或取消选择。" }
-            val category=if(existing==null) byFolder[file.folder]?.key else
+            val category=if(existing==null) byFolder[file.folder]?.key else if(file.folder==mainPath) "main" else
                 knownFolders[file.folder]?.firstOrNull()?.effectiveCategoryKey
                     ?: existing.customCategories.firstOrNull { it.title==item.versionTitle(file.folder) }?.key
                     ?: byFolder[file.folder]?.key ?: "other"
@@ -403,7 +414,7 @@ class SimoRepository(context: Context) : Closeable {
         }
         val known=attachmentsDb(db,workId).associateBy { it.relativePath }
         for (file in item.files) {
-            if (file.audio || ("attachment" to file.path) in excluded) continue
+            if (file.audio || ("attachment" to file.path) in excluded || (approved!=null && file.path !in approved)) continue
             val old=known[file.path]
             val previous=old?.let { bound("networkAttachment."+it.id) }
             if(old!=null && (old.assetRelativePath!=null || previous==null)) continue
@@ -414,6 +425,7 @@ class SimoRepository(context: Context) : Closeable {
             val value=JSONObject(JsonCodec.resource(file.resource(source))).put("scope",item.scope)
             if (previous!=value.toString()) settingDb(db,"networkAttachment.$id",value.toString())
         }
+        if (existingId == null && mainFolder != null) settingDb(db, "catalog.main.$workId", mainFolder)
         if (bound("catalog.root.$workId")!=item.id) settingDb(db,"catalog.root.$workId",item.id)
         workId
     }
@@ -436,6 +448,8 @@ class SimoRepository(context: Context) : Closeable {
         tracks.forEach { db.delete("app_setting", "key=?", arrayOf("networkTrack.${it.id}")) }
         attachments.forEach { settingDb(db, "networkAttachment."+it.id, null) }
         settingDb(db,"catalog.root.$id",null)
+        settingDb(db,"catalog.main.$id",null)
+        settingDb(db,"catalog.matched.$id",null)
         settingDb(db,"catalog.manual.$id",null)
         db.insertWithOnConflict("excluded_source_work", null, cv("source_id" to work.sourceId, "folder_rel" to work.folderRelativePath), SQLiteDatabase.CONFLICT_IGNORE)
         db.delete("work", "id=?", arrayOf(id.toString())); owned
@@ -649,11 +663,13 @@ class SimoRepository(context: Context) : Closeable {
     suspend fun queueItems(refs: List<MediaRef>): List<QueueItem> = read { db -> refs.map { queueItemDb(db, it) } }
     private fun queueItemDb(db: SQLiteDatabase, ref: MediaRef): QueueItem = when (ref) {
         is MediaRef.Track -> {
-            val track = db.rows("SELECT * FROM track WHERE id=?", listOf(ref.id), ::trackRow).firstOrNull() ?: throw SimoDataException("曲目已不存在。")
+            val (track, saved) = db.rows("SELECT t.*, p.position_ms AS resume_ms FROM track t LEFT JOIN audio_playback_position p ON p.track_id=t.id WHERE t.id=?", listOf(ref.id)) {
+                trackRow(it) to (it.long("resume_ms") ?: 0L)
+            }.firstOrNull() ?: throw SimoDataException("曲目已不存在。")
             val work = worksDb(db, track.workId).first()
             val network = settingDb(db, "networkTrack.${track.id}")?.let(JsonCodec::resource)
             val uri = if (network != null) "simo-network://track/${track.id}" else resolveTrackPath(db, work, track)
-            QueueItem(ref, work.id, work.title, track.displayTitle, uri, track.fileType, track.durationMs, work.subtitle, track.effectiveCategoryKey, network?.sourceId)
+            QueueItem(ref, work.id, work.title, track.displayTitle, uri, track.fileType, track.durationMs, work.subtitle, track.effectiveCategoryKey, network?.sourceId, savedPositionMs = saved)
         }
         is MediaRef.Attachment -> {
             val attachment = db.rows("SELECT * FROM work_attachment WHERE id=?", listOf(ref.id), ::attachmentRow).firstOrNull() ?: throw SimoDataException("附件已不存在。")
@@ -696,7 +712,7 @@ class SimoRepository(context: Context) : Closeable {
         }
     }
     suspend fun playbackPosition(ref: MediaRef): Long = read { db -> when (ref) {
-        is MediaRef.Track -> db.scalar("SELECT last_played_position FROM work WHERE last_played_track_id=?", ref.id) ?: 0L
+        is MediaRef.Track -> db.scalar("SELECT position_ms FROM audio_playback_position WHERE track_id=?", ref.id) ?: 0L
         is MediaRef.Attachment -> db.scalar("SELECT position_ms FROM video_playback_position WHERE attachment_id=?", ref.id) ?: 0L
         is MediaRef.Clip -> settingDb(db, "android.clip.position.${ref.id}")?.toLongOrNull() ?: 0L
     } }

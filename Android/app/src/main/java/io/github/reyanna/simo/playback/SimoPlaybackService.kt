@@ -61,7 +61,7 @@ object PlaybackRuntime {
     fun setVideoPreviewPlaying(token: String, playing: Boolean): Boolean = service?.setVideoPreviewPlaying(token, playing) == true
     fun endVideoPreview(token: String) = service?.endVideoPreview(token)
     fun updateVideoPreviewRoute(token: String, devices: List<AudioDeviceInfo>) = service?.updateVideoPreviewRoute(token, devices)
-    fun play(items: List<QueueItem>, index: Int = 0, positionMs: Long = 0) = service?.setQueue(items, index, positionMs)
+    fun play(items: List<QueueItem>, index: Int = 0, positionMs: Long = 0) = service?.setQueue(items, index, positionMs, fromLibrary = true)
     fun toggle() = service?.let { if ((it.engine.playWhenReady && !it.pausePending) || it.isPreparing) it.pauseExplicitly() else it.playExplicitly() }
     fun pause() = service?.pauseExplicitly()
     fun playExplicitly() = service?.playExplicitly()
@@ -99,6 +99,10 @@ class SimoPlaybackService : MediaSessionService() {
     val equalizer = TenBandEqualizerAudioProcessor()
     private val interruption = PlaybackInterruptionState()
     private val networkRecovery = NetworkRecoveryState()
+    private val progress = TrackProgress()
+    private val clockGuard = PlaybackClockGuard()
+    private var positionWrite: Job? = null
+    private var lastCheckpointMs = 0L
     private var queue = emptyList<QueueItem>()
     private var timer: SleepTimer = SleepTimer.Off
     private var pitchCents = 0f
@@ -152,7 +156,16 @@ class SimoPlaybackService : MediaSessionService() {
             override fun play() = playExplicitly()
             override fun pause() = pauseExplicitly()
             override fun setPlayWhenReady(playWhenReady: Boolean) { if (playWhenReady) playExplicitly() else pauseExplicitly() }
-            override fun stop() { pauseExplicitly(); engine.stop() }
+            override fun stop() { pauseExplicitly(false); engine.stop() }
+            override fun seekToPrevious() = skip(-1)
+            override fun seekToPreviousMediaItem() = skip(-1)
+            override fun seekToNext() = skip(1)
+            override fun seekToNextMediaItem() = skip(1)
+            override fun seekTo(positionMs: Long) = seek(positionMs)
+            override fun seekTo(mediaItemIndex: Int, positionMs: Long) {
+                if (mediaItemIndex != engine.currentMediaItemIndex) select(mediaItemIndex)
+                if (positionMs != C.TIME_UNSET && mediaItemIndex == engine.currentMediaItemIndex) seek(positionMs)
+            }
         }
         val activity = Intent().setClassName(this, "io.github.reyanna.simo.MainActivity")
         session = MediaSession.Builder(this, controlled)
@@ -174,6 +187,10 @@ class SimoPlaybackService : MediaSessionService() {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 accountListening()
                 val finished = previousItem
+                if (finished != null && (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO ||
+                        reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT)) {
+                    persist(finished, 0, finished.durationMs, completed = true)
+                }
                 if (reason in setOf(Player.MEDIA_ITEM_TRANSITION_REASON_AUTO, Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) && timer.shouldStop(SystemClock.elapsedRealtime(), finished?.occurrenceId)) {
                     pauseExplicitly(false); timer = SleepTimer.Off
                 }
@@ -187,6 +204,7 @@ class SimoPlaybackService : MediaSessionService() {
                 if (playbackState == Player.STATE_READY) networkRecovery.clear()
                 if (playbackState == Player.STATE_ENDED) {
                     accountListening()
+                    current?.let { persist(it, 0, it.durationMs, completed = true) }
                     if (timer.shouldStop(SystemClock.elapsedRealtime(), current?.occurrenceId)) timer = SleepTimer.Off
                     protection.endPlayback("media"); interruption.cancelPlaybackIntent()
                     applyProtection()
@@ -225,8 +243,31 @@ class SimoPlaybackService : MediaSessionService() {
                 delay(250)
                 accountListening()
                 if (timer.shouldStop(SystemClock.elapsedRealtime())) { timer = SleepTimer.Off; pauseExplicitly(false) }
-                if (engine.isPlaying && SystemClock.elapsedRealtime() % 5000 < 250) savePosition()
+                checkPlaybackClock()
+                if (engine.isPlaying && SystemClock.elapsedRealtime() - lastCheckpointMs >= 5_000) savePosition()
                 publish()
+            }
+        }
+    }
+
+    private fun checkPlaybackClock() {
+        val item = current ?: return clockGuard.reset()
+        val position = engine.currentPosition.coerceAtLeast(0)
+        val requested = !playbackLocked && !pausePending && !isPreparing && engine.playWhenReady &&
+            engine.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE
+        when (clockGuard.check(item.occurrenceId, position, SystemClock.elapsedRealtime(), requested,
+                engine.playbackState == Player.STATE_READY)) {
+            PlaybackClockGuard.Action.WAIT -> Unit
+            PlaybackClockGuard.Action.RETRY -> {
+                val index = engine.currentMediaItemIndex
+                engine.stop()
+                engine.seekTo(index, position)
+                engine.prepare()
+            }
+            PlaybackClockGuard.Action.STOP -> {
+                pauseExplicitly(false)
+                if (item.isNetworkAudio) networkRecovery.failed(item.occurrenceId, position, true)
+                error = "播放进度停住，请重试"
             }
         }
     }
@@ -234,7 +275,7 @@ class SimoPlaybackService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? =
         if (controllerInfo.packageName == packageName || controllerInfo.isTrusted) session else null
 
-    fun setQueue(items: List<QueueItem>, index: Int, positionMs: Long, autoplay: Boolean = true) {
+    fun setQueue(items: List<QueueItem>, index: Int, positionMs: Long, autoplay: Boolean = true, fromLibrary: Boolean = false) {
         if (playbackLocked) return
         stopLaunchVoice()
         fadeTask?.cancel(); fadeGain = 1f; pausePending = false
@@ -243,12 +284,16 @@ class SimoPlaybackService : MediaSessionService() {
         if (items.any { it.uri.isNullOrBlank() }) {
             error = "媒体来源尚不可用，请重新关联文件或连接网络来源。"; publish(); return
         }
-        savePosition(); accountListening(); interruption.cancelPlaybackIntent()
+        savePosition()
+        accountListening(); interruption.cancelPlaybackIntent()
+        clockGuard.reset()
+        progress.retain(items)
         protection.endPlayback("media")
         preparationTask?.cancel(); val generation = ++preparationGeneration
         engine.pause(); engine.stop(); engine.clearMediaItems()
         queue = items.toList(); previousItem = null; error = null; networkRecovery.clear()
-        pendingQueueIndex = index; pendingPosition = positionMs.coerceAtLeast(0)
+        pendingQueueIndex = index
+        pendingPosition = if (fromLibrary) progress.resume(items[index], positionMs) else positionMs.coerceAtLeast(0)
         pendingAutoplay = autoplay
         preparationTask = scope.launch {
             try {
@@ -271,7 +316,7 @@ class SimoPlaybackService : MediaSessionService() {
         publish()
     }
 
-    /** Keep queue identities and the listening position, but never resume a replaced current file. */
+    /** Relinking an existing track keeps its identity and position. */
     suspend fun replaceAudioSource(replacement: QueueItem, includeVideo: Boolean = false) {
         fun QueueItem.matchesReplacement(): Boolean = if (includeVideo) matchesLinkedFileReplacement(replacement) else matchesAudioReplacement(replacement)
         fun replacements() = if (includeVideo) queue.replacingLinkedFileSource(replacement) else queue.replacingAudioSource(replacement)
@@ -397,6 +442,7 @@ class SimoPlaybackService : MediaSessionService() {
         hasFocus = audio.requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         if (!hasFocus) { error = "无法取得音频播放权限，请稍后重试。"; protection.endPlayback("media"); publish(); return }
         error = null
+        clockGuard.reset()
         prepareEngineForResume()
         fadeGain = 0f; applyProtection(); engine.play()
         fadeTask = scope.launch {
@@ -414,6 +460,7 @@ class SimoPlaybackService : MediaSessionService() {
             engine.stop()
             engine.seekTo(index, position)
         }
+        if (engine.playbackState == Player.STATE_ENDED) engine.seekTo(0L)
         if (engine.playbackState == Player.STATE_IDLE) engine.prepare()
         reprepareAfterInterruption = false
     }
@@ -469,25 +516,46 @@ class SimoPlaybackService : MediaSessionService() {
             engine.playWhenReady && !pausePending)
         setQueue(queue, pendingQueueIndex ?: engine.currentMediaItemIndex, plan.positionMs, plan.autoplay)
     }
-    fun seek(positionMs: Long) { if (playbackLocked) return; accountListening(); networkRecovery.seek(current?.occurrenceId, positionMs); if (pendingQueueIndex != null) pendingPosition = positionMs.coerceAtLeast(0) else engine.seekTo(positionMs.coerceAtLeast(0)); publish() }
-    fun skip(offset: Int) {
+    fun seek(positionMs: Long) {
         if (playbackLocked) return
-        if (queue.isEmpty()) return
-        if (pendingQueueIndex != null) { val next = ((pendingQueueIndex ?: 0) + offset).coerceIn(0, queue.lastIndex); setQueue(queue, next, 0, pendingAutoplay); return }
-        val previous = current?.occurrenceId
-        savePosition(); accountListening()
-        if (offset > 0 && engine.hasNextMediaItem()) engine.seekToNextMediaItem()
-        else if (offset < 0) { if (engine.currentPosition > 3000) engine.seekTo(0) else if (engine.hasPreviousMediaItem()) engine.seekToPreviousMediaItem() }
-        timer = timer.afterManualSelection(previous, effectiveOrder(), 0)
+        val item = current ?: return
+        accountListening()
+        val duration = if (pendingQueueIndex == null) engine.duration.takeIf { it > 0 } ?: item.durationMs else item.durationMs
+        val target = positionMs.coerceIn(0L, duration?.takeIf { it > 0 } ?: Long.MAX_VALUE)
+        clockGuard.reset()
+        networkRecovery.seek(item.occurrenceId, target)
+        if (pendingQueueIndex != null) pendingPosition = target else engine.seekTo(target)
+        // A paused player does not tick. Persist the requested position without waiting for a network read.
+        persist(item, target, duration)
         publish()
     }
+    fun skip(offset: Int) {
+        if (playbackLocked || queue.size < 2) return
+        val pending = pendingQueueIndex
+        val next = if (pending != null) {
+            adjacentIndex(pending, queue.size, offset, engine.repeatMode == Player.REPEAT_MODE_ALL) ?: return
+        } else if (offset > 0) engine.nextMediaItemIndex else engine.previousMediaItemIndex
+        if (next in queue.indices && next != (pending ?: engine.currentMediaItemIndex)) select(next)
+    }
     fun select(index: Int) {
-        if (playbackLocked) return
-        if (index !in queue.indices) return
+        if (playbackLocked || index !in queue.indices) return
         val previous = current?.occurrenceId
-        if (pendingQueueIndex != null) { setQueue(queue, index, 0, pendingAutoplay); timer = timer.afterManualSelection(previous, queue.drop(index).map { it.occurrenceId }, 0); return }
-        savePosition(); accountListening(); engine.seekTo(index, 0)
-        timer = timer.afterManualSelection(previous, effectiveOrder(), 0); publish()
+        if (pendingQueueIndex != null) {
+            setQueue(queue, index, progress.resume(queue[index]), pendingAutoplay)
+            timer = timer.afterManualSelection(previous, queue.drop(index).map { it.occurrenceId }, 0)
+            return
+        }
+        savePosition()
+        accountListening()
+        val restart = engine.playbackState == Player.STATE_ENDED && engine.playWhenReady && !pausePending
+        networkRecovery.clear()
+        error = null
+        clockGuard.reset()
+        engine.seekTo(index, progress.resume(queue[index]))
+        if (engine.playbackState == Player.STATE_IDLE) engine.prepare()
+        if (restart) playExplicitly()
+        timer = timer.afterManualSelection(previous, effectiveOrder(), 0)
+        publish()
     }
     private fun effectiveOrder(): List<String> {
         val timeline = engine.currentTimeline
@@ -622,14 +690,32 @@ class SimoPlaybackService : MediaSessionService() {
         val checkpointWallMs = System.currentTimeMillis()
         persistenceScope.launch { repository.recordListening(delta, checkpointWallMs) }
     }
+    internal fun checkpoint() { if (::engine.isInitialized && !playbackLocked) savePosition() }
+
     private fun savePosition() {
-        if (pendingQueueIndex != null) return
+        if (pendingQueueIndex != null || engine.mediaItemCount == 0 || engine.playbackState == Player.STATE_ENDED) return
         val item = current ?: return
-        val position = engine.currentPosition
-        val duration = engine.duration.takeIf { it > 0 } ?: item.durationMs
-        persistenceScope.launch {
-            repository.savePlaybackPosition(item.mediaRef, if (ResumePolicy.shouldSave(position, duration)) position else 0)
-            if (item.workId > 0 && ResumePolicy.shouldMarkListened(position, duration)) repository.setListened(item.workId, true)
+        if (engine.currentMediaItem?.mediaId != item.occurrenceId) return
+        persist(item, engine.currentPosition, engine.duration.takeIf { it > 0 } ?: item.durationMs)
+    }
+
+    private fun persist(item: QueueItem, position: Long, duration: Long?, completed: Boolean = false) {
+        lastCheckpointMs = SystemClock.elapsedRealtime()
+        val value = progress.record(item, position, duration)
+        val prior = positionWrite
+        // IO launches may start out of order. Keep the last seek authoritative even during rapid switching.
+        positionWrite = persistenceScope.launch {
+            prior?.join()
+            try {
+                repository.savePlaybackPosition(item.mediaRef, value)
+                if (item.workId > 0 && (completed || ResumePolicy.shouldMarkListened(position, duration)) &&
+                    repository.snapshot().works.none { it.id == item.workId && it.listened }) {
+                    repository.setListened(item.workId, true)
+                }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (failure: Exception) {
+                scope.launch { if (current?.occurrenceId == item.occurrenceId) { error = failure.localizedMessage; publish() } }
+            }
         }
     }
     fun publish() {

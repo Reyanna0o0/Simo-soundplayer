@@ -1,0 +1,5 @@
+[
+  "CREATE TABLE audio_playback_position (\n    track_id INTEGER PRIMARY KEY REFERENCES track(id) ON DELETE CASCADE,\n    position_ms INTEGER NOT NULL CHECK(position_ms >= 0)\n);",
+  "INSERT OR REPLACE INTO audio_playback_position(track_id, position_ms)\n    SELECT t.id, w.last_played_position FROM work w\n    JOIN track t ON t.id = w.last_played_track_id AND t.work_id = w.id\n    WHERE w.last_played_position > 0;",
+  "CREATE TRIGGER save_audio_playback_position\nAFTER UPDATE OF last_played_track_id, last_played_position ON work\nWHEN NEW.last_played_track_id IS NOT NULL\nBEGIN\n    INSERT OR REPLACE INTO audio_playback_position(track_id, position_ms)\n        SELECT id, MAX(0, NEW.last_played_position) FROM track\n        WHERE id = NEW.last_played_track_id AND work_id = NEW.id;\nEND;"
+]

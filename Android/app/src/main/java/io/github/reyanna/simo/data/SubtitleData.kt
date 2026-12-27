@@ -42,6 +42,21 @@ internal object SubtitleData {
             id
         }
     }
+    /** A changed NAS subtitle may supersede only our own unedited automatic versions.
+     * Selection, including a disabled track, is never changed when refreshing an existing source. */
+    fun importNetworkSidecar(db: SQLiteDatabase, assignment: ScriptAssignment): Long? {
+        require(assignment.kind == "sidecar")
+        val prior = tracks(db, assignment.trackId).firstOrNull { it.kind == "sidecar" && it.label == assignment.label }
+            ?: return importScanned(db, listOf(assignment)).single()
+        val versions = versions(db, prior.id)
+        if (versions.isEmpty()) return null
+        if (equivalent(cues(db, versions.last().id), assignment.cues)) return prior.id
+        if (versions.any { it.isPinned || it.note !in setOf("导入作品时自动配对", "NAS 字幕更新") }) return null
+        validateCues(assignment.cues)
+        insertVersion(db, prior.id, assignment.cues, "NAS 字幕更新", false)
+        return prior.id
+    }
+
     /** Rescans may discover new sources, but never choose over a user's selection or rewrite edited versions. */
     fun importScanned(db: SQLiteDatabase, assignments: List<ScriptAssignment>, uniqueLegacyLabels: Set<String> = emptySet()): List<Long> {
         require(assignments.map { it.trackId to it.label }.distinct().size == assignments.size)

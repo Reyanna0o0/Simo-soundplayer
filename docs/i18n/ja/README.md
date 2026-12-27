@@ -6,7 +6,7 @@
 <p align="center"><strong>好きな声を、自分だけのライブラリに。</strong></p>
 <p align="center">個人開発 · 個人の非商用利用は全機能無料 · ソース公開</p>
 
-<p align="center">iOS / iPadOS 18 以降 · Android 10+ Beta 5</p>
+<p align="center">iOS / iPadOS 18 以降 · Android 10+ Beta 6</p>
 
 **iOS 0.1.5 正式版 · build 67**
 
@@ -16,11 +16,11 @@
 
 **更新前にライブラリ全体のバックアップを書き出し、別の場所に保管してください。旧版では更新後のライブラリやバックアップを読み込めない場合があります。**
 
-### Android 0.1.5 Beta 5
+### Android 0.1.5 Beta 6
 
-DLsite のログイン、購入済み作品の同期、ソースを横断する作品一覧、NAS の添付ファイル検索に対応。**Android 実機でのログイン、オンライン同期、実際の NAS での動作は未検証です。**
+端末内と NAS のトラックごとに再生位置を保存。作品の個別・一括更新、字幕と台本の自動照合に対応しました。作品カタログにはお気に入りフォルダの表紙と手動並べ替えを追加しました。**上書き更新の前にバックアップしてください。Android 実機での再生、実際の NAS への接続、アカウント同期は未検証です。**
 
-Android 10 以降の ARM64 / ARMv7 スマートフォン向けベータ版。**[APK をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/Simo-0.1.5-android.9-dev.apk)** · [対応ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/simo-0.1.5-android-beta.5-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/SHA256SUMS.txt) · [リリースページ](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.5)。APK は開発用デバッグ署名で、そのままインストールできます。iOS の自己署名は不要です。Android 実機での受け入れ確認は未完了です。
+Android 10 以降の ARM64 / ARMv7 スマートフォン向けベータ版。**[APK をダウンロード](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.6/Simo-0.1.5-android.10-dev.apk)** · [対応ソース ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.6/simo-0.1.5-android-beta.6-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.6/SHA256SUMS.txt) · [リリースページ](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.6)。APK は開発用デバッグ署名で、そのままインストールできます。iOS の自己署名は不要です。Android 実機での受け入れ確認は未完了です。
 
 [インストールと更新](../../../Android/docs/i18n/ja/INSTALL.md) · [ビルドと検証の記録](../../../Android/docs/BUILD_REPORT.md) · [Android ソース案内](../../../Android/README.md)
 

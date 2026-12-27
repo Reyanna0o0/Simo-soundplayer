@@ -1,18 +1,20 @@
 # Android installation and updates
 
-> Simo Android 0.1.5 Beta 5 · `0.1.5-android.9-dev` (versionCode 9) · [Release tag `v0.1.5-android-beta.5`](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.5)
+> Simo Android 0.1.5 Beta 6 · `0.1.5-android.10-dev` (versionCode 10) · [Release tag `v0.1.5-android-beta.6`](https://github.com/Reyanna0o0/Simo-soundplayer/releases/tag/v0.1.5-android-beta.6)
 
-**[Download APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/Simo-0.1.5-android.9-dev.apk)** · [Corresponding source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/simo-0.1.5-android-beta.5-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/SHA256SUMS.txt)
+**[Download APK](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.6/Simo-0.1.5-android.10-dev.apk)** · [Corresponding source ZIP](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.6/simo-0.1.5-android-beta.6-source.zip) · [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.6/SHA256SUMS.txt)
 
 [简体中文](../../INSTALL.md) · [繁體中文](../zh-Hant/INSTALL.md) · [日本語](../ja/INSTALL.md) · [한국어](../ko/INSTALL.md)
 
-Adds DLsite sign-in, purchase sync, a combined catalog and NAS attachment indexing. **Sign-in on an Android device, live sync and a real NAS still need testing.**
+Resume individual tracks on your device or NAS, update one work or several at once, and match subtitles and scripts automatically. The catalog now supports folder covers and manual ordering. **Back up before updating in place. Playback, NAS access and account sync still need testing on a physical Android device.**
+
+A full refresh flags changes. Go to Catalog → Works → Update work files to review and apply them. Earlier versions cannot restore backups created after this database upgrade.
 
 Open Catalog → Catalog settings. Sync purchases or choose an SMB or WebDAV folder independently. Full refresh checks subfolders. After restoring a backup, sign in and rebuild the index. Sessions, the purchase list and the index stay on the original device.
 
 Requires Android 10 or newer on an ARM64 or ARMv7 phone. Install the **APK**, not an iOS IPA or a source ZIP.
 
-1. Download [Simo-0.1.5-android.9-dev.apk](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/Simo-0.1.5-android.9-dev.apk) and compare its SHA-256 with the matching filename in [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.5/SHA256SUMS.txt). The source ZIP is for building the app, not for direct installation on a phone.
+1. Download [Simo-0.1.5-android.10-dev.apk](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.6/Simo-0.1.5-android.10-dev.apk) and compare its SHA-256 with the matching filename in [SHA256SUMS.txt](https://github.com/Reyanna0o0/Simo-soundplayer/releases/download/v0.1.5-android-beta.6/SHA256SUMS.txt). The source ZIP is for building the app, not for direct installation on a phone.
 2. Open the APK in your phone’s file manager or Downloads. If prompted, allow that browser or file manager to install unknown apps, then return to installation.
 3. Update an existing Simo Android development build in place when it has the same signing identity. **Do not uninstall first:** uninstalling removes app-owned data. If Android reports a signature mismatch or refuses the update, keep the existing app and the complete error message while checking the package and signing identity.
 4. Open Simo and check import, playback, subtitles and clips using a test audio file whose original you can retain. Grant file access through Android’s picker; add network sources separately in Settings.

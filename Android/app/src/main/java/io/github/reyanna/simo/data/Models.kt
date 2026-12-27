@@ -84,7 +84,8 @@ data class PlaylistEntry(val id: Long = 0, val groupId: Long, val title: String,
 data class QueueItem(val mediaRef: MediaRef, val workId: Long, val workTitle: String,
     val trackTitle: String, val uri: String? = null, val fileType: String = "",
     val durationMs: Long? = null, val subtitle: String? = null, val category: String = "main",
-    val networkSourceId: String? = null, val occurrenceId: String = UUID.randomUUID().toString()) {
+    val networkSourceId: String? = null, val occurrenceId: String = UUID.randomUUID().toString(),
+    val savedPositionMs: Long = 0L) {
     val isVideo get() = mediaRef is MediaRef.Attachment || fileType.lowercase() in io.github.reyanna.simo.core.MediaClassification.videoTypes
     val isSavedClip get() = mediaRef is MediaRef.Clip
     val isNetworkAudio get() = networkSourceId != null && !isVideo && !isSavedClip
@@ -160,6 +161,9 @@ data class LibrarySnapshot(val loading: Boolean = true, val error: String? = nul
     val sources: List<LibrarySource> = emptyList(), val favoriteGroups: List<FavoriteGroup> = emptyList(),
     val favoriteMembership: Map<Long, Set<Long>> = emptyMap(), val playlistGroups: List<PlaylistGroup> = emptyList(),
     val playlistEntries: List<PlaylistEntry> = emptyList(), val networkSources: List<NetworkSource> = emptyList(),
-    val settings: Map<String, String> = emptyMap(), val statistics: StatisticsSnapshot = StatisticsSnapshot())
+    val settings: Map<String, String> = emptyMap(), val statistics: StatisticsSnapshot = StatisticsSnapshot(),
+    val excludedFiles: Map<Long, Set<Pair<String, String>>> = emptyMap(),
+    val mountedSubtitles: Set<Long> = emptySet(),
+    val catalogUpdates: Map<Long,Boolean> = emptyMap())
 
 class SimoDataException(message: String) : IllegalStateException(message)

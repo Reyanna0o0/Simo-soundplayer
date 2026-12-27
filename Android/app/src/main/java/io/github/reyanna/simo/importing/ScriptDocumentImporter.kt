@@ -61,7 +61,7 @@ class ScriptDocumentImporter(private val context: Context) {
                                 total += count; require(total <= maximumBytes) { "PDF 超过 ${maximumBytes / (1024 * 1024)} MB，请手动打开或拆分后导入。" }
                                 digest.update(buffer, 0, count); output.write(buffer, 0, count) }
                         }
-                        val memory = MemoryUsageSetting.setupMixed(16L * 1024 * 1024, 512L * 1024 * 1024).setTempDir(directory)
+                        val memory = MemoryUsageSetting.setupMixed(6L * 1024 * 1024, 512L * 1024 * 1024).setTempDir(directory)
                         val document = try { PDDocument.load(source, memory) } catch (_: InvalidPasswordException) { error("此 PDF 需要密码，请先解除密码后导入。") }
                         document.use { pdf ->
                             val extracted = PdfScriptExtractor { coroutine.ensureActive() }.extract(pdf)

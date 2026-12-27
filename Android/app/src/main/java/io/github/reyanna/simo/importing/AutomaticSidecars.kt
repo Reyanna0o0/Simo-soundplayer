@@ -12,7 +12,7 @@ object AutomaticSidecars {
     private fun extension(path: String) = path.substringAfterLast('.', "").lowercase()
     private fun stem(path: String) = path.substringBeforeLast('.', path)
     private fun subtitleName(path: String): kotlin.Pair<String, String?> {
-        val base = stem(name(path)); val suffix = extension(base)
+        val base = stem(name(path)); val suffix = extension(base).replace('_', '-')
         return if (suffix in MediaImportRules.languages) stem(base) to suffix else base to null
     }
     private fun normalized(value: String) = buildString {
@@ -23,8 +23,8 @@ object AutomaticSidecars {
     }
     private fun withoutNumber(value: String): String = value.replaceFirst(Regex("^(?:[0-9]{1,3}|tr[0-9]{1,3}|track[0-9]{1,3}|第[0-9]{1,3}[話话章])"), "")
     private fun languageIdentity(value: String) = when (value.lowercase()) {
-        "ja", "jp", "jpn" -> "ja"; "zh", "cn", "chs", "cht", "zh-cn", "zh-tw" -> "zh"
-        "en", "eng" -> "en"; "ko", "kor" -> "ko"; else -> value.lowercase()
+        "ja", "jp", "jpn", "ja-jp" -> "ja"; "zh", "cn", "chs", "cht", "zh-cn", "zh-tw", "zh-hans", "zh-hant", "zh-hk" -> "zh"
+        "en", "eng", "en-us" -> "en"; "ko", "kor", "ko-kr" -> "ko"; else -> value.lowercase()
     }
     private val preference = Comparator<Match> { a, b ->
         b.confidence.compareTo(a.confidence).takeIf { it != 0 }

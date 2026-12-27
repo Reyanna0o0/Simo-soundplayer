@@ -149,13 +149,49 @@ fun createSimoDataSourceFactory(
     }
 }
 
+/** Reopen a timed-out transport once at the same offset. Never weaken revision or cancellation checks. */
+internal class PlaybackRanges(
+    initial: NetworkReadSession,
+    private val reopen: () -> NetworkReadSession,
+    private val checkCurrent: () -> Unit,
+) : java.io.Closeable {
+    private var session = initial
+    private val revision = initial.metadata.revision
+    private var retryAvailable = true
+    private var window = 128 * 1024
+    fun next(offset: Long, remaining: Long): ByteArray {
+        checkCurrent()
+        val length = minOf(remaining, window.toLong()).toInt()
+        val bytes = try { session.readRange(offset, length) }
+        catch (failure: NetworkAccessException) {
+            if (!retryAvailable || failure.reason !in setOf(NetworkFailure.TIMEOUT, NetworkFailure.UNAVAILABLE)) throw failure
+            retryAvailable = false
+            session.close()
+            checkCurrent()
+            session = reopen()
+            checkCurrent()
+            val current = session.metadata.revision
+            if (revision.size != current.size || (revision.etag != null && revision.etag != current.etag) ||
+                (revision.modifiedAtMs != null && revision.modifiedAtMs != current.modifiedAtMs))
+                throw NetworkAccessException(NetworkFailure.CHANGED)
+            requireUnchanged(revision, current)
+            session.readRange(offset, length)
+        }
+        checkCurrent()
+        if (bytes.size != length) throw NetworkAccessException(NetworkFailure.INVALID_RESPONSE)
+        window = minOf(window * 2, HttpResourceAccess.MAX_RANGE_BYTES)
+        return bytes
+    }
+    override fun close() = session.close()
+}
+
 private class NetworkTrackDataSource(
     private val access: NetworkResourceAccess,
     private val resolve: (Long, Boolean) -> Pair<NetworkSource, NetworkTrackResource>,
     private val isCurrent: (NetworkSource) -> Boolean,
 ) : BaseDataSource(true) {
     @Volatile private var token = NetworkCancellation()
-    @Volatile private var session: NetworkReadSession? = null
+    @Volatile private var session: PlaybackRanges? = null
     private var source: NetworkSource? = null
     private var currentUri: Uri? = null
     private var offset = 0L
@@ -182,7 +218,12 @@ private class NetworkTrackDataSource(
             if (resolved.second.byteCount != null && resolved.second.byteCount != total) throw NetworkAccessException(NetworkFailure.CHANGED)
             val available = total - dataSpec.position
             remaining = if (dataSpec.length == C.LENGTH_UNSET.toLong()) available else minOf(available, dataSpec.length)
-            source = resolved.first; session = opened; currentUri = uri; offset = dataSpec.position
+            source = resolved.first
+            session = PlaybackRanges(opened, { access.open(resolved.first, resolved.second, operation) }) {
+                operation.check()
+                if (!isCurrent(resolved.first)) throw NetworkAccessException(NetworkFailure.CHANGED)
+            }
+            currentUri = uri; offset = dataSpec.position
             started = true; transferStarted(dataSpec)
             return remaining
         } catch (failure: Exception) { opened.close(); throw failure }
@@ -196,9 +237,7 @@ private class NetworkTrackDataSource(
         val currentSource = source ?: throw NetworkAccessException(NetworkFailure.UNAVAILABLE)
         if (!isCurrent(currentSource)) throw NetworkAccessException(NetworkFailure.CHANGED)
         if (chunkOffset == chunk.size) {
-            val size = minOf(remaining, HttpResourceAccess.MAX_RANGE_BYTES.toLong()).toInt()
-            chunk = (session ?: throw NetworkAccessException(NetworkFailure.CANCELLED)).readRange(offset, size)
-            if (chunk.size != size) throw NetworkAccessException(NetworkFailure.INVALID_RESPONSE)
+            chunk = (session ?: throw NetworkAccessException(NetworkFailure.CANCELLED)).next(offset, remaining)
             chunkOffset = 0
         }
         token.check()

@@ -69,6 +69,31 @@ enum class CatalogSort(val title:String) {
         style=SimoTheme.typography.footnote,color=SimoTheme.colors.secondary)
 }
 
+internal fun directoryOrder(names: List<String>, prior: List<String>): List<String> {
+    val rank = prior.withIndex().associate { it.value to it.index }
+    return names.distinct().sortedWith(compareBy<String> { rank[it] ?: Int.MAX_VALUE }
+        .thenBy { it.lowercase() }.thenBy { it })
+}
+
+internal fun mergingDirectoryOrder(prior: List<String>, moved: List<String>): List<String> {
+    val visible = moved.toSet()
+    val next = moved.iterator()
+    val merged = prior.distinct().map { if (it in visible) next.next() else it }.toMutableList()
+    while (next.hasNext()) merged += next.next()
+    return merged
+}
+
+internal fun catalogFavorites(rows: List<CatalogItem>, library: LibrarySnapshot): Map<Long,List<CatalogItem>> {
+    val result = mutableMapOf<Long,MutableList<CatalogItem>>()
+    for (row in rows) {
+        // A merged card can contain several language editions in the same or different folders.
+        val folders = row.works.flatMap { work -> library.favoriteMembership[work.id].orEmpty()
+            .ifEmpty { if (work.favorite) setOf(1L) else emptySet() } }.toSet()
+        for (folder in folders) result.getOrPut(folder) { mutableListOf() }.add(row)
+    }
+    return result
+}
+
 @Composable internal fun CatalogScreen(c:CatalogController, library:LibrarySnapshot,items:List<CatalogItem>,
         onOpen:(String)->Unit,onSettings:()->Unit,image:(String?)->Any?) {
     val t=LocalStrings.current
@@ -87,10 +112,12 @@ enum class CatalogSort(val title:String) {
     var co by rememberSaveable { mutableStateOf<String?>(null) }
     var section by rememberSaveable { mutableStateOf("library") }
     var notAdded by rememberSaveable { mutableStateOf(false) }
+    var favoriteId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val folder=library.favoriteGroups.firstOrNull { it.id == favoriteId && tab == "favorite" }
     val visibleScope=if(named==null) range else section
     val label=scopes.firstOrNull { it.first==visibleScope }?.second ?: scopes.first().second
     fun back() { if(co!=null) co=null else { named=null;notAdded=false } }
-    BackHandler(named!=null) { back() }
+    BackHandler(named!=null || folder!=null) { if (folder!=null) favoriteId=null else back() }
     val tagged=remember(items,tab,named) {
         items.filter { row-> when(tab) {
             "favorite" -> row.favorite
@@ -100,7 +127,7 @@ enum class CatalogSort(val title:String) {
         } }
     }
     val listing=named==null && tab in listOf("circle","voice")
-    val visible=remember(tagged,visibleScope,sort,query,notAdded,co,listing) {
+    val filtered=remember(tagged,visibleScope,sort,query,notAdded,co,listing,tab) {
         val q=CatalogIdentity.normal(query)
         sort.ordered(tagged.filter { row ->
             row.inScope(visibleScope) && (!notAdded || row.works.isEmpty()) &&
@@ -109,24 +136,43 @@ enum class CatalogSort(val title:String) {
                     .any { q in CatalogIdentity.normal(it) })
         })
     }
-    val groups=remember(visible,listing,query,tab) {
-        if(!listing) emptyList() else visible.flatMap { if(tab=="voice") it.voices else listOfNotNull(it.circle) }
-            .filter { CatalogIdentity.normal(query) in CatalogIdentity.normal(it) }.groupingBy { it }.eachCount()
-            .toList().sortedBy { it.first.lowercase() }
+    val favoriteRows = remember(filtered, tab, library.favoriteMembership) {
+        if (tab == "favorite") catalogFavorites(filtered, library) else emptyMap()
     }
+    val visible = if (folder == null) filtered else favoriteRows[folder.id].orEmpty()
+    val keyName = if (tab == "voice") "library.directoryOrder.seiyuu" else "library.directoryOrder.circle"
+    var arranging by remember(tab, named) { mutableStateOf(false) }
+    var custom by remember(keyName) { mutableStateOf<List<String>?>(null) }
+    val prior = custom ?: remember(keyName, library.settings[keyName]) {
+        runCatching {
+            val a = org.json.JSONArray(library.settings[keyName] ?: "[]")
+            List(a.length()) { a.getString(it) }
+        }.getOrDefault(emptyList())
+    }
+    val counts=remember(visible,listing,query,tab) {
+        if(!listing) emptyMap() else visible.flatMap { if(tab=="voice") it.voices.distinct() else listOfNotNull(it.circle) }
+            .filter { CatalogIdentity.normal(query) in CatalogIdentity.normal(it) }.groupingBy { it }.eachCount()
+    }
+    val groups = remember(counts.keys,prior) { directoryOrder(counts.keys.toList(),prior) }
+    val flags=remember(c.plans) { c.plans.filter { it.flagged }.associate { it.workId to it.applicable } }
+    val updates=remember(visible,flags) { visible.flatMap { it.works }.map { it.id }.filter { it in flags }.toSet() }
     val partners=remember(named,tagged,tab) {
         if(named==null) emptyList() else tagged.flatMap { if(tab=="circle") it.voices else listOfNotNull(it.circle) }.distinct().sorted()
     }
     val choices=remember(tagged,named,t) { listOf("library" to t.text("媒体库"),"nas" to "NAS","purchases" to t.text("DLsite 已购")) }
     fun model(item:CatalogItem):Any? {
-        val w=item.works.firstOrNull()
+        val w=item.works.firstOrNull { it.coverAssetPath != null || it.coverPath != null }
         return image(w?.coverAssetPath ?: w?.coverPath) ?: c.artwork(item.purchase,library.settings)
     }
-    fun summary(row:CatalogItem):String = listOfNotNull(if(row.works.isNotEmpty()) t.text("已入库") else null,
+    fun summary(row:CatalogItem):String = listOfNotNull(
+        row.works.mapNotNull { flags[it.id] }.takeIf { it.isNotEmpty() }?.let { values -> t.text(if (true in values) "有更新" else "待核对") },
+        if(row.works.isNotEmpty()) t.text("已入库") else null,
         if(row.hasLocal) t.text("本机") else null,if(row.onNas) "NAS" else null, if(row.purchase!=null) t.text("已购") else null,
         dateLabel(sort.date(row.purchase),sort==CatalogSort.PURCHASE || sort==CatalogSort.PURCHASE_ASC)).joinToString(" · ")
     SimoPage { Column(Modifier.fillMaxSize()) {
-        if(named==null) SimoNavigationTitle(t.text("作品目录")) {
+        if(folder!=null) NavigationBar(folder.name, { favoriteId=null }) {
+            SymbolButton(Icons.Outlined.Sort,t.text("排序与显示")) { menu="sort" }
+        } else if(named==null) SimoNavigationTitle(t.text("作品目录")) {
             SymbolButton(Icons.Outlined.Settings,t.text("目录设置"),Modifier.testTag("catalogSettings"),onSettings)
             SymbolButton(Icons.Outlined.Sort,t.text("排序与显示"),Modifier.testTag("catalogSort")) { menu="sort" }
             SymbolButton(Icons.Outlined.FilterAlt,t.text("作品范围"),Modifier.testTag("catalogScope")) { menu="range" }
@@ -135,34 +181,61 @@ enum class CatalogSort(val title:String) {
             SymbolButton(Icons.Outlined.Sort,t.text("排序与显示")) { menu="sort" }
         }
         SegmentedChoices(if(named==null) tabs else choices,if(named==null) tab else section,Modifier.padding(horizontal=16.dp)) {
-            if(named==null) { tab=it;query="" } else { section=it;notAdded=false }
+            if(named==null) { tab=it;query="";favoriteId=null } else { section=it;notAdded=false }
         }
         SimoField(query,{query=it},t.text("搜索作品、编号、社团或声优"),Modifier.padding(horizontal=16.dp,vertical=6.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal=16.dp),verticalAlignment=Alignment.CenterVertically) {
             SimoControlText(listOfNotNull(label,co,(if(listing) groups.size else visible.size).toString()).joinToString(" · "),
                 Modifier.weight(1f).clickable { menu=if(named==null) "range" else "partner" }.padding(vertical=7.dp),
                 color=SimoTheme.colors.secondary,style=SimoTheme.typography.footnote)
+            if (tab=="works" && updates.isNotEmpty()) SimoControlText(t.text("更新作品内容")+" · "+updates.size,
+                Modifier.testTag("batchUpdates").clickable(enabled=!c.busy) { c.selectUpdates(updates) }.padding(6.dp),
+                color=SimoTheme.colors.iconTint,style=SimoTheme.typography.footnote)
+            if (listing && (groups.size>1 || arranging)) SimoPillButton(t.text(if(arranging) "完成" else "调整顺序"),
+                { arranging = !arranging }, Modifier.testTag("directoryOrder"))
             if (named!=null && section!="library") SimoControlText((if(notAdded)"✓ " else "")+t.text("仅看未入库"),
                 Modifier.clickable { notAdded=!notAdded }.padding(6.dp),color=SimoTheme.colors.iconTint,style=SimoTheme.typography.footnote)
         }
         CatalogProgress(c)
-        key(tab,visibleScope,named,query,co,sort) {
+        key(tab,visibleScope,named,query,co,sort,folder?.id) {
             when {
                 !c.ready -> SimoText(t.text("正在读取…"),Modifier.padding(20.dp))
+                tab == "favorite" && folder == null -> LazyColumn(Modifier.weight(1f)) {
+                    items(library.favoriteGroups.sortedBy { it.sortOrder }, key={ it.id }) { group ->
+                        val members = favoriteRows[group.id].orEmpty()
+                        val cover = members.firstNotNullOfOrNull { model(it) }
+                        SimoActionRow(group.name, Modifier.testTag("catalogFavorite-"+group.id),
+                            subtitle=members.size.toString(), leading={ MediaCover(cover,Modifier.size(80.dp,60.dp)) },
+                            onClick={ favoriteId=group.id })
+                        SimoSeparator()
+                    }
+                }
                 visible.isEmpty() || listing && groups.isEmpty() -> Column(Modifier.padding(20.dp)) {
                     SimoText(t.text(if(items.isEmpty()) "连接 DLsite 或选择 NAS 文件夹，也可以直接浏览媒体库作品。" else "当前范围内没有匹配的作品。"))
                     SimoPillButton(t.text("目录设置"),onSettings,Modifier.padding(vertical=14.dp))
                 }
                 listing -> LazyColumn(Modifier.weight(1f)) {
-                    items(groups,key={ it.first }) { group -> SimoActionRow(group.first,subtitle=group.second.toString(),onClick={
-                        named=group.first;query=""
+                    itemsIndexed(groups,key={ _, name -> name }) { index, name ->
+                        SimoActionRow(name,Modifier.testTag("catalogDirectory-"+name),subtitle=counts[name].toString(),
+                            trailing={
+                                if (arranging) CollectionOrderHandle(index, groups.size) { offset ->
+                                    val target=index+offset
+                                    if (target in groups.indices) {
+                                        val moved=groups.toMutableList().apply { add(target,removeAt(index)) }
+                                        val merged=mergingDirectoryOrder(prior,moved)
+                                        custom=merged
+                                        preference(keyName, org.json.JSONArray(merged).toString())
+                                    }
+                                } else Symbol(Icons.Outlined.ChevronRight,null)
+                            }, onClick=if(arranging) null else ({
+                        named=name;query=""
                         section=when(range) {
                             "nas","available" -> "nas"
                             "purchases","missing" -> "purchases"
-                            else -> if(items.any { it.works.isNotEmpty() && (if(tab=="voice") group.first in it.voices else group.first==it.circle) }) "library"
-                                else if(items.any { it.onNas && (if(tab=="voice") group.first in it.voices else group.first==it.circle) }) "nas" else "purchases"
+                            else -> if(items.any { it.works.isNotEmpty() && (if(tab=="voice") name in it.voices else name==it.circle) }) "library"
+                                else if(items.any { it.onNas && (if(tab=="voice") name in it.voices else name==it.circle) }) "nas" else "purchases"
                         }
-                    }) }
+                    })) }
                 }
                 list -> LazyColumn(Modifier.weight(1f)) {
                     items(visible,key={it.key}) { row ->

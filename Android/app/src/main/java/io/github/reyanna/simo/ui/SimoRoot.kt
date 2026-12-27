@@ -52,6 +52,7 @@ fun SimoRoot(repository: SimoRepository, controller: MediaController?, pip: Bool
     val (library,catalogItems)=remember(rawLibrary,metadata,link) {
         metadata.presentation(rawLibrary,link)
     }
+    LaunchedEffect(rawLibrary.revision, metadata.indices) { catalog.computePlans(rawLibrary,metadata.indices) }
     val catalogRow=catalogItems.firstOrNull { it.key==catalogKey }
     val playback by PlaybackRuntime.state.collectAsState()
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -97,6 +98,11 @@ fun SimoRoot(repository: SimoRepository, controller: MediaController?, pip: Bool
     var clipStart by remember(playback.current?.occurrenceId) { mutableStateOf<Long?>(null) }
     var clipEnd by remember { mutableLongStateOf(0) }
     val work = library.works.firstOrNull { it.id == selectedWork }
+    val flags = remember(catalog.plans) { catalog.plans.filter { it.flagged }.associate { it.workId to it.applicable } }
+    LaunchedEffect(route, selectedWork, playback.current?.workId) {
+        val candidate = if (route == "work") selectedWork else playback.current?.workId
+        if (candidate != null && library.settings["catalog.root.$candidate"] != null) catalog.matchFiles(candidate)
+    }
     val playingWork = library.works.firstOrNull { it.id == playback.current?.workId }
     val playingCover = if (playingWork?.libraryKind == LibraryKind.PERSONAL) library.creators.firstOrNull { it.id == playingWork.creatorId }?.avatarAssetPath else playingWork?.coverAssetPath ?: playingWork?.coverPath
     val language = library.settings["appInterfaceLanguage"] ?: "system"
@@ -140,7 +146,7 @@ fun SimoRoot(repository: SimoRepository, controller: MediaController?, pip: Bool
         check(controller != null && PlaybackRuntime.service != null) { "播放器正在准备，请稍后重试。" }
         val items = repository.queueItems(refs)
         if (items.isNotEmpty()) {
-            val position = repository.playbackPosition(items[index].mediaRef)
+            val position = if (items[index].mediaRef is MediaRef.Track) items[index].savedPositionMs else repository.playbackPosition(items[index].mediaRef)
             PlaybackRuntime.play(items, index, ResumePolicy.resumePosition(position, items[index].durationMs)); openDetail("player")
         }
     }
@@ -271,12 +277,18 @@ fun SimoRoot(repository: SimoRepository, controller: MediaController?, pip: Bool
         if (cropSource != null || imageCopy != null || workMediaVisible) { cancelImageSelection(); return@BackHandler }
         backToParent()
     }
+    LaunchedEffect(catalog.matchNotice) {
+        val message = catalog.matchNotice ?: return@LaunchedEffect
+        android.widget.Toast.makeText(context, strings.text(message), android.widget.Toast.LENGTH_SHORT).show()
+        catalog.acknowledgeMatch()
+    }
     CompositionLocalProvider(LocalStrings provides strings, LocalCoverPrivacy provides (library.settings["obscureWorkCovers"] == "true")) {
         SimoTheme(palette) {
             val colors = SimoTheme.colors
             val materialColors = if (colors.isDark) darkColorScheme(primary = colors.iconTint, background = colors.background, surface = colors.card, onSurface = colors.ink)
                 else lightColorScheme(primary = colors.iconTint, background = colors.background, surface = colors.card, onSurface = colors.ink)
             MaterialTheme(colorScheme = materialColors) {
+                catalog.review?.let { ContentUpdatesSheet(catalog,it) }
                 Box(Modifier.fillMaxSize().background(colors.background)) {
                     @Composable fun Destination(pageRoute: String) {
                 when {
@@ -293,7 +305,7 @@ fun SimoRoot(repository: SimoRepository, controller: MediaController?, pip: Bool
                     pageRoute in setOf("catalogDetail","catalogFiles") -> NavigationBar(strings.text("返回作品目录"),::backToParent)
                     pageRoute == "root" -> when (tab) {
                         4 -> CatalogScreen(catalog,library,catalogItems,{catalogKey=it;openDetail("catalogDetail")},{openDetail("catalogSettings")},::imageModel)
-                        0 -> LibraryScreen(library, libraryActions)
+                        0 -> LibraryScreen(library.copy(catalogUpdates = flags), libraryActions)
                         1 -> PlaylistScreen(library, onPlayEntry = { entry -> entry.mediaRef?.let { openPlayer(listOf(it)) } },
                             onEntryAction = { entry, action -> if (action == PlaylistAction.Export) { exportEntryId = entry.id; route = "audioExport" } else sheet = "playlist:${entry.id}:${action.name}" },
                             onCreateGroup = { clips, name -> perform { repository.savePlaylistGroup(name, clips) } },
@@ -325,7 +337,15 @@ fun SimoRoot(repository: SimoRepository, controller: MediaController?, pip: Bool
                         onRemoveMedia = { ref -> perform {
                             playback.queue.filter { it.mediaRef == ref }.forEach { PlaybackRuntime.removeOccurrence(it.occurrenceId) }
                             repository.removeMedia(work.id, ref)
-                        } }), directLinks = workLinks, onCatalogFiles=catalogItems.firstOrNull { row ->
+                        } }), directLinks = workLinks,
+                        updateFlag = flags[work.id],
+                        onUpdate = catalog.plans.singleOrNull { it.workId == work.id }?.let { plan ->
+                            { catalog.checkUpdates(listOf(plan)) }
+                        },
+                        onRetryMatch = if (library.settings["catalog.root." + work.id] == null) null else ({
+                            catalog.matchFiles(work.id, true)
+                        }),
+                        onCatalogFiles=catalogItems.firstOrNull { row ->
                             row.works.any { it.id==work.id } && (row.nas.isNotEmpty() || row.purchase!=null)
                         }?.let { row-> { catalogKey=row.key; openDetail("catalogFiles") } })
                     pageRoute == "editWork" && work != null -> {

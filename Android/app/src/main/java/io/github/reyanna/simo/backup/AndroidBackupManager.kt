@@ -1,5 +1,7 @@
 package io.github.reyanna.simo.backup
 
+import io.github.reyanna.simo.data.LIBRARY_SCHEMA_VERSION
+
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
@@ -58,7 +60,7 @@ class AndroidBackupManager(private val context: Context, private val repository:
                 files.put(JSONObject().put("path", pair.key).put("bytes", pair.value.length()).put("sha256", hash))
                 mutableProgress.value = BackupProgress(true, index.toFloat() / sources.size * .4f, "备份")
             }
-            val manifest = JSONObject().put("format", FORMAT).put("version", 1).put("schema", 28)
+            val manifest = JSONObject().put("format", FORMAT).put("version", 1).put("schema", LIBRARY_SCHEMA_VERSION)
                 .put("createdAt", System.currentTimeMillis()).put("filesRoot", context.filesDir.absolutePath)
                 .put("files", files).put("externalMediaIncluded", false).put("credentialsIncluded", false)
             val archive = File(temp, "library.simobackup")
@@ -203,7 +205,7 @@ class AndroidBackupManager(private val context: Context, private val repository:
             require(manifestFile.isFile && manifestFile.length() <= 32L * 1024 * 1024) { "备份清单缺失或过大。" }
             val manifest = JSONObject(manifestFile.readText())
             require(manifest.optString("format") == FORMAT) { "这不是 Android 版厮磨的备份。iPhone 备份需要跨平台转换，当前不能直接恢复。" }
-            require(manifest.getInt("version") == 1 && manifest.getInt("schema") in 1..28) { "备份版本不受当前版本支持。" }
+            require(manifest.getInt("version") == 1 && manifest.getInt("schema") in 1..LIBRARY_SCHEMA_VERSION) { "备份版本不受当前版本支持。" }
             require(manifest.getString("filesRoot").let { it.startsWith('/') && it != "/" && !it.endsWith('/') && it.none { c -> c.code < 32 } }) { "备份资料目录无效。" }
             val files = manifest.getJSONArray("files")
             require(files.length() in 1..200_000)

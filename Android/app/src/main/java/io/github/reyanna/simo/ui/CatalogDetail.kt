@@ -186,8 +186,9 @@ internal fun CatalogDetail(c:CatalogController, library:LibrarySnapshot, row:Cat
                 if(active.checked) {
                     SimoActionRow(t.text("作品文件"),Modifier.testTag("catalogFiles"),subtitle=t.text("音轨")+" "+active.audio.size+" · "+t.text("附件")+" "+(active.files.size-active.audio.size),
                         leading={Symbol(Icons.Outlined.Folder,null)},onClick={ browser=true })
-                    if (active.files.isNotEmpty()) SimoPillButton(t.text(if(existing==null)"加入媒体库" else "补入新增文件"),
-                        { versions=true },Modifier.padding(14.dp).testTag("catalogAdd"),!c.busy && source.enabled)
+                    val plan = c.plans.singleOrNull { it.item.id == active.id }
+                    if (active.files.isNotEmpty()) SimoPillButton(t.text(if (plan != null || existing != null) "更新作品内容" else "加入媒体库"),
+                        { if (plan != null) c.checkUpdates(listOf(plan)) else if (existing == null) versions=true else inspect(false) },Modifier.padding(14.dp).testTag("catalogAdd"),!c.busy && source.enabled)
                 }
                 SimoActionRow(t.text(if(!source.enabled)"来源已停用" else if(active.checked)"重新核对音轨与附件" else "核对音轨与附件"),
                     Modifier.testTag("catalogCheck"),onClick=if(c.busy || !source.enabled)null else ({inspect(false)}))

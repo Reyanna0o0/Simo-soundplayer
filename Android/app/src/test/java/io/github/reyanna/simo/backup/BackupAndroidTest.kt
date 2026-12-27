@@ -28,13 +28,13 @@ class BackupAndroidTest {
             }
             val beforeValidation = candidate.readBytes()
             val siblings = candidate.parentFile!!.listFiles()!!.map { it.name }.toSet()
-            BackupDatabase.validate(context, candidate, 28)
+            BackupDatabase.validate(context, candidate, LIBRARY_SCHEMA_VERSION)
             assertArrayEquals(beforeValidation, candidate.readBytes())
             assertEquals(siblings, candidate.parentFile!!.listFiles()!!.map { it.name }.toSet())
             SQLiteDatabase.openDatabase(candidate.path, null, SQLiteDatabase.OPEN_READWRITE).use {
                 it.execSQL("CREATE TRIGGER unexpected AFTER UPDATE ON work BEGIN DELETE FROM work; END")
             }
-            assertThrows(IllegalArgumentException::class.java) { BackupDatabase.validate(context, candidate, 28) }
+            assertThrows(IllegalArgumentException::class.java) { BackupDatabase.validate(context, candidate, LIBRARY_SCHEMA_VERSION) }
         } finally { repository.close() }
     }
 

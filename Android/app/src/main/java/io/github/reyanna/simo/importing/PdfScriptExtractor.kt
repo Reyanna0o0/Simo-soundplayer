@@ -30,9 +30,11 @@ internal class PdfScriptExtractor(private val checkpoint: () -> Unit = {}) : PDF
         val excluded = mutableListOf<ScriptTextLine>()
         val withoutNumbers = pages.map { page ->
             val sizes = page.mapNotNull { it.layout?.fontSize }.sorted(); val median = sizes.getOrNull(sizes.size / 2) ?: 0.0
+            // Only the two lowest baselines can determine the gap above a footer.
+            val bottom = page.sortedByDescending { it.layout?.let { box -> box.top + box.height } }.take(2)
             page.filter { line ->
                 val box = line.layout
-                val otherBottom = page.filter { it !== line }.mapNotNull { it.layout?.let { box -> box.top + box.height } }.maxOrNull()
+                val otherBottom = bottom.firstOrNull { it !== line }?.layout?.let { it.top + it.height }
                 val remove = box != null && box.isUsable && Regex("^[0-9０-９]{1,4}$").matches(line.text.trim()) && box.top >= box.pageHeight * .8 &&
                     abs(box.left + box.width / 2 - box.pageWidth / 2) <= box.pageWidth * .12 && box.fontSize != null && box.fontSize < median * .92 &&
                     otherBottom != null && box.top - otherBottom > maxOf(box.height * 2, 12.0)
@@ -41,16 +43,19 @@ internal class PdfScriptExtractor(private val checkpoint: () -> Unit = {}) : PDF
         }
         val headers = withoutNumbers.flatMap { page ->
             val sizes = page.mapNotNull { it.layout?.fontSize }.sorted(); val median = sizes.getOrNull(sizes.size / 2) ?: 0.0
+            val top = page.sortedBy { it.layout?.top ?: Double.MAX_VALUE }.take(2)
             page.filter { line -> val box = line.layout
-                val next = page.filter { it !== line }.mapNotNull { it.layout?.top }.minOrNull()
+                val next = top.firstOrNull { it !== line }?.layout?.top
                 box != null && box.isUsable && box.top + box.height < box.pageHeight * .08 && box.height < median * 1.4 &&
                     box.fontSize != null && box.fontSize < median * .92 && line.sourceRanges.size == 1 && next != null && next - box.top - box.height > box.height * 2
             }
         }
+        val byTitle = headers.groupBy { it.text }
         fun repeatedHeader(line: ScriptTextLine): Boolean {
-            if (line !in headers) return false
+            val sameTitle = byTitle[line.text] ?: return false
+            if (line !in sameTitle) return false
             val box = line.layout ?: return false
-            return headers.any { other -> val candidate = other.layout!!
+            return sameTitle.any { other -> val candidate = other.layout!!
                 candidate.pageIndex != box.pageIndex && other.text == line.text && abs(candidate.left - box.left) < 2 && abs(candidate.top - box.top) < 2 &&
                     abs(candidate.pageWidth - box.pageWidth) < 2 && abs(candidate.pageHeight - box.pageHeight) < 2 && candidate.fontName == box.fontName && abs((candidate.fontSize ?: 0.0) - (box.fontSize ?: 0.0)) < .01 }
         }

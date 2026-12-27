@@ -10,7 +10,7 @@ object MediaImportRules {
     private val codePattern = Regex("(?i)(?<![a-z0-9])(?:RJ\\s*[0-9]{6,8}|BJ\\s*[0-9]+)(?![0-9])")
     private const val openers = "[【（(［《〈"
     private const val closers = "]】）)］》〉"
-    val languages = setOf("ja", "jp", "jpn", "zh", "cn", "chs", "cht", "zh-cn", "zh-tw", "en", "eng", "ko", "kor", "yue")
+    val languages = setOf("ja", "jp", "jpn", "zh", "cn", "chs", "cht", "zh-cn", "zh-tw", "zh-hans", "zh-hant", "zh-hk", "ja-jp", "en-us", "ko-kr", "en", "eng", "ko", "kor", "yue")
     val categoryOrder = listOf("main", "bonus", "voiceMessage", "talk", "soundEffect", "other")
     fun code(name: String): String? = codePattern.find(name)?.value?.let { value ->
         val prefix = value.take(2).uppercase(); val digits = value.drop(2).trim(); prefix + if (prefix == "RJ") digits.padStart(8, '0') else digits

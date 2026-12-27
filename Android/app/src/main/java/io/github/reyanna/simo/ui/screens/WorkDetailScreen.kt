@@ -50,7 +50,8 @@ private data class DetailDropRow(val key: String, val category: String, val ref:
 
 @Composable
 fun WorkDetailScreen(work: WorkRecord, snapshot: LibrarySnapshot, actions: WorkDetailActions, modifier: Modifier = Modifier,
-    directLinks: List<WorkDirectLink> = emptyList(),onCatalogFiles:(()->Unit)?=null) {
+    directLinks: List<WorkDirectLink> = emptyList(),onCatalogFiles:(()->Unit)?=null,
+    updateFlag: Boolean? = null, onUpdate: (() -> Unit)? = null, onRetryMatch: (() -> Unit)? = null) {
     val text = LocalStrings.current
     val context = LocalContext.current
     val colors = SimoTheme.colors
@@ -97,7 +98,9 @@ fun WorkDetailScreen(work: WorkRecord, snapshot: LibrarySnapshot, actions: WorkD
     }.orEmpty()
     val currentCategoryTitles by rememberUpdatedState(categories.associateWith(::categoryTitle))
     val currentMediaTitles by rememberUpdatedState(media.associate { it.ref to mediaTitle(it.ref) })
-    val grouped = categories.associateWith { category -> media.filter { it.categoryKey == category }.sortedBy { it.sortOrder } }
+    val grouped = categories.associateWith { category -> media.filter { entry ->
+        entry.categoryKey == category && (entry.ref !is MediaRef.Attachment || entry.ref.id !in snapshot.mountedSubtitles)
+    }.sortedBy { it.sortOrder } }
     val shownCategories = categories.filter { grouped.getValue(it).isNotEmpty() || work.customCategories.any { custom -> custom.key == it } || orderingCategories }
     var closedGroups by remember(work.id) { mutableStateOf(emptySet<String>()) }
     LaunchedEffect(categories) { closedGroups = closedGroups.intersect(categories.toSet()) }
@@ -256,6 +259,8 @@ fun WorkDetailScreen(work: WorkRecord, snapshot: LibrarySnapshot, actions: WorkD
                             work.circleName?.takeIf { it.isNotBlank() }?.let { SimoControlText(it, color = colors.secondary, style = SimoTheme.typography.subheadline) }
                             if (work.seiyuuNames.isNotEmpty()) SimoControlText(work.seiyuuNames.joinToString("/"), color = colors.secondary, style = SimoTheme.typography.subheadline)
                         }
+                        if (onUpdate != null && updateFlag != null) SimoPillButton(
+                            text.text(if (updateFlag) "有更新" else "待核对"), onUpdate, Modifier.testTag("workUpdateFlag"))
                         if(onCatalogFiles!=null) SimoControlText(text.text("作品文件与来源"),
                             Modifier.padding(vertical=8.dp).clip(RoundedCornerShape(24.dp))
                                 .border(1.dp,colors.iconTint,RoundedCornerShape(24.dp)).clickable(onClick=onCatalogFiles)
@@ -366,6 +371,8 @@ fun WorkDetailScreen(work: WorkRecord, snapshot: LibrarySnapshot, actions: WorkD
         if (category.isEmpty()) actions.onCreateCategory(name) else actions.onRenameCategory(category, name)
     } }
     if (options) SimoChoiceDialog(text.text("作品菜单"), { options = false }) {
+        if (onUpdate != null) ChoiceRow(text.text("更新作品内容")) { options = false; onUpdate() }
+        if (onRetryMatch != null) ChoiceRow(text.text("重新匹配字幕和台本")) { options = false; onRetryMatch() }
         listOf("添加音轨或附件…" to actions.onAddMedia, "编辑作品资料…" to actions.onEditWork,
             "导入作品台本…" to actions.onImportScript,
             (if (snapshot.sources.firstOrNull { it.id == work.sourceId }?.kind in setOf(SourceKind.SMB, SourceKind.HTTP, SourceKind.WEBDAV)) "管理网络来源…" to actions.onManageNetwork else "重新关联文件夹…" to actions.onRelink),

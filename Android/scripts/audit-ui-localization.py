@@ -60,6 +60,7 @@ for path in sorted((SOURCE / 'ui').rglob('*.kt')) + sorted((SOURCE / 'catalog').
         dynamic.update(literals(balanced(source, match.end(), '{', '}')))
 
 reviewed = {
+    '播放进度停住，请重试', 'NAS 字幕更新',
     '请选择音轨或附件。',
     '请选择对应文件。',
     '无法读取所选文件。',
@@ -224,8 +225,8 @@ def placeholders(value):
     return sorted(re.findall(r'\{#\d+\}|%(?:(?:\d+)\$)?(?:lld|ld|d|@|s|\.\d+f|f)', value))
 
 report = {
-    'date': '2026-12-25',
-    'source': 'Android beta 5 / android.9-dev with DLsite, catalog and NAS file indexing',
+    'date': '2026-12-27',
+    'source': 'Android beta 6 / android.10-dev with per-track resume, NAS updates and subtitles',
     'scope': 'UI and MainActivity direct literal text() calls; literal labels and error fallbacks inside dynamic text(...) expressions; LocalImportKind, StatisticsModule and SubtitlePipContentStatus enum labels; explicitly reviewed recovery, PiP, image/cache, import, relink, PDF, attachment/document, subtitle export, ordering and backup errors, including the nine allowed runtime audio templates. Arbitrary runtime errors, database values, user content, and Android system UI are outside this lexical audit.',
     'directLiteralKeys': len(keys), 'dynamicLabelKeys': len(dynamic), 'requiredKeys': len(required),
     'dynamicLabels': sorted(dynamic), 'locales': {},
